@@ -13,3 +13,4 @@ Landing page (phase 1).
 - Full menu data: `src/data/products.ts`
 - Where each asset came from: `docs/asset-migration-report.md`
 # cafe360
+# cafe360
