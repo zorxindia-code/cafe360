@@ -1,6 +1,11 @@
 /* Shown only while <html data-loading> is set, so it never appears without scripts. */
-.loader { display: none; position: fixed; inset: 0; z-index: 1000; background: #000; place-items: center; }
-html[data-loading] .loader { display: grid; }
+.loader { display: none; position: fixed; inset: 0; z-index: 1000; }
+html[data-loading] .loader { display: block; }
 html[data-loading=""] body > :not(.loader) { visibility: hidden; }
-.loader svg { width: min(58vmin, 480px); height: auto; overflow: visible; }
-.ld-num { font-family: var(--font); font-weight: var(--w-light); font-size: 72px; fill: #000; font-variant-numeric: tabular-nums; }
+.ld-veil { position: absolute; inset: 0; background: #000; }
+/* Drawn large and shown small, so the intro can grow it with no blur.
+   Resting size: 64px desktop, 60px tablet, 50px phone. */
+.loader svg { --base: 720px; position: absolute; left: 50%; top: 50%; width: var(--base); height: var(--base); margin: calc(var(--base) / -2); overflow: visible; transform: scale(calc(64 / 720)); }
+@media (max-width: 1024px) { .loader svg { transform: scale(calc(60 / 720)); } }
+@media (max-width: 600px) { .loader svg { transform: scale(calc(50 / 720)); } }
+.ld-num { font-family: var(--font); font-weight: var(--w-text); font-size: 104px; fill: #000; font-variant-numeric: tabular-nums; }

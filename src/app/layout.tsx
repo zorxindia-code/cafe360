@@ -22,10 +22,11 @@ export const viewport: Viewport = { themeColor: palette[0].hex, viewportFit: "co
 // The palette file is the only place colours are defined
 const tokens = Object.fromEntries(palette.map((p) => [`--c-${p.name.split(" ")[1].toLowerCase()}`, p.hex]));
 
-// Runs before the first paint: covers the page, then fetches the fonts without blocking it.
+// Runs before the first paint: covers the page, picks the loader (intro on the first homepage
+// entry of the session or a homepage refresh, standard otherwise), then fetches the fonts.
 // media="print" keeps the stylesheet from holding back scripts (Safari waits for pending sheets).
 // The timer lifts the cover even if the rest of the scripts never run.
-const boot = `(function(d){var h=d.documentElement;h.dataset.loading="";setTimeout(function(){delete h.dataset.loading},10000);var l=d.createElement("link");l.rel="stylesheet";l.media="print";l.href="${fontKit}";l.onload=function(){l.media="all";l.dataset.ready=""};l.onerror=function(){l.dataset.ready=""};d.head.appendChild(l)})(document)`;
+const boot = `(function(d,w){var h=d.documentElement;h.dataset.loading="";setTimeout(function(){delete h.dataset.loading},13000);try{var n=performance.getEntriesByType("navigation")[0],k="c360-intro";if(location.pathname==="/"&&(!sessionStorage.getItem(k)||(n&&n.type==="reload"))){h.dataset.intro="";sessionStorage.setItem(k,"1")}}catch(e){}var l=d.createElement("link");l.rel="stylesheet";l.media="print";l.href="${fontKit}";l.onload=function(){l.media="all";l.dataset.ready=""};l.onerror=function(){l.dataset.ready=""};d.head.appendChild(l)})(document,window)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

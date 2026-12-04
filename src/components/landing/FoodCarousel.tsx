@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { heroProducts as items } from "@/data/hero-products";
 import { carouselConfig as cfg, pickLayout } from "@/lib/carousel-config";
-import { revealed } from "@/lib/reveal";
+import { claimEntrance, introFinished, placeHero, revealed, type Entrance } from "@/lib/reveal";
 import { backgroundAt } from "@/lib/palette";
 
 type Api = { go: (dir: number) => void; setPaused: (p: boolean) => void };
@@ -32,6 +32,7 @@ export default function FoodCarousel() {
     let dragging = false;
     let ready = false;
     let inView = true;
+    let holding = false; // the intro is still handing over
     let shown = 0;
     let timer: gsap.core.Tween | null = null;
     let tween: gsap.core.Tween | null = null;
@@ -82,7 +83,7 @@ export default function FoodCarousel() {
 
     const schedule = () => {
       timer?.kill();
-      if (!ready || userPaused || dragging || !inView || document.hidden) return;
+      if (!ready || holding || userPaused || dragging || !inView || document.hidden) return;
       timer = gsap.delayedCall(cfg.hold, () => go(1));
     };
     const moveTo = (to: number, duration: number, ease: string) => {
@@ -92,7 +93,7 @@ export default function FoodCarousel() {
       tween = gsap.to(wheel, { turn: to, duration: reduced.matches ? 0 : duration, ease, onUpdate: render, onComplete: () => { render(); schedule(); } });
     };
     const go = (dir: number) => {
-      if (!ready || dragging) return;
+      if (!ready || holding || dragging) return;
       const to = target + dir;
       if (Math.abs(to - wheel.turn) > cfg.maxQueue) return; // ignore button mashing
       const mid = tween?.isActive();
@@ -105,10 +106,19 @@ export default function FoodCarousel() {
 
     // Entrance
     const intro = gsap.timeline({ paused: true, onComplete: () => { ready = true; schedule(); } });
-    const start = () => {
+    const start = (entrance: Entrance) => {
       measure();
       hero.classList.add("is-entering"); // lifts the CSS that hides content before the entrance
       if (reduced.matches) { ready = true; return; }
+      if (entrance === "intro") {
+        // The intro reveals the landing page through a plate-shaped opening, so everything is
+        // already at rest underneath. The wheel holds still until the handover has finished.
+        holding = true;
+        ready = true;
+        render();
+        introFinished.then(() => { holding = false; if (!dead) schedule(); });
+        return;
+      }
       wheel.lift = 1;
       wheel.turn = -0.55;
       intro
@@ -186,11 +196,17 @@ export default function FoodCarousel() {
     const critical = [0, 1, N - 1].map((i) => plates[i].querySelector<HTMLImageElement>(".plate-body")!);
     const decoded = Promise.allSettled([document.fonts.ready, ...critical.map((img) => img.decode())]);
     const limit = new Promise((r) => setTimeout(r, 2500));
-    Promise.race([decoded, limit]).then(() => revealed).then(() => {
-      if (dead) return;
-      if (reduced.matches) setPaused(true);
-      start();
-    });
+    Promise.race([decoded, limit])
+      .then(() => {
+        // Place the plates now, under the loader, so the intro knows where the centre dish sits
+        if (!dead) { measure(); placeHero(); }
+        return revealed;
+      })
+      .then((entrance) => {
+        if (dead) return;
+        if (reduced.matches) setPaused(true);
+        start(claimEntrance(entrance));
+      });
 
     return () => {
       dead = true;

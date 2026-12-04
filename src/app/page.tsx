@@ -8,7 +8,6 @@ import MenuShowcase from "@/components/home/MenuShowcase";
 import Stages from "@/components/home/Stages";
 import Discovery from "@/components/home/Discovery";
 import Reviews from "@/components/home/Reviews";
-import GalleryPreview from "@/components/home/GalleryPreview";
 import FinalCta from "@/components/home/FinalCta";
 import Visit from "@/components/home/Visit";
 import { logo } from "@/lib/brand";
@@ -26,12 +25,11 @@ export default function Home() {
       <div className="site">
         <Marquee />
         <BrandIntro />
-        <Bento />
         <MenuShowcase />
         <Stages />
         <Discovery />
         <Reviews />
-        <GalleryPreview />
+        <Bento />
         <FinalCta />
         <Visit />
       </div>
