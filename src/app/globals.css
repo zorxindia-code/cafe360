@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "../styles/hero.css";
+@import "../styles/site.css";
+@import "../styles/loader.css";
+
+html { --font: "sinter", system-ui, sans-serif; --w-thin: 200; --w-light: 300; --w-text: 400; --w-bold: 700; --w-black: 900;
+  --hero-bg: #fff; --hero-fg: #000; background: var(--hero-bg); }
+body { margin: 0; overflow-x: clip; font-family: var(--font); font-weight: var(--w-text); -webkit-font-smoothing: antialiased; }
+html:has(dialog[open]), html[data-loading=""] { overflow: hidden; }

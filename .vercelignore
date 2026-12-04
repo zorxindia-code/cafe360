@@ -1,0 +1,4 @@
+# Not needed to build or serve the site
+docs
+source-assets
+scripts

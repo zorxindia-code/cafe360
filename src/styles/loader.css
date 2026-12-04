@@ -1,0 +1,6 @@
+/* Shown only while <html data-loading> is set, so it never appears without scripts. */
+.loader { display: none; position: fixed; inset: 0; z-index: 1000; background: #000; place-items: center; }
+html[data-loading] .loader { display: grid; }
+html[data-loading=""] body > :not(.loader) { visibility: hidden; }
+.loader svg { width: min(58vmin, 480px); height: auto; overflow: visible; }
+.ld-num { font-family: var(--font); font-weight: var(--w-light); font-size: 72px; fill: #000; font-variant-numeric: tabular-nums; }
