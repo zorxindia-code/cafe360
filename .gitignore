@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# kept local only: original PRESS'D files, test screenshots, unconfirmed business details
+/source-assets/
+/docs/screenshots/
+/docs/business-details-to-confirm.md
+/scripts/
