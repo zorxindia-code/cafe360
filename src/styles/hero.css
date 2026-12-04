@@ -28,6 +28,8 @@
 .hero-logo { position: absolute; z-index: 1; left: 2.5%; width: 95%; top: calc(var(--nav-h) + .6svh); aspect-ratio: 1658 / 283; overflow: clip; pointer-events: none; }
 .hero-logo-inner { position: absolute; inset: 0; }
 .hero-logo img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.logo-line { position: absolute; inset: 0; }
+.logo-stack { display: none; }
 
 /* Food */
 .plates { position: absolute; inset: 0; z-index: 2; pointer-events: none; list-style: none; margin: 0; padding: 0; overflow: clip; }
@@ -47,11 +49,35 @@
 .hero :focus-visible, .menu-sheet :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .ctl:focus-visible { outline-color: var(--hero-fg); }
 
+/*
+  Phones and tablets: the logo in two rows, CAFE over 360, and one plate at rest.
+  --mode tells the carousel which composition is on: stack (portrait) or side (landscape).
+  Rows are crops of the official file. In logo pixels: CAFE 0-914, 360 986-1658, each 283 tall,
+  rows 30 apart, 360 set flush right as in the stacked favicon.
+*/
+@media (max-width: 1199px) {
+  .hero { --mode: stack; --lw: min(95%, 54svh); }
+  .hero-logo { width: var(--lw); left: calc((100% - var(--lw)) / 2); top: calc(var(--nav-h) + 1svh); aspect-ratio: 914 / 596; }
+  .logo-line { display: none; }
+  .logo-stack { display: block; position: absolute; inset: 0; }
+  .logo-row { position: absolute; overflow: clip; height: calc(283 / 596 * 100%); }
+  .hero-logo .logo-row img { inset: 0 auto 0 0; width: auto; height: 100%; }
+  .logo-cafe { left: 0; top: 0; width: 100%; }
+  .logo-360 { right: 0; bottom: 0; width: calc(672 / 914 * 100%); }
+  .hero-logo .logo-360 img { left: auto; right: 0; }
+  /* Controls in one row under the plate */
+  .ctl { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .ctl-prev { left: calc(var(--plate-x, 50%) - 72px); }
+  .ctl-pause { left: calc(var(--plate-x, 50%) - 22px); right: auto; }
+  .ctl-next { left: calc(var(--plate-x, 50%) + 28px); right: auto; }
+}
+/* Landscape: logo on the left, the plate beside it */
+@media (max-width: 1199px) and (orientation: landscape) {
+  .hero { --mode: side; --lw: min(40%, calc((100svh - var(--nav-h) - 72px) * 914 / 596)); min-height: 320px; }
+  .hero-logo { left: 4%; top: calc(50% + var(--nav-h) / 2); translate: 0 -50%; }
+}
+
 @media (max-width: 760px) {
-  .ctl { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
-  .ctl-prev { left: calc(50% - 72px); }
-  .ctl-pause { left: calc(50% - 22px); right: auto; }
-  .ctl-next { left: calc(50% + 28px); right: auto; }
   .nav-links { display: none; }
   .nav .nav-toggle { display: inline-flex; }
 }

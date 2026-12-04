@@ -38,3 +38,23 @@ export const layouts: Record<"wide" | "mid" | "tall" | "phone", Layout> = {
 
 export const pickLayout = (w: number, h: number): Layout =>
   w / h > 1.5 ? layouts.wide : w / h > 0.85 ? layouts.mid : w < 600 ? layouts.phone : layouts.tall;
+
+/** Phones and tablets (below 1200px wide): one plate at rest. Fractions of the hero unless noted. */
+export type Compact = {
+  /** How far the plate may rise over the logo, as a share of logo height. */
+  overlap: number;
+  /** Plate width limit, as a share of the space beside or under the logo. */
+  maxWidth: number;
+  /** Space kept above the controls, as a share of hero height. */
+  gap: number;
+  sideScale: number;
+  /** How far below the centre plate a neighbour travels, as a share of hero height. */
+  drop: number;
+  /** Share of a neighbour's width left showing at the screen edge. 0 hides it. */
+  peek: number;
+};
+
+export const compact: Record<"stack" | "side", Compact> = {
+  stack: { overlap: 0, maxWidth: 0.92, gap: 0.01, sideScale: 0.7, drop: 0.12, peek: 0 },
+  side: { overlap: 0, maxWidth: 0.88, gap: 0.01, sideScale: 0.7, drop: 0.12, peek: 0 },
+};

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { heroProducts as items } from "@/data/hero-products";
-import { carouselConfig as cfg, pickLayout } from "@/lib/carousel-config";
+import { carouselConfig as cfg, compact, pickLayout } from "@/lib/carousel-config";
 import { claimEntrance, introFinished, placeHero, revealed, type Entrance } from "@/lib/reveal";
 import { backgroundAt } from "@/lib/palette";
 
@@ -69,15 +69,49 @@ export default function FoodCarousel() {
     const measure = () => {
       const w = hero.clientWidth;
       const h = hero.clientHeight;
-      const l = pickLayout(w, h);
       const mark = hero.querySelector<HTMLElement>(".hero-logo")!;
-      const top = mark.offsetTop + (1 - l.overlap) * mark.offsetHeight;
-      const room = l.bottom * h - top;
-      const d = Math.min(room / RATIO, l.maxWidth * w);
-      const cy = top + (d * RATIO) / 2 + (room - d * RATIO) * l.spare;
       const a = cfg.stepAngle * RAD;
-      geo = { cx: w / 2, cy, d, h, side: l.sideScale, rx: (l.sideX * w) / Math.sin(a), ry: Math.max(0, l.sideY * h - cy) / (1 - Math.cos(a)) };
-      plates.forEach((el, i) => el.style.setProperty("--w", `${d * items[i].scale}px`));
+      const mode = getComputedStyle(hero).getPropertyValue("--mode").trim();
+      if (mode === "stack" || mode === "side") {
+        // Phones and tablets: one plate at rest. Neighbours wait just past the edges,
+        // on the same wheel, and only come into view while it turns.
+        const l = compact[mode];
+        const m = mark.getBoundingClientRect();
+        const hr = hero.getBoundingClientRect();
+        const ctl = hero.querySelector<HTMLElement>(".ctl-pause")!.offsetTop;
+        const nav = hero.querySelector<HTMLElement>(".nav")!.offsetHeight;
+        const floor = ctl - l.gap * h;
+        let cx: number, cy: number, d: number;
+        if (mode === "stack") {
+          // under the logo, centred in the space down to the controls
+          const top = m.bottom - hr.top - l.overlap * m.height;
+          d = Math.min((floor - top) / RATIO, l.maxWidth * w);
+          cx = w / 2;
+          cy = (top + floor) / 2;
+        } else {
+          // beside the logo, level with it, clear of its right edge
+          const left = m.right - hr.left + 0.04 * w;
+          const across = w - left;
+          cy = m.top - hr.top + m.height / 2;
+          d = Math.min((2 * Math.min(cy - nav, floor - cy)) / RATIO, l.maxWidth * across);
+          cx = left + across / 2;
+        }
+        const nw = d * l.sideScale;
+        // Far enough that the neighbour's tilted plate and shadow clear the screen,
+        // or, with peek, so that only that share of its width shows at the edge
+        const out = l.peek ? w / 2 + nw * (0.5 - l.peek) : Math.max(w - cx, cx) + nw * 0.9;
+        geo = { cx, cy, d, h, side: l.sideScale, rx: out / Math.sin(a), ry: (l.drop * h) / (1 - Math.cos(a)) };
+        hero.style.setProperty("--plate-x", `${cx}px`);
+      } else {
+        const l = pickLayout(w, h);
+        const top = mark.offsetTop + (1 - l.overlap) * mark.offsetHeight;
+        const room = l.bottom * h - top;
+        const d = Math.min(room / RATIO, l.maxWidth * w);
+        const cy = top + (d * RATIO) / 2 + (room - d * RATIO) * l.spare;
+        geo = { cx: w / 2, cy, d, h, side: l.sideScale, rx: (l.sideX * w) / Math.sin(a), ry: Math.max(0, l.sideY * h - cy) / (1 - Math.cos(a)) };
+        hero.style.removeProperty("--plate-x");
+      }
+      plates.forEach((el, i) => el.style.setProperty("--w", `${geo!.d * items[i].scale}px`));
       render();
     };
 
