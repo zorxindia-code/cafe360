@@ -1,4 +1,5 @@
 import FoodCarousel from "./FoodCarousel";
+import HeroDock from "./HeroDock";
 import HeroLogo from "./HeroLogo";
 import Navigation from "./Navigation";
 
@@ -10,6 +11,7 @@ export default function Hero() {
       <Navigation />
       <HeroLogo />
       <FoodCarousel />
+      <HeroDock />
     </section>
   );
 }

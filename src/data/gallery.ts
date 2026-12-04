@@ -32,7 +32,6 @@ export const gallery: GalleryItem[] = [
   { id: "avacado-toast-poached-eggs-f2", kind: "Food", alt: "Avocado toast with poached eggs on a round board", w: 1400, h: 1008, smallW: 640 },
   { id: "bowl-blue-crash-new", kind: "Food", alt: "Blue Crash bowl with fruit and granola", w: 1400, h: 1400, smallW: 640 },
 ];
-export const galleryKinds = ["Food", "Drinks", "Café"] as const;
 export const galleryById = (id: string) => {
   const g = gallery.find((x) => x.id === id);
   if (!g) throw new Error(`Unknown gallery image: ${id}`);

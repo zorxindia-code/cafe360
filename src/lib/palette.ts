@@ -11,6 +11,10 @@ export const palette = [
   { name: "Sage Green", hex: "#C5D4B5" },
 ] as const;
 
+export type PaletteName = (typeof palette)[number]["name"];
+/** The CSS variable each colour is published as (app/layout.tsx): "Butter Yellow" is --c-yellow. */
+export const paletteVar = (name: PaletteName) => `--c-${name.split(" ")[1].toLowerCase()}`;
+
 type Lch = { l: number; c: number; h: number };
 
 const toLch = (hex: string): Lch => {

@@ -18,7 +18,7 @@ export default function Visit({ as: H = "h2" }: { as?: "h1" | "h2" }) {
               })}
             </dl>
             {go ? <a className="btn" href={go} target="_blank" rel="noopener">Get Directions</a> : <p className="visit-note">Visit details will appear here once confirmed.</p>}
-            {map && <iframe title={`Map showing ${b.name}`} src={map} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+            {map && <iframe title={`Map showing ${b.name}`} src={map} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />}
           </div>
         );
       })}

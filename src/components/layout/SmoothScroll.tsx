@@ -6,6 +6,9 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 let lenis: Lenis | null = null;
 
+/** Holds the page still, for example while the menu is open. */
+export const holdScroll = (on: boolean) => { if (on) lenis?.stop(); else lenis?.start(); };
+
 /** The only smooth scroller on the site. Touch screens keep their own native scrolling. */
 export default function SmoothScroll() {
   useEffect(() => {

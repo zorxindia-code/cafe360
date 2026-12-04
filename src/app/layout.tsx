@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { fontKit } from "@/lib/fonts";
-import { palette } from "@/lib/palette";
+import { palette, paletteVar } from "@/lib/palette";
 import { ogImage, site } from "@/lib/site";
 import Loader from "@/components/layout/Loader";
 import SmoothScroll from "@/components/layout/SmoothScroll";
-import SiteNav from "@/components/layout/SiteNav";
+import BrandBar from "@/components/layout/BrandBar";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
-const description = "CAFE360: good food, good coffee, good mood. See the menu, the gallery and how to visit.";
+const description = "CAFE360: good food, good coffee, good mood. See the menu and how to visit.";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: "CAFE360", template: "%s | CAFE360" },
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: palette[0].hex, viewportFit: "cover" };
 
 // The palette file is the only place colours are defined
-const tokens = Object.fromEntries(palette.map((p) => [`--c-${p.name.split(" ")[1].toLowerCase()}`, p.hex]));
+const tokens = Object.fromEntries(palette.map((p) => [paletteVar(p.name), p.hex]));
 
 // Runs before the first paint: covers the page, picks the loader (intro on the first homepage
 // entry of the session or a homepage refresh, standard otherwise), then fetches the fonts.
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         <a className="skip" href="#main">Skip to content</a>
         <SmoothScroll />
-        <SiteNav />
+        <BrandBar />
         {children}
         <Footer />
       </body>

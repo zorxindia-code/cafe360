@@ -6,7 +6,7 @@ import { carouselConfig as cfg, compact, pickLayout } from "@/lib/carousel-confi
 import { claimEntrance, introFinished, placeHero, revealed, type Entrance } from "@/lib/reveal";
 import { backgroundAt } from "@/lib/palette";
 
-type Api = { go: (dir: number) => void; setPaused: (p: boolean) => void };
+type Api = { setPaused: (p: boolean) => void };
 const N = items.length;
 const mod = (n: number) => ((n % N) + N) % N;
 const RATIO = 0.85; // typical plate height / width
@@ -16,7 +16,6 @@ export default function FoodCarousel() {
   const list = useRef<HTMLUListElement>(null);
   const api = useRef<Api | null>(null);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [manual, setManual] = useState(false);
 
   useEffect(() => {
@@ -78,9 +77,8 @@ export default function FoodCarousel() {
         const l = compact[mode];
         const m = mark.getBoundingClientRect();
         const hr = hero.getBoundingClientRect();
-        const ctl = hero.querySelector<HTMLElement>(".ctl-pause")!.offsetTop;
         const nav = hero.querySelector<HTMLElement>(".nav")!.offsetHeight;
-        const floor = ctl - l.gap * h;
+        const floor = h - l.gap * h;
         let cx: number, cy: number, d: number;
         if (mode === "stack") {
           // under the logo, centred in the space down to the controls
@@ -101,7 +99,6 @@ export default function FoodCarousel() {
         // or, with peek, so that only that share of its width shows at the edge
         const out = l.peek ? w / 2 + nw * (0.5 - l.peek) : Math.max(w - cx, cx) + nw * 0.9;
         geo = { cx, cy, d, h, side: l.sideScale, rx: out / Math.sin(a), ry: (l.drop * h) / (1 - Math.cos(a)) };
-        hero.style.setProperty("--plate-x", `${cx}px`);
       } else {
         const l = pickLayout(w, h);
         const top = mark.offsetTop + (1 - l.overlap) * mark.offsetHeight;
@@ -109,9 +106,10 @@ export default function FoodCarousel() {
         const d = Math.min(room / RATIO, l.maxWidth * w);
         const cy = top + (d * RATIO) / 2 + (room - d * RATIO) * l.spare;
         geo = { cx: w / 2, cy, d, h, side: l.sideScale, rx: (l.sideX * w) / Math.sin(a), ry: Math.max(0, l.sideY * h - cy) / (1 - Math.cos(a)) };
-        hero.style.removeProperty("--plate-x");
       }
       plates.forEach((el, i) => el.style.setProperty("--w", `${geo!.d * items[i].scale}px`));
+      // Where every centre plate's top edge rests, for the logo's move into the top bar
+      hero.dataset.plateTop = (geo.cy - (geo.d * RATIO) / 2).toFixed(1);
       render();
     };
 
@@ -134,8 +132,7 @@ export default function FoodCarousel() {
       moveTo(to, cfg.duration, mid ? "power3.out" : cfg.ease);
     };
     api.current = {
-      go,
-      setPaused: (p) => { userPaused = p; setPaused(p); schedule(); },
+      setPaused: (p) => { userPaused = p; schedule(); },
     };
 
     // Entrance
@@ -158,8 +155,7 @@ export default function FoodCarousel() {
       intro
         .from(hero.querySelector(".nav"), { y: -14, autoAlpha: 0, duration: 0.6, ease: "power2.out" }, 0.1)
         .from(hero.querySelector(".hero-logo-inner"), { yPercent: 102, duration: 0.95, ease: "power4.out" }, 0.2)
-        .to(wheel, { lift: 0, turn: 0, duration: 1.4, ease: "power3.out", onUpdate: render }, 0.55)
-        .from(hero.querySelectorAll(".ctl"), { autoAlpha: 0, duration: 0.5 }, 1.5);
+        .to(wheel, { lift: 0, turn: 0, duration: 1.4, ease: "power3.out", onUpdate: render }, 0.55);
       render();
       intro.play();
     };
@@ -238,7 +234,6 @@ export default function FoodCarousel() {
       })
       .then((entrance) => {
         if (dead) return;
-        if (reduced.matches) setPaused(true);
         start(claimEntrance(entrance));
       });
 
@@ -258,7 +253,6 @@ export default function FoodCarousel() {
     };
   }, []);
 
-  const step = (dir: number) => { setManual(true); api.current?.go(dir); };
   return (
     <>
       <ul className="plates" ref={list}>
@@ -275,15 +269,6 @@ export default function FoodCarousel() {
           </li>
         ))}
       </ul>
-      <button type="button" className="ctl ctl-prev" aria-label="Previous dish" onClick={() => step(-1)}>
-        <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden><path d="M10 3 5 8l5 5" /></svg></span>
-      </button>
-      <button type="button" className="ctl ctl-next" aria-label="Next dish" onClick={() => step(1)}>
-        <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden><path d="m6 3 5 5-5 5" /></svg></span>
-      </button>
-      <button type="button" className="ctl ctl-pause" aria-label={paused ? "Resume rotation" : "Pause rotation"} onClick={() => api.current?.setPaused(!paused)}>
-        <span><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>{paused ? <path d="M4 2v12l10-6z" /> : <path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" />}</svg></span>
-      </button>
       {/* Announce only dishes the visitor chose, not every automatic turn */}
       <p className="sr-only" aria-live="polite">{manual ? items[active].name : ""}</p>
     </>

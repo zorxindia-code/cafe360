@@ -22,7 +22,7 @@ The Adobe Fonts kit (`src/lib/fonts.ts`) must allow the production domain in its
 - Colours: `src/lib/palette.ts`
 - Copy: `src/data/content.ts`
 - Menu: `src/data/products.ts`, homepage picks and moods: `src/data/featured.ts`
-- Gallery: `src/data/gallery.ts`
+- Photos for the About page and the home page's Culture section: `src/data/gallery.ts`
 - Visit details (all pending confirmation): `src/data/locations.ts`, see `docs/business-details-to-confirm.md`
 - Reviews (hidden until verified ones are added): `src/data/reviews.ts`
 - Landing carousel: `src/data/hero-products.ts`, `src/lib/carousel-config.ts`

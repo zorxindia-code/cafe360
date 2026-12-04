@@ -45,7 +45,7 @@ export type Compact = {
   overlap: number;
   /** Plate width limit, as a share of the space beside or under the logo. */
   maxWidth: number;
-  /** Space kept above the controls, as a share of hero height. */
+  /** Space kept below the plate, as a share of hero height. */
   gap: number;
   sideScale: number;
   /** How far below the centre plate a neighbour travels, as a share of hero height. */
@@ -55,6 +55,6 @@ export type Compact = {
 };
 
 export const compact: Record<"stack" | "side", Compact> = {
-  stack: { overlap: 0, maxWidth: 0.92, gap: 0.01, sideScale: 0.7, drop: 0.12, peek: 0 },
-  side: { overlap: 0, maxWidth: 0.88, gap: 0.01, sideScale: 0.7, drop: 0.12, peek: 0 },
+  stack: { overlap: 0, maxWidth: 0.92, gap: 0.05, sideScale: 0.7, drop: 0.12, peek: 0 },
+  side: { overlap: 0, maxWidth: 0.88, gap: 0.05, sideScale: 0.7, drop: 0.12, peek: 0 },
 };

@@ -23,6 +23,5 @@ export const content = {
   },
   discovery: { label: "03 — FIND YOUR FAVOURITE", heading: "WHAT’S YOUR MOOD?" },
   reviews: { heading: "GOOD WORDS. GOOD FOOD." },
-  gallery: { heading: "LIFE AT CAFE360." },
   cta: { heading: ["HUNGRY", "YET?"], sub: "Your next favourite is waiting.", button: "VISIT CAFE360" },
 } as const;
