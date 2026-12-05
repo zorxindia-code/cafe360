@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { preload } from "react-dom";
 import Hero from "@/components/landing/Hero";
 import Marquee from "@/components/home/Marquee";
-import BrandIntro from "@/components/home/BrandIntro";
+import WeAre from "@/components/home/WeAre";
 import Bento from "@/components/home/Bento";
-import MenuShowcase from "@/components/home/MenuShowcase";
-import Stages from "@/components/home/Stages";
-import Discovery from "@/components/home/Discovery";
+import Mood from "@/components/home/Mood";
 import Reviews from "@/components/home/Reviews";
 import FinalCta from "@/components/home/FinalCta";
 import Visit from "@/components/home/Visit";
@@ -24,10 +22,8 @@ export default function Home() {
       <Hero />
       <div className="site">
         <Marquee />
-        <BrandIntro />
-        <MenuShowcase />
-        <Stages />
-        <Discovery />
+        <WeAre />
+        <Mood />
         <Reviews />
         <Bento />
         <FinalCta />

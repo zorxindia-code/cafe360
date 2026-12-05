@@ -9,6 +9,12 @@ let lenis: Lenis | null = null;
 /** Holds the page still, for example while the menu is open. */
 export const holdScroll = (on: boolean) => { if (on) lenis?.stop(); else lenis?.start(); };
 
+/** Glides the page to y (jumps, when motion is reduced). */
+export const scrollToY = (y: number, duration = 1.4) => {
+  if (lenis) lenis.scrollTo(y, { duration });
+  else window.scrollTo({ top: y, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+};
+
 /** The only smooth scroller on the site. Touch screens keep their own native scrolling. */
 export default function SmoothScroll() {
   useEffect(() => {

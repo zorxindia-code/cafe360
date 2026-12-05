@@ -21,7 +21,8 @@ export const content = {
       { n: "03", title: "ENJOY", text: "Every bite counts." },
     ],
   },
-  discovery: { label: "03 — FIND YOUR FAVOURITE", heading: "WHAT’S YOUR MOOD?" },
+  weAre: { lead: "WE ARE", tail: "FRIENDLY", words: ["WORK", "PET", "DIET"] },
+  mood: { lead: "WHAT’S YOUR", word: "MOOD" },
   reviews: { heading: "GOOD WORDS. GOOD FOOD." },
   cta: { heading: ["HUNGRY", "YET?"], sub: "Your next favourite is waiting.", button: "VISIT CAFE360" },
 } as const;

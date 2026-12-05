@@ -7,10 +7,8 @@
  * strip of words under it) there is none. The footer has none either: the bar folds away there.
  */
 export const homeSections = [
-  { match: ".intro", title: "About" },
-  { match: ".menu-show", title: "Menu" },
-  { match: ".stages", title: "Experience" },
-  { match: ".disco", title: "Your mood" },
+  { match: ".weare", title: "About" },
+  { match: ".mood", title: "Your mood" },
   { match: ".reviews", title: "Reviews" },
   { match: ".bento", title: "Culture" },
   { match: ".cta", title: "Visit us" },
