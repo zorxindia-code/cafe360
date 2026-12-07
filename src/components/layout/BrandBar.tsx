@@ -4,15 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { gsap } from "@/lib/gsap";
 import { logo } from "@/lib/brand";
-import { links, visit } from "@/data/navigation";
+import { menuItems as items } from "@/data/navigation";
 import { setMenu, useMenu } from "@/lib/menu";
 import { attachTitle, showTitle } from "@/lib/title";
 import { attachNav, resetNav, setNavMenu } from "@/lib/nav";
-import { pageTitles } from "@/data/sections";
+import { titleFor } from "@/data/sections";
 import { holdScroll } from "./SmoothScroll";
 import Zero from "./Zero";
-
-const items = [{ label: "Home", href: "/" }, ...links, visit];
 
 /**
  * The top bar: on the left, the name of the page or home page section in outlined capitals;
@@ -31,9 +29,9 @@ export default function BrandBar() {
 
   // Other pages show their own name, already in the server's HTML; the home page follows its
   // sections (HeroDock). After the first render the title text is only ever set by lib/title.
-  const [first] = useState(() => (home ? "" : (pageTitles[path] ?? "")));
+  const [first] = useState(() => (home ? "" : titleFor(path)));
   useLayoutEffect(() => attachTitle(title.current!), []);
-  useLayoutEffect(() => { if (!home) showTitle(pageTitles[path] ?? "", 0); }, [home, path]);
+  useLayoutEffect(() => { if (!home) showTitle(titleFor(path), 0); }, [home, path]);
   useEffect(() => attachNav(bar.current!), []);
   useEffect(() => resetNav(), [path]);
 
@@ -116,7 +114,7 @@ export default function BrandBar() {
       <nav ref={panel} id="site-menu" className="menu-panel" aria-label="Site menu" data-lenis-prevent onClick={(e) => { if (e.target === e.currentTarget) setMenu(false); }}>
         <ul>
           {items.map((l) => (
-            <li key={l.label}><Link href={l.href} aria-current={path === l.href && l.label !== visit.label ? "page" : undefined} onClick={() => setMenu(false)}>{l.label}</Link></li>
+            <li key={l.label}><Link href={l.href} aria-current={path === l.href ? "page" : undefined} onClick={() => setMenu(false)}>{l.label}</Link></li>
           ))}
         </ul>
       </nav>

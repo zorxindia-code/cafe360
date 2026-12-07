@@ -2,10 +2,11 @@
 import { useEffect, useRef } from "react";
 
 /**
- * The coffee-pour loop: muted, inline, no controls. It plays only while it is on screen (and is only
+ * The cafe film (13.5 s, cut from the supplied footage without its branded shots): muted, inline, no
+ * controls, played from start to end and then looped by the browser. It plays only while it is on screen (and is only
  * fetched once it comes near), and stays still for visitors who ask for reduced motion.
  */
-export default function BentoVideo({ label }: { label: string }) {
+export default function BentoVideo({ label, className = "b-photo" }: { label: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -25,9 +26,9 @@ export default function BentoVideo({ label }: { label: string }) {
     return () => { near.disconnect(); seen.disconnect(); };
   }, []);
   return (
-    <video ref={ref} className="b-photo" muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback aria-label={label}>
-      <source src="/videos/coffee-pour.webm" type="video/webm" />
-      <source src="/videos/coffee-pour.mp4" type="video/mp4" />
+    <video ref={ref} className={className} muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback aria-label={label}>
+      <source src="/videos/culture-cafe.webm" type="video/webm" />
+      <source src="/videos/culture-cafe.mp4" type="video/mp4" />
     </video>
   );
 }

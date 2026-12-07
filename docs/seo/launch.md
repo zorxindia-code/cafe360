@@ -30,12 +30,12 @@ Safeguards:
 1. Connect the final domain in Vercel. Choose www or apex, and redirect the other one, plus `*.vercel.app`, to it.
 2. Set `NEXT_PUBLIC_SITE_URL` (Production), then redeploy and check:
    - `view-source:` on `/`: `<link rel="canonical" href="https://…">` uses the domain;
-   - `/sitemap.xml` lists `https://…/`, `/menu`, `/about` and `/locations`.
+   - `/sitemap.xml` lists `https://…/`, `/menu`, `/about`, `/blog`, `/visit-us` and every published Journal article.
 3. Set `SITE_INDEXABLE=true` (Production) and redeploy. Then check:
    - `/robots.txt` shows `Allow: /` and the sitemap line;
    - there's no robots meta tag on the pages;
    - `curl -I` on any URL has no `X-Robots-Tag`.
-4. Google Search Console: verify the domain by DNS, submit `/sitemap.xml`, and inspect the four URLs.
+4. Google Search Console: verify the domain by DNS, submit `/sitemap.xml`, and inspect the main URLs (`/`, `/menu`, `/about`, `/blog`, `/visit-us`).
 5. Run the Rich Results Test and the Schema.org validator on `/`.
 
 ## Fonts (Adobe Fonts setting, not code)

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { gsap, useMotion } from "@/lib/gsap";
 import { content } from "@/data/content";
+import { visit } from "@/data/navigation";
 import { heroProducts, heroSrcSet } from "@/data/hero-products";
 
 const spots = [{ id: "nutella-pancake", c: "tl", d: -60 }, { id: "berries-pancake", c: "tr", d: 70 }, { id: "avacado-toast-with-poached-eggs", c: "bl", d: 80 }, { id: "french-toast", c: "br", d: -70 }];
@@ -27,7 +28,7 @@ export default function FinalCta() {
       })}
       <h2 id="cta-h" className="display cta-h">{c.heading.map((l) => <span key={l}>{l} </span>)}</h2>
       <p>{c.sub}</p>
-      <Link className="btn" href="/locations">{c.button}</Link>
+      <Link className="btn" href={visit.href}>{c.button}</Link>
     </section>
   );
 }

@@ -1,7 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import SiteChrome from "@/components/layout/SiteChrome";
+import NotFoundBody from "@/components/layout/NotFoundBody";
 
 export const metadata: Metadata = { title: "Page not found" };
+/** An address that matches no page: shown with the site around it. */
 export default function NotFound() {
-  return <main id="main" className="page wrap"><h1 className="display h-xl">NOT ON THE MENU.</h1><p className="lead">This page does not exist.</p><Link className="btn" href="/">Back home</Link></main>;
+  return <SiteChrome><NotFoundBody /></SiteChrome>;
 }

@@ -133,30 +133,21 @@
 .b-woman .b-photo { object-position: 50% 12%; }
 .b-video { background: #111; }
 .b-chef { background: var(--c-grey); }
-/* 360: the wordmark's own "36" (logo pixels 986-1457), then the brand-value icons as its zero */
+/* 360: the supplied solid artwork (1000 x 423): "36" (0-654), then the zero (703-1000). The zero's
+   detail layers are uncovered in turn by BentoMotion as the page scrolls; until then the first shows. */
 .b-360 { background: var(--c-red); display: grid; place-items: center; }
-.b360-mark { display: flex; height: min(46cqh, 32cqw); margin: 0; }
-.b360-36 { position: relative; height: 100%; aspect-ratio: 471 / 283; overflow: hidden; }
-.b360-36 img { position: absolute; top: 0; left: calc(-986 / 471 * 100%); height: 100%; width: auto; max-width: none; }
-.b360-zero { position: relative; height: 100%; aspect-ratio: 378 / 525; }
-.b360-zero img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; clip-path: inset(0 0 100% 0); }
-.b360-zero img:first-child { clip-path: inset(0); }
-/* The zero turns from one icon to the next, the next uncovered from the top as the last is cut away */
-@keyframes b360-0 { 0%, 26.7% { clip-path: inset(0 0 0 0); } 33.3% { clip-path: inset(100% 0 0 0); } 93.3% { clip-path: inset(0 0 100% 0); } 100% { clip-path: inset(0 0 0 0); } }
-@keyframes b360-1 { 0%, 26.7% { clip-path: inset(0 0 100% 0); } 33.3%, 60% { clip-path: inset(0 0 0 0); } 66.7%, 100% { clip-path: inset(100% 0 0 0); } }
-@keyframes b360-2 { 0%, 60% { clip-path: inset(0 0 100% 0); } 66.7%, 93.3% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(100% 0 0 0); } }
-@media (prefers-reduced-motion: no-preference) {
-  .bento.is-near .b360-zero img { animation-duration: 6s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-  .bento.is-near .b360-zero img:nth-child(1) { animation-name: b360-0; }
-  .bento.is-near .b360-zero img:nth-child(2) { animation-name: b360-1; }
-  .bento.is-near .b360-zero img:nth-child(3) { animation-name: b360-2; }
-}
-/* VIBE: one letter in each corner, and the word again in a small square in the middle */
+.b360-mark { position: relative; height: min(46cqh, 32cqw); aspect-ratio: 1000 / 423; margin: 0; }
+.b360-36 { position: absolute; left: 0; top: 0; width: 65.4%; height: 100%; max-width: none; }
+.b360-zero { position: absolute; left: 70.3%; top: 0; width: 29.7%; height: 100%; }
+.b360-body { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.b360-layer { position: absolute; inset: 0; }
+.b360-layer + .b360-layer { clip-path: inset(0 0 100% 0); }
+.b360-layer img { position: absolute; max-width: none; }
+/* VIBE: one letter in each corner at rest (BentoMotion gathers them into the centre before) */
 .b-vibe { background: var(--c-green); }
 .b-vibe-word { position: absolute; inset: 0; margin: 0; font-family: var(--font); font-weight: var(--w-black); font-size: 12cqw; line-height: 1; }
 .vc { position: absolute; }
 .vc-0 { left: 7cqw; top: 8cqh; } .vc-1 { right: 7cqw; top: 8cqh; } .vc-2 { left: 7cqw; bottom: 8cqh; } .vc-3 { right: 7cqw; bottom: 8cqh; }
-.vibe-mid { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 9cqw; row-gap: 7cqh; text-align: center; }
 .b-bowl { background: #f3e6d9; }
 .b-bowl .b-photo { inset: auto; left: -14%; top: -18%; width: 168%; height: auto; aspect-ratio: 1; object-fit: cover; }
 /* Phones: the same seven tiles in two columns */
@@ -226,11 +217,11 @@
 .menu-foot { display: flex; justify-content: center; margin-top: 36px; }
 
 /* WE ARE (WeAre): held in place while the word changes in its mask, the icon changes and the
-   description follows; WE ARE and FRIENDLY stay put. The composition sits a little above the middle
-   (padding-bottom lifts it by half its height) to make room for the description.
+   description follows; WE ARE and FRIENDLY stay put. The composition is centred both ways in the area
+   below the fixed top bar (padding-top: --bar).
    Icon and text are one block of equal height: the capitals of WE ARE start level with the icon's
    top edge and the last line of the description sits on its bottom edge, in every state. */
-.weare-stage { height: 100svh; min-height: 480px; box-sizing: border-box; padding: 0 var(--wrap, 5vw) 13svh; display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * .26); --s: min(57svh, 32vw); background: #fff; }
+.weare-stage { height: 100svh; min-height: 480px; box-sizing: border-box; padding: var(--bar, 0px) var(--wrap, 5vw) 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * .26); --s: min(64svh, 36vw); background: #fff; }
 /* --ih: the text block's measured height (WeAre.tsx), so icon and text share top and bottom edges */
 .weare-icon { position: relative; flex: none; display: block; height: var(--ih, var(--s)); aspect-ratio: 378 / 525; }
 .weare-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
@@ -250,11 +241,11 @@
 .weare-descs { display: grid; width: min(38ch, 36vw); min-width: 100%; margin: clamp(16px, 2.6svh, 30px) 0 -.405em; padding: 0; list-style: none; font-size: clamp(15px, calc(var(--s) * .046), 19px); line-height: 1.55; font-weight: var(--w-text); color: #1a1a1a; }
 .weare-desc { grid-area: 1 / 1; align-self: end; }
 .weare-desc + .weare-desc { opacity: 0; }
-@media (max-width: 1199px) { .weare-stage { --s: min(52svh, 35vw); } .weare-descs { width: min(38ch, 42vw); } }
+@media (max-width: 1199px) { .weare-stage { --s: min(59svh, 39.5vw); } .weare-descs { width: min(38ch, 42vw); } }
 /* Phones: too narrow for the description beside the icon. The heading starts level with the icon's top
    and the description runs under the whole composition, from the icon's left edge */
 @media (max-width: 760px) {
-  .weare-stage { --s: min(34svh, 38vw); min-height: 0; padding-bottom: 16svh; display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: start; row-gap: clamp(14px, 2.4svh, 22px); }
+  .weare-stage { --s: min(38svh, 43vw); min-height: 0; padding-bottom: 0; display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: start; row-gap: clamp(14px, 2.4svh, 22px); }
   .weare-copy { display: contents; }
   .weare-icon { height: var(--s); }
   /* width 0 + min-width 100%: spans the composition without widening it */
@@ -340,12 +331,175 @@
 @media (prefers-reduced-motion: reduce) { .search input { transition: none; } }
 .count { font-weight: var(--w-bold); font-size: 14px; } .none { display: grid; gap: 14px; justify-items: start; padding-block: 40px; }
 .none-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.about-a { display: grid; grid-template-columns: 1.5fr 1fr; gap: 4vw; align-items: end; margin-top: 2vw; } .about-a img { width: 100%; height: auto; }
-.about-band { background: var(--c-yellow); margin-block: clamp(56px, 7vw, 120px); padding-block: clamp(48px, 6vw, 110px); } .about-band .h-xl { margin: 0; }
-.about-b { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: center; } .about-b li { border-top: 2px solid #000; padding-block: 18px 26px; } .about-b span { font-weight: var(--w-thin); }
-.about-pair { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1vw; align-items: end; } .about-pair img { width: 100%; height: auto; }
-.about-end { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 56px; }
 .page-visit { padding-top: var(--bar); }
-@media (max-width: 760px) { .about-a, .about-b { grid-template-columns: 1fr; gap: 28px; } .page .h-xl { font-size: 13.4vw; } }
+@media (max-width: 760px) { .page .h-xl { font-size: 13.4vw; } }
+
+/* Our Story (/about): an editorial page in five compact parts. Twelve columns on wide screens. */
+.story { padding-block: calc(var(--bar) + clamp(24px, 3vw, 56px)) 0; }
+.story section { --gap: clamp(56px, 6.5vw, 120px); }
+.st-line { display: block; overflow: clip; padding-bottom: .05em; margin-bottom: -.05em; }
+.st-line > span { display: inline-block; }
+.st-outline, .st-outline > span { color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: max(1.5px, .016em) #000; }
+/* The opening heading waits for its timeline (StoryMotion), and shows by itself if that never comes */
+@keyframes st-show { to { transform: none; } }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .st-root:not(.is-in) .st-intro .st-line > span { transform: translateY(108%); animation-name: st-show; animation-duration: 0s; animation-delay: 2.5s; animation-fill-mode: forwards; }
+}
+.st-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 2vw; align-items: end; }
+.st-head .label, .st-head h2 { grid-column: 1 / 9; }
+.st-head h2 { margin: 0; }
+.st-head-text { grid-column: 9 / 13; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.4; max-width: 30ch; }
+.st-head-row > div:first-child { grid-column: 1 / 9; }
+.st-head-side { grid-column: 9 / 13; display: grid; gap: 20px; justify-items: start; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.4; }
+
+/* 01 Introduction: the heading and the words on the left, one tall photograph on the right */
+.st-intro { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: auto auto 1fr; column-gap: 2vw; }
+.st-intro .label { grid-column: 1 / 9; }
+.st-h1 { grid-column: 1 / 9; font-size: clamp(48px, 8.6vw, 172px); margin: 0; }
+.st-intro-img { grid-column: 9 / 13; grid-row: 1 / 4; margin: 0; overflow: clip; aspect-ratio: 3 / 4; background: #000; }
+.st-intro-img img, .st-tile img, .st-film video, .st-strips img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-intro-copy { grid-column: 1 / 8; align-self: end; padding-top: clamp(28px, 3vw, 48px); }
+.st-intro-copy .lead { max-width: 30ch; }
+.st-intro-copy p + p { margin-top: 16px; max-width: 46ch; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.5; }
+
+/* 02 The idea: the three values, side by side between black rules, on classic grey */
+.st-idea { background: var(--c-grey); margin-top: var(--gap); padding-block: var(--gap); }
+.st-values { list-style: none; margin: clamp(36px, 4vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid #000; }
+.st-values li { padding: 22px 2vw 0 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; row-gap: 14px; align-items: start; }
+.st-values li + li { border-left: 2px solid #000; padding-left: 2vw; }
+.st-num { grid-column: 1 / -1; font-size: 13px; letter-spacing: .03em; }
+.st-icon { width: auto; height: clamp(58px, 5.2vw, 96px); }
+.st-values h3 { font-size: clamp(30px, 3.1vw, 58px); margin: 0; align-self: center; }
+.st-values h3 span { display: block; }
+.st-values p { grid-column: 1 / -1; max-width: 34ch; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.45; }
+
+/* 03 Food and coffee: six original photos in one composition, each opening its part of the menu */
+.st-food { padding-block: var(--gap); }
+.st-plates { list-style: none; margin: clamp(32px, 3.5vw, 64px) 0 0; padding: 0; display: grid; gap: 7px; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(140px, 14.5vw, 280px);
+  grid-template-areas: "brunch brunch coffee coffee" "brunch brunch bowls juice" "sand sand sweet sweet"; }
+.st-tile { position: relative; overflow: clip; background: var(--c-apricot); }
+.st-tile a { position: absolute; inset: 0; display: block; overflow: clip; }
+.st-brunch { grid-area: brunch; } .st-coffee { grid-area: coffee; } .st-bowls { grid-area: bowls; } .st-juice { grid-area: juice; background: var(--c-pink); } .st-sand { grid-area: sand; background: var(--c-yellow); } .st-sweet { grid-area: sweet; }
+.st-cut img { object-fit: contain; padding: clamp(12px, 1.6vw, 28px) clamp(12px, 1.6vw, 28px) clamp(44px, 3.6vw, 60px); }
+.st-tag { position: absolute; left: 0; bottom: 0; background: #000; color: #fff; font-size: 13px; font-weight: var(--w-bold); text-transform: uppercase; letter-spacing: .02em; padding: 9px 12px; transition: background .2s, color .2s; }
+.st-tile a:hover .st-tag, .st-tile a:focus-visible .st-tag { background: #fff; color: #000; }
+.st-tile a:focus-visible { outline-offset: -4px; }
+
+/* 04 The café: the film on the left, the words and two stills on the right */
+.st-space { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 2vw; align-items: end; padding-block: 0 var(--gap); }
+.st-film { grid-column: 1 / 5; aspect-ratio: 4 / 5; overflow: clip; background: #000; }
+.st-space-main { grid-column: 5 / 13; }
+.st-space-main h2 { margin: 0 0 clamp(18px, 2vw, 32px); }
+.st-space-main .lead { max-width: 40ch; }
+.st-strips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: clamp(24px, 2.6vw, 44px); }
+.st-strips figure { margin: 0; overflow: clip; aspect-ratio: 976 / 302; }
+
+/* 05 Find us */
+.st-meet { border-top: 2px solid #000; padding-block: clamp(40px, 4.5vw, 80px) clamp(64px, 7vw, 120px); }
+.st-meet h2 { margin: 0 0 clamp(24px, 3vw, 48px); }
+.st-meet-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
+.st-meet address { font-style: normal; white-space: pre-line; font-size: clamp(18px, 1.5vw, 26px); line-height: 1.35; }
+.st-meet-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Tablets: the same order, fewer columns */
+@media (max-width: 1100px) {
+  .st-head .label, .st-head h2, .st-head-row > div:first-child, .st-head-text, .st-head-side { grid-column: 1 / -1; }
+  .st-head-text, .st-head-side { margin-top: 18px; }
+  .st-intro .label, .st-h1 { grid-column: 1 / 8; }
+  .st-intro-img { grid-column: 8 / 13; }
+  .st-intro-copy { grid-column: 1 / 8; }
+  .st-film { grid-column: 1 / 6; }
+  .st-space-main { grid-column: 6 / 13; }
+  .st-strips { grid-template-columns: 1fr; }
+}
+/* Phones: one column; the photograph comes after the heading */
+@media (max-width: 760px) {
+  .st-intro { grid-template-columns: 1fr; grid-template-rows: none; }
+  .st-intro > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .st-h1 { font-size: 15vw; }
+  .st-intro-img { aspect-ratio: 4 / 5; margin-top: 24px; }
+  .st-intro-copy { padding-top: 24px; }
+  .st-plates { grid-template-columns: 1fr 1fr; grid-auto-rows: 44vw; grid-template-areas: "brunch brunch" "brunch brunch" "coffee coffee" "bowls juice" "sand sand" "sweet sweet"; }
+  .st-space { grid-template-columns: 1fr; }
+  .st-film, .st-space-main { grid-column: 1 / -1; }
+  .st-film { aspect-ratio: 1; margin-bottom: 28px; order: 2; }
+  .st-space-main { order: 1; }
+  .st-strips { order: 3; }
+  .st-values { grid-template-columns: 1fr; }
+  .st-values li { padding: 22px 0 26px; }
+  .st-values li + li { border-left: 0; border-top: 2px solid #000; padding-left: 0; }
+  .st-values p { grid-column: 2; }
+  .st-meet-cta .btn { flex: 1 1 auto; }
+}
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } .b-cup .cutout { transition: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* JOURNAL (/blog): an oversized heading, thin black rules, large photographs in sharp frames */
+.journal { padding-block: calc(var(--bar) + clamp(24px, 3vw, 56px)) clamp(64px, 7vw, 120px); }
+.jr-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 2vw; align-items: end; padding-bottom: clamp(24px, 2.6vw, 44px); }
+/* The word runs the full width; the intro sits under it on the right */
+.jr-h1 { grid-column: 1 / -1; margin: 0; font-size: clamp(72px, 17.4vw, 340px); line-height: .8; }
+.jr-head .lead { grid-column: 8 / 13; max-width: 34ch; margin-top: clamp(20px, 2vw, 36px); }
+.jr-card { border-top: 2px solid #000; }
+.jr-card-link { display: grid; gap: 18px; padding-top: 18px; color: inherit; }
+.jr-card-img { position: relative; aspect-ratio: 16 / 10; overflow: clip; background: var(--c-grey); }
+.jr-card-img img { object-fit: cover; transition: scale .6s cubic-bezier(.2, .7, .2, 1); }
+.jr-card-link:hover .jr-card-img img { scale: 1.03; }
+.jr-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
+.jr-meta span { font-weight: var(--w-bold); }
+.jr-card-title { font-size: clamp(26px, 2.3vw, 40px); line-height: .95; margin: 10px 0 0; text-wrap: balance; }
+.jr-excerpt { margin-top: 12px; font-size: clamp(16px, 1.1vw, 18px); line-height: 1.5; max-width: 52ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.jr-read { display: inline-block; margin-top: 16px; font-size: 13px; font-weight: var(--w-bold); text-transform: uppercase; border-bottom: 2px solid #000; padding-bottom: 2px; }
+.jr-card-link:hover .jr-read { border-bottom-width: 4px; }
+/* The newest article: photo and words side by side */
+.jr-featured .jr-card-link { grid-template-columns: 7fr 5fr; gap: 2vw; align-items: end; }
+.jr-featured .jr-card-img { aspect-ratio: 3 / 2; }
+.jr-featured .jr-card-title { font-size: clamp(36px, 4.4vw, 84px); }
+.jr-featured .jr-excerpt { -webkit-line-clamp: 5; font-size: clamp(17px, 1.3vw, 22px); }
+.jr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 3vw, 48px) 2vw; margin-top: clamp(40px, 4.5vw, 80px); }
+.jr-grid-1 { grid-template-columns: 1fr 1fr; }
+.jr-grid-1 > .jr-card { grid-column: 1 / -1; }
+.jr-grid-1 .jr-card-link { grid-template-columns: 5fr 7fr; gap: 2vw; align-items: start; }
+.jr-grid-2 { grid-template-columns: 1fr 1fr; }
+.jr-empty { border-top: 2px solid #000; padding-top: clamp(28px, 3vw, 48px); display: grid; gap: 14px; }
+.jr-empty .display { font-size: clamp(30px, 3.6vw, 64px); max-width: 16ch; }
+.jr-empty-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+
+/* One article: a readable column under an editorial head */
+.jr-article-head { max-width: 1100px; margin-inline: auto; padding-bottom: clamp(24px, 3vw, 48px); }
+.jr-back { display: inline-block; font-size: 13px; font-weight: var(--w-bold); text-transform: uppercase; margin-bottom: clamp(20px, 2.4vw, 40px); border-bottom: 2px solid transparent; }
+.jr-back:hover { border-bottom-color: #000; }
+.jr-title { font-size: clamp(42px, 6.4vw, 120px); margin: 0; text-wrap: balance; }
+.jr-lede { margin-top: clamp(16px, 2vw, 28px); max-width: 40ch; }
+.jr-byline { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 22px; padding-top: 14px; border-top: 2px solid #000; font-size: 14px; }
+.jr-byline > :first-child { font-weight: var(--w-bold); }
+.jr-cover { margin: 0 auto; max-width: 1600px; }
+.jr-cover img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.jr-body-wrap { padding-top: clamp(32px, 4vw, 64px); }
+.jr-body { max-width: 68ch; margin-inline: auto; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.7; }
+.jr-body > * + * { margin-top: 1.1em; }
+.jr-body h2, .jr-body h3, .jr-body h4 { font-weight: var(--w-black); text-transform: uppercase; line-height: 1; letter-spacing: -.01em; margin-top: 1.8em; }
+.jr-body h2 { font-size: clamp(28px, 2.4vw, 40px); } .jr-body h3 { font-size: clamp(22px, 1.8vw, 30px); } .jr-body h4 { font-size: 20px; }
+.jr-body a { text-decoration: underline; text-underline-offset: 3px; } .jr-body a:hover { text-decoration-thickness: 3px; }
+.jr-body ul, .jr-body ol { padding-left: 1.3em; } .jr-body ul { list-style: square; } .jr-body ol { list-style: decimal; } .jr-body li + li { margin-top: .4em; }
+.jr-body blockquote { border-left: 4px solid #000; padding-left: 1em; font-size: 1.15em; font-weight: var(--w-light); font-style: italic; }
+.jr-body hr { border: 0; border-top: 2px solid #000; margin-block: 2em; }
+.jr-body figure { margin-block: 2em; } .jr-body figure img { width: 100%; height: auto; display: block; }
+.jr-body figcaption { margin-top: 8px; font-size: 14px; }
+.jr-after { margin-top: clamp(56px, 6vw, 110px); }
+.jr-after-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; border-top: 2px solid #000; border-bottom: 2px solid #000; padding-block: clamp(20px, 2.4vw, 36px); }
+.jr-after-cta .display { font-size: clamp(28px, 3vw, 52px); }
+.jr-after-cta div { display: flex; flex-wrap: wrap; gap: 12px; }
+.jr-more { margin-top: clamp(48px, 5vw, 90px); }
+.jr-more .jr-grid { margin-top: clamp(20px, 2vw, 32px); }
+@media (max-width: 1100px) {
+  .jr-head .lead, .jr-h1 { grid-column: 1 / -1; }
+  .jr-head .lead { margin-top: 18px; }
+  .jr-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .jr-h1 { font-size: 21vw; }
+  .jr-featured .jr-card-link, .jr-grid-1 .jr-card-link { grid-template-columns: 1fr; }
+  .jr-grid, .jr-grid-1, .jr-grid-2 { grid-template-columns: 1fr; }
+  .jr-after-cta .btn { flex: 1 1 auto; }
+}

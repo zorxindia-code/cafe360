@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Journal image uploads in the studio (at most 4 MB each, lib/journal/media.ts)
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   turbopack: {
     root: __dirname,
     rules: {
@@ -17,6 +19,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // The café has one address, so its page is VISIT US. The old address keeps working.
+  async redirects() {
+    return [{ source: "/locations", destination: "/visit-us", permanent: true }];
   },
   async headers() {
     return [

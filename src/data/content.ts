@@ -35,4 +35,33 @@ export const content = {
   bento: { wellness: "WELLNESS CAFE", vibe: "VIBE" },
   reviews: { heading: "GOOD WORDS. GOOD FOOD." },
   cta: { heading: ["HUNGRY", "YET?"], sub: "Your next favourite is waiting.", button: "VISIT CAFE360" },
+  // Our Story (/about). Describes the café without claims about facilities, sourcing or health.
+  story: {
+    label: "Our story · Nad Al Sheba 1, Dubai",
+    heading: ["GOOD FOOD.", "GOOD MOOD.", "FULL CIRCLE."],
+    lead: "CAFE360 is a modern wellness café in Nad Al Sheba 1, Dubai, bringing together good food, specialty coffee and everyday moments.",
+    body: "From a productive morning to a relaxed afternoon, we believe a café should fit around the way you live, not the other way round.",
+    idea: {
+      label: "The idea",
+      heading: "MORE THAN A CAFE.",
+      text: "Three ideas shape every visit to CAFE360.",
+      values: [
+        { word: "WORK", icon: "work", text: "A welcoming café for productive mornings, coffee breaks and everyday conversations." },
+        { word: "PET", icon: "pet", text: "A welcoming place for guests who like to spend their time with their furry companions." },
+        { word: "DIET", icon: "diet", text: "A varied selection of food and drinks made to suit different tastes and lifestyles." },
+      ],
+    },
+    food: {
+      label: "Food & coffee",
+      heading: "MADE FOR YOUR MOOD.",
+      text: "From the first coffee of the day to something sweet in the afternoon, the menu moves with you.",
+      button: "Explore the menu",
+    },
+    space: {
+      label: "The café",
+      heading: "YOUR EVERYDAY SPACE.",
+      text: "Some mornings are for focus, some afternoons are for catching up. A coffee while you work, brunch with friends, a quiet moment of your own: CAFE360 is made for all of them.",
+    },
+    meet: { label: "Find us", heading: ["MEET US IN", "NAD AL SHEBA."] },
+  },
 } as const;

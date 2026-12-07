@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { logo } from "@/lib/brand";
-import { links } from "@/data/navigation";
+import { menuItems } from "@/data/navigation";
 import { branches, linkOf, shown, socials } from "@/data/locations";
 
 export default function Footer() {
@@ -10,7 +10,7 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-top">
-        <nav aria-label="Footer"><ul>{[{ label: "Home", href: "/" }, ...links].map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul></nav>
+        <nav aria-label="Footer"><ul>{menuItems.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul></nav>
         {contact.length > 0 && <address>{contact.map((c) => (c.href ? <a key={c.v} href={c.href}>{c.v}</a> : <span key={c.v}>{c.v}</span>))}</address>}
         {social.length > 0 && <ul>{social.map((s) => <li key={s.label}><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>}
         <p>© 2026 CAFE360</p>

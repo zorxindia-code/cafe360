@@ -15,7 +15,7 @@ Ground rules:
 | Home `/` | CAFE360 \| Cafe in Nad Al Sheba, Dubai | **CAFE360 \| Café in Nad Al Sheba, Dubai** (unchanged apart from the accent, which is optional) | All-day café in Nad Al Sheba, Dubai: breakfast, bowls, sandwiches, coffee, shakes and fresh juices. Open daily 7 AM–11 PM. *(123 characters)* |
 | Menu `/menu` | Menu \| CAFE360 | **Menu: Breakfast, Bowls & Coffee \| CAFE360 Dubai** | The CAFE360 menu: breakfast, bowls, salads, sandwiches, coffee, shakes and juices, with prices in AED. Nad Al Sheba, Dubai. |
 | About `/about` | Our Story \| CAFE360 | **Our Story \| CAFE360, Nad Al Sheba, Dubai** | ⚠ Needs one or two real facts from CAFE360 (who, since when, what matters to them). Placeholder shape: "CAFE360 is an all-day café in Nad Al Sheba, Dubai. Good food, good coffee, good mood: full circle." |
-| Locations `/locations` | Locations \| CAFE360 | **Visit CAFE360 \| Muscat St, Nad Al Sheba, Dubai** | Keep the current text, which is already good: "Find CAFE360 at Muscat St, Nad Al Sheba 1, Dubai. Open 7:00 AM to 11:00 PM. Phone +971 55 683 8426." |
+| Visit Us `/visit-us` (was `/locations`, which now redirects) | Visit Us \| CAFE360 | **Visit CAFE360 \| Muscat St, Nad Al Sheba, Dubai** | Keep the current text, which is already good: "Find CAFE360 at Muscat St, Nad Al Sheba 1, Dubai. Open 7:00 AM to 11:00 PM. Phone +971 55 683 8426." |
 
 In code, these are one-line changes: `metadata` in `layout.tsx`, and `pageMeta(...)` in each page.
 

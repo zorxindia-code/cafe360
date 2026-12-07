@@ -12,12 +12,14 @@ export const homeSections = [
   { match: ".reviews", title: "Reviews" },
   { match: ".bento", title: "Culture" },
   { match: ".cta", title: "Visit us" },
-  { match: ".visit", title: "Locations" },
+  { match: ".visit", title: "Find us" },
 ] as const;
 
-/** Other pages show their own name. */
+/** Other pages show their own name; a Journal article shows "Journal". */
 export const pageTitles: Record<string, string> = {
   "/menu": "Menu",
-  "/about": "About",
-  "/locations": "Locations",
+  "/about": "Our story",
+  "/visit-us": "Visit us",
+  "/blog": "Journal",
 };
+export const titleFor = (path: string) => pageTitles[path] ?? (path.startsWith("/blog/") ? "Journal" : "");

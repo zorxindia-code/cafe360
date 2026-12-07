@@ -9,7 +9,6 @@ import { backgroundAt } from "@/lib/palette";
 type Api = { setPaused: (p: boolean) => void };
 const N = items.length;
 const mod = (n: number) => ((n % N) + N) % N;
-const RATIO = 0.85; // typical plate height / width
 const RAD = Math.PI / 180;
 
 /** `names`: each dish's menu name, announced when the visitor turns the wheel (passed in by the server). */
@@ -50,14 +49,13 @@ export default function FoodCarousel({ names }: { names: string[] }) {
         const near = Math.min(1, Math.abs(off));
         const s = 1 - (1 - side) * (1 - Math.cos(near * Math.PI)) / 2;
         const p = items[i];
+        // square pictures of round plates
         const w = d * p.scale;
-        const ph = (w * p.height) / p.width;
         const x = cx + rx * Math.sin(a) + (p.offset?.x ?? 0) * w;
-        // line plates up by their top edge, so each overlaps the logo equally
-        const y = cy + (1 - near) * (ph - d * RATIO) / 2 + ry * (1 - Math.cos(a)) + (p.offset?.y ?? 0) * w + wheel.lift * h * (1 + 0.15 * Math.abs(off));
+        const y = cy + ry * (1 - Math.cos(a)) + (p.offset?.y ?? 0) * w + wheel.lift * h * (1 + 0.15 * Math.abs(off));
         el.style.zIndex = String(10 - Math.round(near * 4) - Math.round(Math.abs(off)));
         el.style.setProperty("--tilt", `${(off * cfg.tilt).toFixed(3)}deg`);
-        el.style.transform = `translate3d(${(x - w / 2).toFixed(2)}px,${(y - ph / 2).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+        el.style.transform = `translate3d(${(x - w / 2).toFixed(2)}px,${(y - w / 2).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
       });
       // The page always opens on the first colour, so ignore the entrance's run-up
       const tone = ready ? wheel.turn : 0;
@@ -72,45 +70,43 @@ export default function FoodCarousel({ names }: { names: string[] }) {
       const mark = hero.querySelector<HTMLElement>(".hero-logo")!;
       const a = cfg.stepAngle * RAD;
       const mode = getComputedStyle(hero).getPropertyValue("--mode").trim();
+      // Side plates centred at (cx ± sx, sy): the wheel's radii that bring the next plate there
+      const wheelTo = (cx: number, cy: number, d: number, side: number, sx: number, sy: number) =>
+        ({ cx, cy, d, h, side, rx: sx / Math.sin(a), ry: Math.max(0, sy - cy) / (1 - Math.cos(a)) });
       if (mode === "stack" || mode === "side") {
-        // Phones and tablets: one plate at rest. Neighbours wait just past the edges,
-        // on the same wheel, and only come into view while it turns.
         const l = compact[mode];
         const m = mark.getBoundingClientRect();
         const hr = hero.getBoundingClientRect();
         const nav = hero.querySelector<HTMLElement>(".nav")!.offsetHeight;
-        const floor = h - l.gap * h;
-        let cx: number, cy: number, d: number;
+        const floor = h - l.floor * h;
         if (mode === "stack") {
-          // under the logo, centred in the space down to the controls
-          const top = m.bottom - hr.top - l.overlap * m.height;
-          d = Math.min((floor - top) / RATIO, l.maxWidth * w);
-          cx = w / 2;
-          cy = (top + floor) / 2;
+          // Portrait: under the logo, with spare height shared above and below; the neighbours
+          // peek in at the bottom corners
+          const top = m.bottom - hr.top + l.gap * m.height;
+          const room = floor - top;
+          const d = Math.min(room, l.maxWidth * w);
+          geo = wheelTo(w / 2, top + d / 2 + (room - d) * l.spare, d, l.sideScale, l.sideX * w, l.sideY * h);
         } else {
-          // beside the logo, level with it, clear of its right edge
+          // Landscape: beside the logo, level with it, clear of its right edge. Neighbours wait just
+          // past the screen edges and only come into view while the wheel turns.
           const left = m.right - hr.left + 0.04 * w;
           const across = w - left;
-          cy = m.top - hr.top + m.height / 2;
-          d = Math.min((2 * Math.min(cy - nav, floor - cy)) / RATIO, l.maxWidth * across);
-          cx = left + across / 2;
+          const cy = m.top - hr.top + m.height / 2;
+          const d = Math.min(2 * Math.min(cy - nav, floor - cy), l.maxWidth * across);
+          const cx = left + across / 2;
+          const out = Math.max(w - cx, cx) + d * l.sideScale * 0.75;
+          geo = wheelTo(cx, cy, d, l.sideScale, out, cy + l.drop * h);
         }
-        const nw = d * l.sideScale;
-        // Far enough that the neighbour's tilted plate and shadow clear the screen,
-        // or, with peek, so that only that share of its width shows at the edge
-        const out = l.peek ? w / 2 + nw * (0.5 - l.peek) : Math.max(w - cx, cx) + nw * 0.9;
-        geo = { cx, cy, d, h, side: l.sideScale, rx: out / Math.sin(a), ry: (l.drop * h) / (1 - Math.cos(a)) };
       } else {
+        // Wide: centred under the logo, its foot running off the bottom; the neighbours at the corners
         const l = pickLayout(w, h);
-        const top = mark.offsetTop + (1 - l.overlap) * mark.offsetHeight;
-        const room = l.bottom * h - top;
-        const d = Math.min(room / RATIO, l.maxWidth * w);
-        const cy = top + (d * RATIO) / 2 + (room - d * RATIO) * l.spare;
-        geo = { cx: w / 2, cy, d, h, side: l.sideScale, rx: (l.sideX * w) / Math.sin(a), ry: Math.max(0, l.sideY * h - cy) / (1 - Math.cos(a)) };
+        const top = mark.offsetTop + (1 + l.gap) * mark.offsetHeight;
+        const d = Math.min((h - top) / l.show, l.maxWidth * w);
+        geo = wheelTo(w / 2, top + d / 2, d, l.sideScale, l.sideX * w, l.sideY * h);
       }
       plates.forEach((el, i) => el.style.setProperty("--w", `${geo!.d * items[i].scale}px`));
-      // Where every centre plate's top edge rests, for the logo's move into the top bar
-      hero.dataset.plateTop = (geo.cy - (geo.d * RATIO) / 2).toFixed(1);
+      // Where the centre plate's top edge rests, for the logo's move into the top bar
+      hero.dataset.plateTop = (geo.cy - geo.d / 2).toFixed(1);
       render();
     };
 
