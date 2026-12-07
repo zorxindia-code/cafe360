@@ -21,6 +21,8 @@ type Props = {
   onOpen: (id: string) => void;
   onClose: (id: string) => void;
   onClosed: (id: string) => void;
+  /** Waiting behind Show more: in the page, not shown */
+  hidden?: boolean;
 };
 
 /**
@@ -29,7 +31,7 @@ type Props = {
  * The photo stays where it is underneath, and the card never changes size.
  * (The home page's menu keeps ProductCard and its details window.)
  */
-export default function MenuCard({ product: p, tile, tone, open, closing, onOpen, onClose, onClosed }: Props) {
+export default function MenuCard({ product: p, tile, tone, open, closing, onOpen, onClose, onClosed, hidden }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -93,11 +95,11 @@ export default function MenuCard({ product: p, tile, tone, open, closing, onOpen
   };
 
   return (
-    <article className="card mc" data-id={p.id} data-open={open ? "" : undefined} onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); close(); } }}>
+    <article className="card mc" data-id={p.id} data-open={open ? "" : undefined} hidden={hidden} onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); close(); } }}>
       <div className="card-img" style={{ background: tile }}>
         {/* The whole photo opens the details; for keyboards and screen readers, the button below does */}
         <div className="mc-photo" aria-hidden="true" onClick={() => onOpen(p.id)}>
-          <Cutout product={p} sizes="(max-width: 760px) 50vw, 32vw" alt="" />
+          <Cutout product={p} sizes="(max-width: 760px) 50vw, 32vw" alt={p.name} />
         </div>
         {shown && (
           <div ref={panel} className="mc-panel" style={{ background: tone }}>

@@ -21,8 +21,18 @@ export const content = {
       { n: "03", title: "ENJOY", text: "Every bite counts." },
     ],
   },
-  weAre: { lead: "WE ARE", tail: "FRIENDLY", words: ["WORK", "PET", "DIET"] },
+  // The three values, in scroll order. The full address lives in data/locations.ts only.
+  weAre: {
+    lead: "WE ARE",
+    tail: "FRIENDLY",
+    values: [
+      { word: "WORK", text: "Find your focus at CAFE360, a welcoming work-friendly café in Nad Al Sheba 1, Dubai. Good coffee, fresh bites and a space to make your day productive." },
+      { word: "PET", text: "Good moments are better shared. Enjoy your favourite coffee and bites with your furry companion at our pet-friendly café in Nad Al Sheba, Dubai." },
+      { word: "DIET", text: "Explore nourishing bowls, fresh juices and balanced bites at CAFE360. Discover food that complements your lifestyle in Nad Al Sheba, Dubai." },
+    ],
+  },
   mood: { lead: "WHAT’S YOUR", word: "MOOD" },
+  bento: { wellness: "WELLNESS CAFE", vibe: "VIBE" },
   reviews: { heading: "GOOD WORDS. GOOD FOOD." },
   cta: { heading: ["HUNGRY", "YET?"], sub: "Your next favourite is waiting.", button: "VISIT CAFE360" },
 } as const;

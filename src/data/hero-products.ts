@@ -1,10 +1,11 @@
-import { products } from "./products";
-
+/** Kept free of the menu data, so the homepage's scripts do not carry the whole menu. The dishes'
+ * names come from the menu on the server (see Hero.tsx). */
 export type HeroProduct = {
   id: string;
-  name: string;
   image: string;
   imageSmall: string;
+  /** 800px wide: phones at 2x, tablets */
+  imageMedium: string;
   shadow: string;
   /** Pixel size of the cutout, so the plate shape is never stretched. */
   width: number;
@@ -16,7 +17,7 @@ export type HeroProduct = {
   alt: string;
 };
 
-type Entry = Omit<HeroProduct, "name" | "image" | "imageSmall" | "shadow"> & { file: string };
+type Entry = Omit<HeroProduct, "image" | "imageSmall" | "imageMedium" | "shadow"> & { file: string };
 
 const entries: Entry[] = [
   { id: "avacado-toast-with-poached-eggs", file: "avacado-toast-poached-eggs", width: 1085, height: 887, scale: 1, alt: "Avocado toast with poached eggs, salad and sliced avocado on a round plate" },
@@ -28,13 +29,19 @@ const entries: Entry[] = [
 ];
 
 export const heroProducts: HeroProduct[] = entries.map(({ file, ...entry }) => {
-  const product = products.find((p) => p.id === entry.id);
-  if (!product) throw new Error(`Unknown hero product: ${entry.id}`);
   return {
     ...entry,
-    name: product.name,
     image: `/images/hero/${file}.webp`,
     imageSmall: `/images/hero/${file}-640.webp`,
+    imageMedium: `/images/hero/${file}-800.webp`,
     shadow: `/images/hero/${file}-shadow.webp`,
   };
 });
+
+/**
+ * The plates' srcset and sizes, shared by the carousel and the page's preload hints so the browser
+ * fetches each picture once. Measured widths: about 92vw on phones, 81vw on tablets, 50vw (at most)
+ * on wider screens.
+ */
+export const heroSrcSet = (p: HeroProduct) => `${p.imageSmall} 640w, ${p.imageMedium} 800w, ${p.image} ${p.width}w`;
+export const heroSizes = "(max-width: 600px) 92vw, (max-width: 900px) 81vw, 50vw";

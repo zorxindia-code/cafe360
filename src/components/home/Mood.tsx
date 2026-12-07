@@ -3,8 +3,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap, ScrollTrigger, useMotion } from "@/lib/gsap";
 import { scrollToY } from "@/components/layout/SmoothScroll";
 import { content } from "@/data/content";
-import { moods, plate } from "@/data/featured";
-import { byId } from "@/data/menu";
+import { foodSizes, moods, plate, plateSizes } from "@/data/featured";
 
 /** MOOD's outline box in font units (font size 100), until the real font has been measured */
 const GUESS = { x: -1, y: -72, w: 300, h: 74 };
@@ -23,9 +22,10 @@ const smooth = (k: number) => { const t = clamp(k); return t * t * (3 - 2 * t); 
  * With reduced motion nothing rolls: the plate stands over the mood that was chosen.
  *
  * Everything that moves while scrolling is set directly on the elements (transforms and clip paths);
- * nothing re-renders. Moods and products: data/featured.ts.
+ * nothing re-renders. Moods and products: data/featured.ts. `names`: the menu name of each mood's
+ * dish, for the buttons' labels (passed in by the server, so the menu data stays out of this script).
  */
-export default function Mood() {
+export default function Mood({ names }: { names: string[] }) {
   const c = content.mood;
   const [box, setBox] = useState(GUESS);
   const word = useRef<SVGTextElement>(null);
@@ -58,8 +58,14 @@ export default function Mood() {
     const foods = Array.from(root.querySelectorAll<HTMLElement>(".mood-food"));
     const labels = Array.from(root.querySelectorAll<HTMLButtonElement>(".mood-labels button"));
 
-    // Every picture is fetched and decoded before it is needed, so no change waits for one
-    root.querySelectorAll("img").forEach((img) => { img.decode?.().catch(() => {}); });
+    // The pictures load lazily, well before the section arrives; once it is a screen away they are
+    // decoded too, so no change of food waits for one
+    const near = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      root.querySelectorAll("img").forEach((img) => { img.decode?.().catch(() => {}); });
+    }, { rootMargin: "100% 0px" });
+    near.observe(root);
 
     // Where things are, from the page itself: the centre of each mood's name, the line's top edge
     // and the plate's size. Measured again whenever the layout changes.
@@ -113,7 +119,7 @@ export default function Mood() {
     if (reduced) {
       // Nothing rolls: a mood's name puts its food on the plate, standing over it
       go.current = (k) => { u = k; render(); };
-      return () => { ro.disconnect(); go.current = () => {}; };
+      return () => { ro.disconnect(); near.disconnect(); go.current = () => {}; };
     }
 
     // In: once about half the section is on screen the plate rolls in and comes to rest over BREW
@@ -150,7 +156,7 @@ export default function Mood() {
     requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
-      ro.disconnect();
+      ro.disconnect(); near.disconnect();
       document.fonts.removeEventListener("loadingdone", refont);
       inTween.scrollTrigger?.kill(); inTween.kill();
       go.current = () => {};
@@ -173,7 +179,7 @@ export default function Mood() {
         <div className="mood-track" aria-hidden="true" />
         <div className="mood-labels" role="group" aria-label="Moods">
           {moods.map((m, k) => (
-            <button key={m.id} type="button" aria-label={`${m.label}: ${byId(m.product).name}`} onClick={() => go.current(k)}>
+            <button key={m.id} type="button" aria-label={`${m.label}: ${names[k]}`} onClick={() => go.current(k)}>
               {m.label}
             </button>
           ))}
@@ -182,11 +188,11 @@ export default function Mood() {
           <div className="mood-shadow" />
           <div className="mood-disc">
             {/* eslint-disable-next-line @next/next/no-img-element -- the supplied plate, at its own pixels */}
-            <img src={plate.src} width={plate.width} height={plate.height} alt="" decoding="async" draggable={false} />
+            <img src={plate.src} srcSet={plate.srcSet} sizes={plateSizes} width={plate.width} height={plate.height} alt="" loading="lazy" decoding="async" draggable={false} />
             {moods.map((m) => (
               <div key={m.id} className="mood-food" style={{ "--fit": m.fit } as CSSProperties}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- cut-out product photos, all needed at once */}
-                <img src={m.image} width={m.width} height={m.height} alt="" decoding="async" draggable={false} />
+                <img src={m.image} srcSet={`${m.small} ${m.smallW}w, ${m.image} ${m.width}w`} sizes={foodSizes} width={m.width} height={m.height} alt="" loading="lazy" decoding="async" draggable={false} />
               </div>
             ))}
           </div>

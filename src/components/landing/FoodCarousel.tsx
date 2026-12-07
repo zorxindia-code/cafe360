@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { heroProducts as items } from "@/data/hero-products";
+import { heroProducts as items, heroSizes, heroSrcSet } from "@/data/hero-products";
 import { carouselConfig as cfg, compact, pickLayout } from "@/lib/carousel-config";
-import { claimEntrance, introFinished, placeHero, revealed, type Entrance } from "@/lib/reveal";
+import { claimEntrance, entranceUsed, introFinished, placeHero, revealed, type Entrance } from "@/lib/reveal";
 import { backgroundAt } from "@/lib/palette";
 
 type Api = { setPaused: (p: boolean) => void };
@@ -12,7 +12,8 @@ const mod = (n: number) => ((n % N) + N) % N;
 const RATIO = 0.85; // typical plate height / width
 const RAD = Math.PI / 180;
 
-export default function FoodCarousel() {
+/** `names`: each dish's menu name, announced when the visitor turns the wheel (passed in by the server). */
+export default function FoodCarousel({ names }: { names: string[] }) {
   const list = useRef<HTMLUListElement>(null);
   const api = useRef<Api | null>(null);
   const [active, setActive] = useState(0);
@@ -141,13 +142,15 @@ export default function FoodCarousel() {
       measure();
       hero.classList.add("is-entering"); // lifts the CSS that hides content before the entrance
       if (reduced.matches) { ready = true; return; }
-      if (entrance === "intro") {
-        // The intro reveals the landing page through a plate-shaped opening, so everything is
-        // already at rest underneath. The wheel holds still until the handover has finished.
-        holding = true;
+      if (entrance !== "plain") {
+        // The intro reveals the landing page through a plate-shaped opening, and a loader that lifted
+        // before the app arrived has already shown it: either way everything is at rest. After the
+        // intro the wheel holds still until the handover has finished.
+        holding = entrance === "intro";
         ready = true;
         render();
-        introFinished.then(() => { holding = false; if (!dead) schedule(); });
+        if (holding) introFinished.then(() => { holding = false; if (!dead) schedule(); });
+        else schedule();
         return;
       }
       wheel.lift = 1;
@@ -223,19 +226,21 @@ export default function FoodCarousel() {
     reduced.addEventListener("change", motion);
 
     let dead = false;
-    const critical = [0, 1, N - 1].map((i) => plates[i].querySelector<HTMLImageElement>(".plate-body")!);
-    const decoded = Promise.allSettled([document.fonts.ready, ...critical.map((img) => img.decode())]);
-    const limit = new Promise((r) => setTimeout(r, 2500));
-    Promise.race([decoded, limit])
-      .then(() => {
-        // Place the plates now, under the loader, so the intro knows where the centre dish sits
-        if (!dead) { measure(); placeHero(); }
-        return revealed;
-      })
-      .then((entrance) => {
-        if (dead) return;
-        start(claimEntrance(entrance));
-      });
+    const html = document.documentElement;
+    if (!entranceUsed() && (html.dataset.loading !== undefined || html.dataset.rest !== undefined)) {
+      // This page load: the loader is still up, or has already shown the landing screen at rest (CSS
+      // places the plates exactly where measure() does). Take over the same positions at once.
+      measure(); render(); placeHero();
+      revealed.then((entrance) => { if (!dead) start(claimEntrance(entrance)); });
+    } else {
+      // Arrived from another page of the site: give the pictures a moment, then the ordinary entrance
+      const critical = [0, 1, N - 1].map((i) => plates[i].querySelector<HTMLImageElement>(".plate-body")!);
+      // decode() only once a picture has arrived: in Chrome, decoding one still downloading holds back frames
+      const arrived = (img: HTMLImageElement) => img.complete ? Promise.resolve() : new Promise((r) => { img.addEventListener("load", r, { once: true }); img.addEventListener("error", r, { once: true }); });
+      const decoded = Promise.allSettled([document.fonts.ready, ...critical.map((img) => arrived(img).then(() => img.decode()))]);
+      const limit = new Promise((r) => setTimeout(r, 2500));
+      Promise.race([decoded, limit]).then(() => { if (!dead) { placeHero(); start(claimEntrance("plain")); } });
+    }
 
     return () => {
       dead = true;
@@ -248,7 +253,8 @@ export default function FoodCarousel() {
       window.removeEventListener("keydown", key);
       document.removeEventListener("visibilitychange", visibility);
       reduced.removeEventListener("change", motion);
-      document.documentElement.style.removeProperty("--hero-bg");
+      html.style.removeProperty("--hero-bg");
+      delete html.dataset.rest;
       api.current = null;
     };
   }, []);
@@ -257,20 +263,20 @@ export default function FoodCarousel() {
     <>
       <ul className="plates" ref={list}>
         {items.map((p, i) => (
-          <li key={p.id} className="plate" aria-hidden={i !== active} style={{ "--ratio": `${p.width} / ${p.height}` } as React.CSSProperties}>
+          <li key={p.id} className="plate" aria-hidden={i !== active} style={{ "--ratio": `${p.width} / ${p.height}`, "--k": p.scale, "--hr": +(p.height / p.width).toFixed(5) } as React.CSSProperties}>
             {/* eslint-disable @next/next/no-img-element -- pre-sized WebP cutouts */}
-            <img className="plate-shadow" src={p.shadow} alt="" draggable={false} />
+            <img className="plate-shadow" src={p.shadow} alt="" draggable={false} fetchPriority={i === 0 ? "high" : "low"} />
             <img
-              className="plate-body" src={p.image} srcSet={`${p.imageSmall} 640w, ${p.image} ${p.width}w`}
-              sizes="(max-width: 600px) 100vw, 50vw" width={p.width} height={p.height}
-              alt={p.alt} draggable={false} fetchPriority={i < 2 || i === N - 1 ? "high" : "low"}
+              className="plate-body" src={p.image} srcSet={heroSrcSet(p)}
+              sizes={heroSizes} width={p.width} height={p.height}
+              alt={p.alt} draggable={false} fetchPriority={i === 0 ? "high" : i === 1 || i === N - 1 ? "auto" : "low"}
             />
             {/* eslint-enable @next/next/no-img-element */}
           </li>
         ))}
       </ul>
       {/* Announce only dishes the visitor chose, not every automatic turn */}
-      <p className="sr-only" aria-live="polite">{manual ? items[active].name : ""}</p>
+      <p className="sr-only" aria-live="polite">{manual ? names[active] : ""}</p>
     </>
   );
 }

@@ -9,21 +9,29 @@ import Reviews from "@/components/home/Reviews";
 import FinalCta from "@/components/home/FinalCta";
 import Visit from "@/components/home/Visit";
 import { logo } from "@/lib/brand";
-import { heroProducts } from "@/data/hero-products";
+import { heroProducts, heroSizes, heroSrcSet } from "@/data/hero-products";
+import { moods } from "@/data/featured";
+import { byId } from "@/data/menu";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   preload(logo.src, { as: "image" });
-  for (const p of [heroProducts[0], heroProducts[1], heroProducts[heroProducts.length - 1]])
-    preload(p.image, { as: "image", imageSrcSet: `${p.imageSmall} 640w, ${p.image} ${p.width}w`, imageSizes: "(max-width: 600px) 100vw, 50vw" });
+  // The centre dish and its shadow are the largest things on the first screen: fetched first.
+  // The two side dishes are on screen only from 1200px wide (phones and tablets show one dish), so
+  // only those screens fetch them early.
+  const [first] = heroProducts;
+  preload(first.image, { as: "image", imageSrcSet: heroSrcSet(first), imageSizes: heroSizes, fetchPriority: "high" });
+  preload(first.shadow, { as: "image", fetchPriority: "high" });
+  for (const p of [heroProducts[1], heroProducts[heroProducts.length - 1]])
+    preload(p.image, { as: "image", imageSrcSet: heroSrcSet(p), imageSizes: heroSizes, media: "(min-width: 1200px)" });
   return (
     <main id="main">
       <Hero />
       <div className="site">
         <Marquee />
         <WeAre />
-        <Mood />
+        <Mood names={moods.map((m) => byId(m.product).name)} />
         <Reviews />
         <Bento />
         <FinalCta />

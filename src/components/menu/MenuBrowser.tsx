@@ -1,7 +1,8 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { gsap } from "@/lib/gsap";
+import { appReady } from "@/lib/reveal";
 import { paletteVar, type PaletteName } from "@/lib/palette";
 import { MAX_QUERY, normalizeQuery, searchProducts } from "@/lib/menu-search";
 import type { PublicProduct } from "@/lib/catalogue";
@@ -15,10 +16,39 @@ const WAIT = 300; // ms after the last keystroke before the server is asked
 const known = new Map(menu.map((p) => [p.id, p]));
 const colour = (name: PaletteName) => `var(${paletteVar(name)})`;
 
+type FromUrl = { cat: string; q: string; ready: boolean };
+
+/**
+ * The menu as the address asks for it (?category=…&q=…).
+ *
+ * The list itself is rendered on the server for the plain address and hydrated in place; only the
+ * small reader of the address waits for the browser. (Reading the address around the whole list
+ * would make React throw the server's 96 cards away and build them again on every visit.) A category
+ * or a search in the address is applied right after hydration; the loader waits for it.
+ */
 export default function MenuFromUrl() {
+  const [url, setUrl] = useState<FromUrl>({ cat: "", q: "", ready: false });
+  useEffect(() => { if (url.ready) appReady(); }, [url.ready]);
+  const list = useMemo(() => <MenuBrowser cat={url.cat} initialQuery={url.q} />, [url.cat, url.q]);
+  return (
+    <>
+      <Suspense fallback={null}><UrlReader onChange={setUrl} /></Suspense>
+      {list}
+    </>
+  );
+}
+
+function UrlReader({ onChange }: { onChange: (f: (u: FromUrl) => FromUrl) => void }) {
   const params = useSearchParams();
   const slug = params.get("category") ?? "";
-  return <MenuBrowser cat={menuCategories.some((c) => c.slug === slug) ? slug : ""} initialQuery={params.get("q") ?? ""} />;
+  const cat = menuCategories.some((c) => c.slug === slug) ? slug : "";
+  const q = params.get("q") ?? "";
+  // The search box owns the query after the first read; the address only follows it
+  useLayoutEffect(() => onChange((u) => {
+    const next = { cat, q: u.ready ? u.q : q, ready: true };
+    return u.ready && u.cat === next.cat && u.q === next.q ? u : next;
+  }), [cat, q, onChange]);
+  return null;
 }
 
 /** The address follows the category and the search, so a refresh or a shared link shows the same */
@@ -44,6 +74,9 @@ const writeUrl = (change: { category?: string; q?: string }) => {
  */
 export function MenuBrowser({ cat, initialQuery = "" }: { cat: string; initialQuery?: string }) {
   const [q, setQ] = useState(initialQuery);
+  // A search in the address arrives just after hydration
+  const [asked, setAsked] = useState(initialQuery);
+  if (asked !== initialQuery) { setAsked(initialQuery); if (initialQuery) setQ(initialQuery); }
   const [limit, setLimit] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
   const [closing, setClosing] = useState<readonly string[]>([]);
@@ -107,7 +140,7 @@ export function MenuBrowser({ cat, initialQuery = "" }: { cat: string; initialQu
     const el = grid.current;
     if (before === null || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const had = new Set(before.split(" "));
-    const fresh = [...el.children].filter((c) => !had.has((c as HTMLElement).dataset.id ?? ""));
+    const fresh = [...el.children].filter((c) => !(c as HTMLElement).hidden && !had.has((c as HTMLElement).dataset.id ?? ""));
     if (fresh.length) gsap.fromTo(fresh.slice(0, 12), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out", stagger: 0.035, clearProps: "opacity,visibility,transform" });
   }, [ids]);
 
@@ -169,7 +202,9 @@ export function MenuBrowser({ cat, initialQuery = "" }: { cat: string; initialQu
       </div>
       {found.length ? (
         <div ref={grid} className="cards" data-source={source}>
-          {visible.map((p, i) => {
+          {/* Every product is in the page, so all of them can be found without a click; those after
+              the first `limit` wait behind Show more (hidden, so their photos are not fetched) */}
+          {found.map((p, i) => {
             // The details take the category's colour, or white where the tile already has it
             const tile = `--c-${tileTone(i)}`;
             const own = paletteVar(colourOf(p.categorySlug));
@@ -177,6 +212,7 @@ export function MenuBrowser({ cat, initialQuery = "" }: { cat: string; initialQu
               <MenuCard
                 key={p.id} product={p} tile={`var(${tile})`} tone={own === tile ? "var(--c-white)" : `var(${own})`}
                 open={p.id === openId} closing={closing.includes(p.id)} onOpen={openCard} onClose={closeCard} onClosed={closed}
+                hidden={i >= limit}
               />
             );
           })}

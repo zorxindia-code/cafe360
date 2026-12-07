@@ -3,7 +3,14 @@
 @import "../styles/site.css";
 @import "../styles/loader.css";
 
-html { --font: "sinter", system-ui, sans-serif; --w-thin: 200; --w-light: 300; --w-text: 400; --w-bold: 700; --w-black: 900;
+/* Stand-in for Sinter while the Adobe font loads: Arial scaled to Sinter's measured width and
+   line metrics (in Chrome: 400 at 96.46%, 700 at 91.43%; ascent 0.94 em, descent 0.20 em), so text
+   keeps its size and line breaks when Sinter swaps in. Where Arial is missing (Android) the next
+   fonts in the stack are used as before. */
+@font-face { font-family: "sinter-fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 600; size-adjust: 96.46%; ascent-override: 97.45%; descent-override: 20.73%; line-gap-override: 0%; }
+@font-face { font-family: "sinter-fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 700 1000; size-adjust: 91.43%; ascent-override: 102.81%; descent-override: 21.87%; line-gap-override: 0%; }
+
+html { --font: "sinter", "sinter-fallback", system-ui, sans-serif; --w-thin: 200; --w-light: 300; --w-text: 400; --w-bold: 700; --w-black: 900;
   --hero-bg: #fff; --hero-fg: #000; background: var(--hero-bg); }
 body { margin: 0; overflow-x: clip; font-family: var(--font); font-weight: var(--w-text); -webkit-font-smoothing: antialiased; }
 html:has(dialog[open]), html[data-loading=""], html[data-menu] { overflow: hidden; }

@@ -46,7 +46,7 @@
 .brand-tint { background: var(--hero-bg, #fff); isolation: isolate; }
 .brand[data-clear] .brand-tint { visibility: hidden; }
 .brand[data-open] .brand-back { background: #fff; }
-.brand-tint::after { content: ""; position: absolute; inset: 0; background: url(/textures/grain.png) 0 var(--gy, 0) / 220px; opacity: .16; mix-blend-mode: soft-light; }
+.brand-tint::after { content: ""; position: absolute; inset: 0; background: url(/textures/grain.webp) 0 var(--gy, 0) / 220px; opacity: .16; mix-blend-mode: soft-light; }
 .brand[data-open] :is(.brand-tint, .brand-floor) { visibility: hidden; }
 .brand-mark { position: relative; flex: none; margin-left: auto; height: var(--lh); aspect-ratio: 1658 / 283; }
 .brand-logo { position: absolute; inset: 0; display: block; }
@@ -112,33 +112,59 @@
 .intro-hi li { display: flex; align-items: center; gap: 10px; }
 .intro-hi svg { width: 34px; }
 
-/* Bento */
-.bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(170px, 17.5vw, 340px); gap: clamp(8px, .8vw, 16px); grid-template-areas: "dig dig feta mood" "b360 chick chick mood" "b360 bite icons cup" "happy happy muf muf"; padding-block: clamp(64px, 7vw, 120px) clamp(64px, 7vw, 130px); }
-.b { position: relative; overflow: hidden; }
-.b > .display { position: relative; z-index: 1; }
-.b-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter .3s; }
-.b-dig { grid-area: dig; background: var(--c-yellow); display: flex; align-items: flex-end; padding: 1vw 1.4vw; }
-.b-dig .display { font-size: 12.4vw; line-height: .76; white-space: nowrap; }
-.b-feta { grid-area: feta; } .b-chicken { grid-area: chick; } .b-muffins { grid-area: muf; }
-.b-mood { grid-area: mood; background: var(--c-pink); padding: 1.5vw; display: flex; flex-direction: column; justify-content: space-between; }
-.b-mood .display { font-size: 5.4vw; } .b-mood svg { width: 52%; align-self: flex-end; }
-.b-360 { grid-area: b360; background: var(--c-blue); display: grid; place-items: center; }
-.b-360 .b-ring { position: absolute; width: 88%; } .b-360 .display { font-size: 5.4vw; padding-left: .12em; }
-.b-bite { grid-area: bite; background: var(--c-lavender); padding: 1.3vw; } .b-bite .display { font-size: 3.3vw; }
-.b-icons { grid-area: icons; background: var(--c-green); display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; padding: 8%; } .b-icons svg { width: 52%; }
-.b-cup { grid-area: cup; background: var(--c-red); }
-.b-happy { grid-area: happy; background: var(--c-apricot); padding: 1.4vw; } .b-happy .display { font-size: 3.5vw; }
-.b .cutout { z-index: 0; }
-.b-happy .cutout:not(.is-rise):not(.is-tall) { width: 44%; max-width: none; max-height: none; inset: auto -5% -16% auto; margin: 0; height: auto; transform: none; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
-.b-cup .cutout { width: 92%; left: 4%; }
-@media (hover: hover) { .b-cup:hover .cutout { transform: translateY(5%); } .b-happy:hover .cutout { transform: rotate(14deg); } .b-mood svg, .b-icons svg { transition: transform .4s; } .b-mood:hover svg { transform: rotate(-8deg); } .b-icons:hover svg:nth-child(odd) { transform: rotate(45deg); } .b-dig .display, .b-bite .display { transition: letter-spacing .4s; } .b-bite:hover .display { letter-spacing: .01em; } }
+/* Bento: one collage of seven tiles in three columns (52 / 21 / 27), the proportions of the design
+   reference. Each column splits on its own; type is sized from each tile (cqw / cqh). */
+.bento { box-sizing: content-box; display: grid; grid-template-columns: 52fr 21fr 27fr; gap: 7px; aspect-ratio: 1217 / 573; padding-block: clamp(64px, 7vw, 120px) clamp(64px, 7vw, 130px); }
+.bt-col { display: grid; gap: 7px; min-height: 0; }
+.bt-left { grid-template-columns: 304fr 318fr; grid-template-rows: 190fr 376fr; }
+.bt-mid { grid-template-rows: 395fr 170fr; }
+.bt-right { grid-template-rows: 268fr 298fr; }
+.b { position: relative; overflow: hidden; container-type: size; min-height: 0; }
+.b-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.b-well { grid-column: 1 / -1; background: var(--c-yellow); display: grid; place-items: center; }
+.b-well .display { margin: 0; font-size: 11.2cqw; line-height: .8; white-space: nowrap; letter-spacing: -.01em; }
+/* The words' mask: padded past the tight line box so no glyph is cut at rest, with no change to layout */
+.b-well-mask { display: block; overflow: hidden; padding-block: .2em; margin-block: -.2em; }
+.b-well-txt { display: block; }
+/* After the entrance the photos drift slightly inside their tiles (--drift 0 to 1, set by BentoMotion).
+   These are the separate scale / translate properties, so they add to the entrance transform. */
+.b-woman .b-photo, .b-chef .b-photo, .b-bowl .b-photo { scale: calc(1 + var(--drift, 0) * .06); translate: 0 calc(var(--drift, 0) * -2.5%); }
+.b-woman { background: var(--c-apricot); }
+.b-woman .b-photo { object-position: 50% 12%; }
+.b-video { background: #111; }
+.b-chef { background: var(--c-grey); }
+/* 360: the wordmark's own "36" (logo pixels 986-1457), then the brand-value icons as its zero */
+.b-360 { background: var(--c-red); display: grid; place-items: center; }
+.b360-mark { display: flex; height: min(46cqh, 32cqw); margin: 0; }
+.b360-36 { position: relative; height: 100%; aspect-ratio: 471 / 283; overflow: hidden; }
+.b360-36 img { position: absolute; top: 0; left: calc(-986 / 471 * 100%); height: 100%; width: auto; max-width: none; }
+.b360-zero { position: relative; height: 100%; aspect-ratio: 378 / 525; }
+.b360-zero img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; clip-path: inset(0 0 100% 0); }
+.b360-zero img:first-child { clip-path: inset(0); }
+/* The zero turns from one icon to the next, the next uncovered from the top as the last is cut away */
+@keyframes b360-0 { 0%, 26.7% { clip-path: inset(0 0 0 0); } 33.3% { clip-path: inset(100% 0 0 0); } 93.3% { clip-path: inset(0 0 100% 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes b360-1 { 0%, 26.7% { clip-path: inset(0 0 100% 0); } 33.3%, 60% { clip-path: inset(0 0 0 0); } 66.7%, 100% { clip-path: inset(100% 0 0 0); } }
+@keyframes b360-2 { 0%, 60% { clip-path: inset(0 0 100% 0); } 66.7%, 93.3% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(100% 0 0 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .bento.is-near .b360-zero img { animation-duration: 6s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .bento.is-near .b360-zero img:nth-child(1) { animation-name: b360-0; }
+  .bento.is-near .b360-zero img:nth-child(2) { animation-name: b360-1; }
+  .bento.is-near .b360-zero img:nth-child(3) { animation-name: b360-2; }
+}
+/* VIBE: one letter in each corner, and the word again in a small square in the middle */
+.b-vibe { background: var(--c-green); }
+.b-vibe-word { position: absolute; inset: 0; margin: 0; font-family: var(--font); font-weight: var(--w-black); font-size: 12cqw; line-height: 1; }
+.vc { position: absolute; }
+.vc-0 { left: 7cqw; top: 8cqh; } .vc-1 { right: 7cqw; top: 8cqh; } .vc-2 { left: 7cqw; bottom: 8cqh; } .vc-3 { right: 7cqw; bottom: 8cqh; }
+.vibe-mid { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 9cqw; row-gap: 7cqh; text-align: center; }
+.b-bowl { background: #f3e6d9; }
+.b-bowl .b-photo { inset: auto; left: -14%; top: -18%; width: 168%; height: auto; aspect-ratio: 1; object-fit: cover; }
+/* Phones: the same seven tiles in two columns */
 @media (max-width: 760px) {
-  .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: 40vw; grid-template-areas: "dig dig" "feta mood" "b360 mood" "b360 bite" "chick chick" "cup icons" "happy happy"; }
-  .b-muffins { display: none; }
-  .b-dig { padding: 3vw; } .b-dig .display { font-size: 25vw; }
-  .b-mood { padding: 4vw; } .b-mood .display { font-size: 11.2vw; }
-  .b-360 .display { font-size: 11.5vw; } .b-bite { padding: 3.5vw; } .b-bite .display { font-size: 7.4vw; }
-  .b-happy { padding: 4vw; } .b-happy .display { font-size: 7.4vw; }
+  .bento { aspect-ratio: auto; gap: 6px; grid-template-columns: 1fr 1fr; grid-template-rows: 30vw 62vw 34vw 28vw 56vw; grid-template-areas: "well well" "woman video" "chef vibe" "chef n360" "bowl bowl"; }
+  .bt-col { display: contents; }
+  .b-well { grid-area: well; } .b-woman { grid-area: woman; } .b-video { grid-area: video; } .b-chef { grid-area: chef; } .b-vibe { grid-area: vibe; } .b-360 { grid-area: n360; } .b-bowl { grid-area: bowl; }
+  .b-bowl .b-photo { left: -2%; top: -30%; width: 104%; }
 }
 
 /* Product cards */
@@ -199,28 +225,42 @@
 .mc-x:focus-visible { outline-offset: 2px; }
 .menu-foot { display: flex; justify-content: center; margin-top: 36px; }
 
-/* WE ARE (WeAre): held in place while the word twists and the icon changes; WE ARE and FRIENDLY stay put */
-.weare-stage { height: 100svh; min-height: 480px; display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * .26); --s: min(48svh, 27vw); background: #fff; }
-.weare-icon { position: relative; flex: none; display: block; height: var(--s); aspect-ratio: 378 / 525; }
+/* WE ARE (WeAre): held in place while the word changes in its mask, the icon changes and the
+   description follows; WE ARE and FRIENDLY stay put. The composition sits a little above the middle
+   (padding-bottom lifts it by half its height) to make room for the description.
+   Icon and text are one block of equal height: the capitals of WE ARE start level with the icon's
+   top edge and the last line of the description sits on its bottom edge, in every state. */
+.weare-stage { height: 100svh; min-height: 480px; box-sizing: border-box; padding: 0 var(--wrap, 5vw) 13svh; display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * .26); --s: min(57svh, 32vw); background: #fff; }
+/* --ih: the text block's measured height (WeAre.tsx), so icon and text share top and bottom edges */
+.weare-icon { position: relative; flex: none; display: block; height: var(--ih, var(--s)); aspect-ratio: 378 / 525; }
 .weare-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
-.weare-stage .weare-img + .weare-img { clip-path: inset(0 0 100% 0); }
+.weare-img + .weare-img { clip-path: inset(0 0 100% 0); }
+.weare-copy { display: flex; flex-direction: column; justify-content: space-between; min-height: var(--ih, var(--s)); }
 .weare-text { display: flex; flex-direction: column; font-family: var(--font); font-weight: var(--w-black); text-transform: uppercase; font-size: calc(var(--s) * .235); line-height: .86; letter-spacing: -.01em; }
-.weare-lead { font-weight: var(--w-text); font-style: italic; font-size: .4em; line-height: 1; letter-spacing: .01em; margin-bottom: .32em; }
-/* The changing word: all three share one cell, so the widest sets the width and nothing shifts */
-.weare-word { position: relative; display: grid; justify-items: start; margin-bottom: .04em; }
-.weare-still-word { grid-area: 1 / 1; display: block; line-height: 1; padding-top: .08em; }
-.weare-stage .weare-still-word + .weare-still-word { visibility: hidden; }
-.weare-twist { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
-.weare-twist canvas { display: block; }
-.weare-still { display: none; }
-@media (max-width: 760px) { .weare-stage { --s: min(34svh, 38vw); min-height: 0; } }
-@media (max-width: 330px) { .weare-stage { flex-direction: column; text-align: center; } .weare-text { align-items: center; } }
-@media (prefers-reduced-motion: reduce) {
-  .weare-stage { display: none; }
-  .weare-still { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4vw; padding: clamp(64px, 8vw, 140px) var(--wrap); --s: min(26svh, 15vw); }
-  .weare-still li { display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * .22); }
+/* margin-top: Sinter's capitals start .19em below the top of a line set solid, so the line moves up by that */
+.weare-lead { font-weight: var(--w-text); font-style: italic; font-size: .4em; line-height: 1; letter-spacing: .01em; margin: -.19em 0 .32em; }
+/* The changing word: all three share one cell (the widest sets the width), clipped above and below
+   only, so a word can slide out of view without any letter being cut at the sides */
+.weare-word { display: grid; justify-items: start; margin-bottom: .04em; padding-top: .08em; clip-path: inset(0 -.5em); }
+.weare-w { grid-area: 1 / 1; display: block; line-height: 1; will-change: transform; }
+.weare-w + .weare-w { transform: translate3d(0, -110%, 0); }
+/* Descriptions share one cell, each resting on its bottom, so the longest reserves the space and every
+   state ends on the same line. margin-bottom: the last baseline sits .405em above the bottom of a
+   1.55 line, so the block moves down by that and the baseline meets the icon's edge. */
+.weare-descs { display: grid; width: min(38ch, 36vw); min-width: 100%; margin: clamp(16px, 2.6svh, 30px) 0 -.405em; padding: 0; list-style: none; font-size: clamp(15px, calc(var(--s) * .046), 19px); line-height: 1.55; font-weight: var(--w-text); color: #1a1a1a; }
+.weare-desc { grid-area: 1 / 1; align-self: end; }
+.weare-desc + .weare-desc { opacity: 0; }
+@media (max-width: 1199px) { .weare-stage { --s: min(52svh, 35vw); } .weare-descs { width: min(38ch, 42vw); } }
+/* Phones: too narrow for the description beside the icon. The heading starts level with the icon's top
+   and the description runs under the whole composition, from the icon's left edge */
+@media (max-width: 760px) {
+  .weare-stage { --s: min(34svh, 38vw); min-height: 0; padding-bottom: 16svh; display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: start; row-gap: clamp(14px, 2.4svh, 22px); }
+  .weare-copy { display: contents; }
+  .weare-icon { height: var(--s); }
+  /* width 0 + min-width 100%: spans the composition without widening it */
+  .weare-descs { grid-column: 1 / -1; width: 0; min-width: 100%; margin: 0; font-size: 15px; line-height: 1.5; }
 }
-@media (prefers-reduced-motion: reduce) and (max-width: 760px) { .weare-still { grid-template-columns: 1fr; --s: 30vw; } .weare-still li { justify-content: flex-start; } }
+@media (max-width: 330px) { .weare-stage { flex-direction: column; text-align: center; } .weare-text { align-items: center; } }
 
 /* WHAT'S YOUR MOOD (Mood): an outlined MOOD the width of the page, a black line under it, four moods
    under the line, and one black plate that rolls along the line from mood to mood (Mood.tsx) */
@@ -272,7 +312,7 @@
 /* Visit */
 .visit { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding-block: clamp(64px, 7vw, 120px); align-items: start; }
 .visit .h-lg { font-size: clamp(50px, 8vw, 160px); }
-.visit-card { border-top: 2px solid #000; padding-top: 18px; } .visit-card h3 { font-size: 30px; margin-bottom: 16px; }
+.visit-card { border-top: 2px solid #000; padding-top: 18px; } .visit-card > .display { font-size: 30px; margin-bottom: 16px; }
 .visit dl > div { display: grid; grid-template-columns: 150px 1fr; padding-block: 14px; border-bottom: 2px solid #000; } .visit dt { font-weight: var(--w-bold); } .visit dd { white-space: pre-line; } .visit dd a { text-decoration: underline; text-underline-offset: 4px; } .visit dd a:hover { text-decoration-thickness: 3px; } .visit-note { margin-top: 18px; } .visit .btn { margin-top: 22px; } .visit iframe { width: 100%; aspect-ratio: 16/10; margin-top: 22px; border: 2px solid #000; }
 @media (max-width: 760px) { .visit { grid-template-columns: 1fr; } .visit dl > div { grid-template-columns: 124px 1fr; } }
 

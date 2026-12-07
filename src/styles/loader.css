@@ -1,6 +1,8 @@
 /* Shown only while <html data-loading> is set, so it never appears without scripts. */
 .loader { display: none; position: fixed; inset: 0; z-index: 1000; }
 html[data-loading] .loader { display: block; }
+/* Nothing of the page is drawn until the loader lifts: what the visitor sees, and what the browser
+   reports as painted, is the same thing. During the lift ("reveal") the page shows through. */
 html[data-loading=""] body > :not(.loader) { visibility: hidden; }
 .ld-veil { position: absolute; inset: 0; background: #000; }
 /* Drawn large and shown small, so the intro can grow it with no blur.

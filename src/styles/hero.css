@@ -6,7 +6,7 @@
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
 }
 .hero.is-dragging { cursor: grabbing; }
-.hero-grain { position: absolute; inset: 0; z-index: 0; background: url(/textures/grain.png) 0 0 / 220px; opacity: .16; mix-blend-mode: soft-light; pointer-events: none; }
+.hero-grain { position: absolute; inset: 0; z-index: 0; background: url(/textures/grain.webp) 0 0 / 220px; opacity: .16; mix-blend-mode: soft-light; pointer-events: none; }
 
 /* Navigation */
 .nav { position: relative; z-index: 30; height: var(--nav-h); padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: center; font-size: clamp(12px, .88vw, 16px); font-weight: var(--w-bold); text-transform: uppercase; letter-spacing: .02em; }
@@ -32,7 +32,7 @@
 
 /* Food */
 .plates { position: absolute; inset: 0; z-index: 2; pointer-events: none; list-style: none; margin: 0; padding: 0; overflow: clip; }
-.plate { position: absolute; left: 0; top: 0; width: var(--w, 50vw); aspect-ratio: var(--ratio); visibility: hidden; will-change: transform; }
+.plate { position: absolute; left: 0; top: 0; width: var(--w, 50vw); aspect-ratio: var(--ratio); visibility: hidden; will-change: transform; transform: translate3d(-300%, 0, 0); }
 .plate img { position: absolute; max-width: none; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
 /* Light comes from the upper left, as in the original photos. */
 .plate .plate-shadow { inset: auto; width: 140%; height: auto; left: -18%; top: -13%; opacity: .42; }
@@ -68,7 +68,78 @@
   .nav .nav-toggle { display: inline-flex; }
 }
 
-/* Hidden until the entrance starts. Only when scripts and motion are on. */
+/* Hidden until the entrance starts. Only when scripts and motion are on, and not when the loader has
+   already shown the landing screen at rest (html[data-rest], set by the loader script). */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .hero:not(.is-entering) :is(.hero-logo-inner, .nav) { visibility: hidden; }
+  html:not([data-rest]) .hero:not(.is-entering) :is(.hero-logo-inner, .nav) { visibility: hidden; }
+}
+
+/*
+  Where the plates rest, before any script runs: the same geometry as FoodCarousel's measure() and
+  render(), written in CSS with the plates' box as the container (cqw/cqh are the hero's width and
+  height). The first screen is therefore right from the first paint, the loader can hand over to the
+  centre dish without waiting for the app, and the app takes over the very same positions.
+  Plates not at rest wait off screen, so the browser does not fetch them as if they were in view.
+  Per plate, from FoodCarousel: --k (size evener, `scale`) and --hr (height / width).
+  Offsets (`offset` in hero-products) are not mirrored here; no dish uses one.
+*/
+@supports (width: 1cqw) {
+  .plates { container-type: size; }
+  .plate {
+    --W: 100cqw; --H: 100cqh;
+    /* Wide screens (carousel-config "wide"); "mid" and "tall" below */
+    --ov: .13; --mw: .5; --bt: 1.04; --sx: .46; --sy: .83; --ss: .62; --sp: .1;
+    --mh: calc(var(--W) * .95 * 283 / 1658);
+    --top: calc(var(--nav-h) + .6svh + (1 - var(--ov)) * var(--mh));
+    --room: calc(var(--bt) * var(--H) - var(--top));
+    --d: min(var(--room) / .85, var(--mw) * var(--W));
+    --cx: calc(var(--W) / 2);
+    --cy: calc(var(--top) + var(--d) * .425 + (var(--room) - var(--d) * .85) * var(--sp));
+  }
+  @container (aspect-ratio <= 3 / 2) { .plate { --mw: .64; --bt: 1.02; --sx: .52; --sy: .83; --ss: .6; --sp: .1; } }
+  @container (aspect-ratio <= 17 / 20) { .plate { --mw: .8; --bt: 1.01; --sx: .49; --sy: .8; --ss: .8; --sp: 0; } }
+  /* The centre dish */
+  .plate:first-child {
+    --w: calc(var(--d) * var(--k));
+    z-index: 10;
+    transform: translate3d(calc(var(--cx) - var(--w) / 2), calc(var(--cy) - var(--d) * .425), 0);
+  }
+  /* Wide screens also show a neighbour on each side */
+  @media (min-width: 1200px) {
+    .plate:nth-child(2), .plate:last-child {
+      --w: calc(var(--d) * var(--k));
+      --tilt: calc(var(--dir) * 9deg);
+      z-index: 5;
+      transform:
+        translate3d(calc(var(--cx) + var(--dir) * var(--sx) * var(--W) - var(--w) / 2), calc(max(var(--cy), var(--sy) * var(--H)) - var(--w) * var(--hr) / 2), 0)
+        scale(var(--ss));
+    }
+    .plate:nth-child(2) { --dir: 1; }
+    .plate:last-child { --dir: -1; }
+    html[data-rest] .plate:is(:nth-child(2), :last-child) { visibility: visible; }
+  }
+  @media (scripting: none) and (min-width: 1200px) {
+    .plate:is(:nth-child(2), :last-child) { visibility: visible; }
+  }
+  /* Phones and tablets: one dish under the logo (stack) or beside it (side) */
+  @media (max-width: 1199px) {
+    .plate {
+      --lwc: min(95cqw, 54svh);
+      --top: calc(var(--nav-h) + 1svh + var(--lwc) * 596 / 914);
+      --floor: calc(var(--H) * .95);
+      --d: min((var(--floor) - var(--top)) / .85, .92 * var(--W));
+      --cy: calc((var(--top) + var(--floor)) / 2);
+    }
+  }
+  @media (max-width: 1199px) and (orientation: landscape) {
+    .plate {
+      --lwc: min(40cqw, (100svh - var(--nav-h) - 40px) * 914 / 596);
+      --left: calc(.08 * var(--W) + var(--lwc));
+      --cy: calc(var(--H) / 2 + var(--nav-h) / 2);
+      --d: min(2 * min(var(--cy) - var(--nav-h), var(--floor) - var(--cy)) / .85, .88 * (var(--W) - var(--left)));
+      --cx: calc(var(--left) + (var(--W) - var(--left)) / 2);
+    }
+  }
+  html[data-rest] .plate:first-child { visibility: visible; }
+  @media (scripting: none) { .plate:first-child { visibility: visible; } }
 }

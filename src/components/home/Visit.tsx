@@ -2,6 +2,7 @@ import { branches, linkOf, shown } from "@/data/locations";
 
 /** Used on the home page and on /locations. Unconfirmed details never leave the server. */
 export default function Visit({ as: H = "h2" }: { as?: "h1" | "h2" }) {
+  const Sub = H === "h1" ? "h2" : "h3"; // each branch one level under the section's heading
   return (
     <section className="visit wrap" aria-labelledby="visit-h">
       <H id="visit-h" className="display h-lg">FIND<br />CAFE360.</H>
@@ -10,7 +11,7 @@ export default function Visit({ as: H = "h2" }: { as?: "h1" | "h2" }) {
         const go = shown(b.directionsUrl), map = shown(b.mapEmbedUrl);
         return (
           <div key={b.name} className="visit-card">
-            <h3 className="display">{b.name}</h3>
+            <Sub className="display">{b.name}</Sub>
             <dl>
               {rows.map(([k, d]) => {
                 const v = shown(d), href = linkOf(d);

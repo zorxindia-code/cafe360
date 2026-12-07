@@ -1,37 +1,68 @@
-"use client";
-import { gsap, useMotion } from "@/lib/gsap";
-import { byId } from "@/data/menu";
+import BentoMotion from "./BentoMotion";
+import BentoVideo from "./BentoVideo";
+import { content } from "@/data/content";
 import { galleryById } from "@/data/gallery";
+import { logo } from "@/lib/brand";
 import GalleryImage from "@/components/gallery/GalleryImage";
-import Cutout from "@/components/menu/Cutout";
-import Icon, { type IconName } from "@/components/Icon";
 
-const photo = (id: string) => <GalleryImage className="b-photo" item={galleryById(id)} sizes="(max-width:760px) 50vw, 48vw" />;
-const pattern: IconName[] = ["cup", "fork", "leaf", "bowl", "bite", "ring", "fork", "cup", "bowl"];
+/** The brand-value icons: the same rounded shape as the zero of 360, so each can stand in for it. */
+const zeros = [
+  { src: "/images/brand-values/work-friendly.png", name: "work friendly" },
+  { src: "/images/brand-values/pet-friendly.png", name: "pet friendly" },
+  { src: "/images/brand-values/diet-friendly.png", name: "diet friendly" },
+];
 
+/**
+ * The bento collage: seven tiles in three columns (about 52 / 21 / 27 per cent).
+ * Left: WELLNESS CAFE over the acai-bowl portrait and the coffee-pour loop. Middle: the chef over 360.
+ * Right: VIBE over the smoothie bowl. The 360 is the official wordmark's own "36"; its zero is the
+ * work, pet and diet friendly icons in turn.
+ * The chef picture is a stand-in taken from the design reference until the real photo is supplied.
+ */
 export default function Bento() {
-  const ref = useMotion<HTMLElement>((root, { reduced }) => {
-    if (reduced) return;
-    gsap.from(root.querySelectorAll(".b"), { clipPath: "inset(100% 0% 0% 0%)", duration: 0.8, stagger: { each: 0.07, from: "start" }, ease: "power3.inOut", clearProps: "clipPath", scrollTrigger: { trigger: root, start: "top 72%" } });
-    root.querySelectorAll(".b-photo").forEach((el) => gsap.fromTo(el, { scale: 1.16 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } }));
-    root.querySelectorAll<HTMLElement>("[data-shift]").forEach((el) => gsap.fromTo(el, { xPercent: Number(el.dataset.shift) }, { xPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "center center", scrub: true } }));
-    gsap.to(root.querySelector(".b-ring"), { rotate: 360, transformOrigin: "50% 50%", ease: "none", scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true } });
-  });
+  const { wellness, vibe } = content.bento;
+  const v = vibe.split("");
   return (
-    <section className="bento wrap" ref={ref} aria-label="Good food, good mood">
-      <div className="b b-dig"><p className="display" data-shift="-12">DIG IN.</p></div>
-      <div className="b b-feta">{photo("close-feta")}</div>
-      <div className="b b-mood"><p className="display">GOOD<br />FOOD.<br />GOOD<br />MOOD.</p><Icon name="cup" /></div>
-      <div className="b b-360">
-        <svg className="b-ring" viewBox="0 0 200 200" aria-hidden><circle cx="100" cy="100" r="88" fill="none" stroke="#000" strokeWidth="13" strokeDasharray="500 53" /></svg>
-        <p className="display">360°</p>
+    <BentoMotion className="bento wrap" aria-label="Wellness cafe">
+      <div className="bt-col bt-left">
+        <div className="b b-well"><p className="display"><span className="b-well-mask"><span className="b-well-txt">{wellness}</span></span></p></div>
+        <div className="b b-woman">
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP cutout */}
+          <img className="b-photo" src="/images/bento/acai-woman.webp" srcSet="/images/bento/acai-woman-640.webp 640w, /images/bento/acai-woman.webp 1086w" sizes="(max-width: 760px) 48vw, 26vw" width={1086} height={1448} alt="Smiling woman in red sportswear holding an acai bowl" loading="lazy" decoding="async" draggable={false} />
+        </div>
+        <div className="b b-video"><BentoVideo label="Barista pouring latte art into a cup" /></div>
       </div>
-      <div className="b b-chicken">{photo("close-chicken")}</div>
-      <div className="b b-bite"><p className="display">FIRST BITE.<br />THEN SECONDS.</p></div>
-      <div className="b b-icons" aria-hidden>{pattern.map((n, i) => <Icon key={i} name={n} />)}</div>
-      <div className="b b-cup"><Cutout product={byId("flat-white")} sizes="(max-width:760px) 50vw, 24vw" alt="Flat white with latte art" /></div>
-      <div className="b b-muffins">{photo("st-muffins")}</div>
-      <div className="b b-happy"><p className="display" data-shift="8">COME HUNGRY.<br />LEAVE HAPPY.</p><Cutout product={byId("detox-me-later-glow-bowl")} sizes="(max-width:760px) 60vw, 30vw" alt="Fruit bowl with pomegranate, banana and berries" /></div>
-    </section>
+      <div className="bt-col bt-mid">
+        <div className="b b-chef" data-placeholder="">
+          {/* eslint-disable-next-line @next/next/no-img-element -- stand-in until the real photo arrives */}
+          <img className="b-photo" src="/images/bento/chef-reference.webp" width={254} height={394} alt="Chef preparing food in the kitchen" loading="lazy" decoding="async" draggable={false} />
+        </div>
+        <div className="b b-360">
+          <p className="b360-mark">
+            <span className="sr-only">360</span>
+            <span className="b360-36" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- exact brand file, cropped */}
+              <img src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" draggable={false} />
+            </span>
+            <span className="b360-zero" aria-hidden="true">
+              {zeros.map((z) => (
+                // eslint-disable-next-line @next/next/no-img-element -- the supplied artwork
+                <img key={z.src} src={z.src} width={378} height={525} alt="" loading="lazy" decoding="async" draggable={false} />
+              ))}
+            </span>
+          </p>
+        </div>
+      </div>
+      <div className="bt-col bt-right">
+        <div className="b b-vibe">
+          <p className="b-vibe-word" aria-hidden="true">
+            {v.map((c, i) => <span key={`a${i}`} className={`vc vc-${i}`}>{c}</span>)}
+            <span className="vibe-mid">{v.map((c, i) => <span key={`m${i}`}>{c}</span>)}</span>
+          </p>
+          <p className="sr-only">{vibe}</p>
+        </div>
+        <div className="b b-bowl"><GalleryImage className="b-photo" item={galleryById("bowl-blue-crash-new")} sizes="(max-width: 760px) 100vw, 28vw" /></div>
+      </div>
+    </BentoMotion>
   );
 }

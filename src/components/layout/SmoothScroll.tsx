@@ -1,13 +1,14 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 let lenis: Lenis | null = null;
+let held = false;
 
 /** Holds the page still, for example while the menu is open. */
-export const holdScroll = (on: boolean) => { if (on) lenis?.stop(); else lenis?.start(); };
+export const holdScroll = (on: boolean) => { held = on; if (on) lenis?.stop(); else lenis?.start(); };
 
 /** Glides the page to y (jumps, when motion is reduced). */
 export const scrollToY = (y: number, duration = 1.4) => {
@@ -20,14 +21,18 @@ export default function SmoothScroll() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const tick = (t: number) => lenis?.raf(t * 1000);
+    // The scroller is fetched on its own, after the page has started, so it never delays the first screen
+    let Smooth: typeof Lenis | null = null;
+    let dead = false;
     const start = () => {
       lenis?.destroy();
       lenis = null;
-      if (reduced.matches) return;
-      lenis = new Lenis({ autoRaf: false, anchors: true, lerp: 0.12 });
+      if (reduced.matches || !Smooth) return;
+      lenis = new Smooth({ autoRaf: false, anchors: true, lerp: 0.12 });
       lenis.on("scroll", ScrollTrigger.update);
+      if (held) lenis.stop();
     };
-    start();
+    import("lenis").then((m) => { if (dead) return; Smooth = m.default; start(); });
     gsap.ticker.add(tick);
     reduced.addEventListener("change", start);
 
@@ -43,6 +48,7 @@ export default function SmoothScroll() {
     ro.observe(document.body);
     document.fonts.ready.then(() => ScrollTrigger.refresh());
     return () => {
+      dead = true;
       ro.disconnect(); clearTimeout(timer);
       reduced.removeEventListener("change", start);
       gsap.ticker.remove(tick);
