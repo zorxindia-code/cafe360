@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { gsap, useMotion } from "@/lib/gsap";
 import { content } from "@/data/content";
+import { ZERO_WINDOW } from "./zero-window";
 
 /**
  * The supplied CAFE360 icons, used as they are. All three are 378 x 525 with the same outline at the
@@ -9,6 +10,9 @@ import { content } from "@/data/content";
  */
 const icons = ["/images/brand-values/work-friendly.png", "/images/brand-values/pet-friendly.png", "/images/brand-values/diet-friendly.png"];
 const ICON_W = 378, ICON_H = 525;
+// Traced from the same artwork: the outline's inner edge, drawn over the photo so the black stroke keeps
+// its own soft edge. The photo itself is clipped by the zero's inside (#weare-zero, zero-window.ts).
+const ZERO_RIM = "/images/brand-values/zero-rim.png";
 
 const OUT = 110; // how far a word travels to leave its mask, in % of its own height
 const LIFT = 10; // how far a description travels as it changes, in px
@@ -47,14 +51,42 @@ export default function WeAre() {
     window.addEventListener("resize", fit);
     return () => { ro.disconnect(); window.removeEventListener("resize", fit); el.style.removeProperty("--ih"); };
   }, []);
+  // The icon as a photo window: hover opens it with a mouse or pen; on touch a tap opens it and the
+  // next tap, anywhere, closes it. Only while a value is showing (see render below).
+  useEffect(() => {
+    const icon = stage.current?.querySelector<HTMLElement>(".weare-icon");
+    if (!icon) return;
+    let touch = false;
+    // Decode the photos as soon as they arrive, so the first wipe has a picture from its first frame
+    icon.querySelectorAll<HTMLImageElement>(".weare-window img").forEach((img) => { img.decode().catch(() => {}); });
+    const open = (on: boolean) => icon.classList.toggle("is-open", on && !!icon.dataset.v);
+    const enter = (e: PointerEvent) => { touch = e.pointerType === "touch"; if (!touch) open(true); };
+    const leave = (e: PointerEvent) => { if (e.pointerType !== "touch") open(false); };
+    const down = (e: PointerEvent) => { touch = e.pointerType === "touch"; if (!icon.contains(e.target as Node)) open(false); };
+    const tap = () => { if (touch) open(!icon.classList.contains("is-open")); };
+    icon.addEventListener("pointerenter", enter);
+    icon.addEventListener("pointerleave", leave);
+    icon.addEventListener("click", tap);
+    document.addEventListener("pointerdown", down, true);
+    return () => {
+      icon.removeEventListener("pointerenter", enter); icon.removeEventListener("pointerleave", leave);
+      icon.removeEventListener("click", tap); document.removeEventListener("pointerdown", down, true);
+      icon.classList.remove("is-open");
+    };
+  }, []);
+
   const ref = useMotion<HTMLElement>((root, { reduced, wide }) => {
     const words = Array.from(root.querySelectorAll<HTMLElement>(".weare-w"));
     const texts = Array.from(root.querySelectorAll<HTMLElement>(".weare-desc"));
     const imgs = Array.from(root.querySelectorAll<HTMLElement>(".weare-img"));
+    const icon = root.querySelector<HTMLElement>(".weare-icon")!;
     const last = values.length - 1;
 
     // p: 0 = WORK, 1 = PET, 2 = DIET; in between, part way through a change
     const render = (p: number) => {
+      // The value the icon shows, or none while it changes. A change closes the photo window.
+      const v = Math.abs(p - Math.round(p)) < 0.02 ? String(Math.round(p)) : "";
+      if (icon.dataset.v !== v) { icon.dataset.v = v; icon.classList.remove("is-open"); }
       const s = Math.min(Math.floor(p), last - 1);
       const raw = clamp(p - s);
       const t = reduced ? (raw < 0.5 ? 0 : 1) : ease(raw);
@@ -92,17 +124,29 @@ export default function WeAre() {
 
     return () => {
       [...words, ...texts, ...imgs].forEach((el) => { el.style.transform = ""; el.style.opacity = ""; el.style.clipPath = ""; });
+      icon.dataset.v = "0"; icon.classList.remove("is-open");
     };
   });
 
   return (
     <section className="weare" ref={ref} aria-labelledby="weare-h">
       <h2 id="weare-h" className="sr-only">{`${lead} ${values.map((v) => `${v.word} ${tail}`).join(", ")}`.toLowerCase().replace(/^we/, "We")}</h2>
+      <svg className="weare-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <clipPath id="weare-zero" clipPathUnits="objectBoundingBox"><polygon points={ZERO_WINDOW} /></clipPath>
+      </svg>
       <div className="weare-stage" ref={stage}>
-        <span className="weare-icon" aria-hidden="true">
+        <span className="weare-icon" data-v="0" aria-hidden="true">
           {icons.map((src) => (
             // eslint-disable-next-line @next/next/no-img-element -- the supplied artwork, shown at its own pixels
             <img key={src} className="weare-img" src={src} width={ICON_W} height={ICON_H} alt="" loading="lazy" decoding="async" draggable={false} />
+          ))}
+          {values.map((v, k) => (
+            <span key={v.word} className="weare-photo" data-k={k}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- fills the window, cropped by object-fit */}
+              <span className="weare-window"><img src={v.photo} alt="" loading="lazy" decoding="async" draggable={false} /></span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- traced from the artwork */}
+              <img className="weare-rim" src={ZERO_RIM} width={ICON_W} height={ICON_H} alt="" loading="lazy" decoding="async" draggable={false} />
+            </span>
           ))}
         </span>
         <div className="weare-copy">

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import GalleryImage from "@/components/gallery/GalleryImage";
 import BentoVideo from "@/components/home/BentoVideo";
 import StoryMotion from "@/components/story/StoryMotion";
 import { content } from "@/data/content";
-import { galleryById } from "@/data/gallery";
 import { branches, shown } from "@/data/locations";
 import { menu, visit } from "@/data/navigation";
 import { pageMeta } from "@/lib/site";
@@ -37,25 +35,27 @@ export default function Page() {
     <main id="main" className="page story">
       <StoryMotion>
         {/* 01 Introduction */}
-        <section className="st-intro wrap" aria-labelledby="st-h1">
-          <p className="label">{s.label}</p>
-          <h1 id="st-h1" className="display st-h1" data-lines><Lines lines={s.heading} outline={1} /></h1>
-          <figure className="st-intro-img" data-wipe>
+        <section className="st-split st-intro wrap" aria-labelledby="st-h1">
+          <div className="st-text">
+            <p className="label">{s.label}</p>
+            <h1 id="st-h1" className="display h-lg st-h" data-lines><Lines lines={s.heading} outline={1} /></h1>
+            <p className="lead">{s.lead}</p>
+            <p className="st-body">{s.body}</p>
+          </div>
+          <figure className="st-photo" data-wipe>
             {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
             <img data-par src="/images/bento/acai-woman.webp" srcSet="/images/bento/acai-woman-640.webp 640w, /images/bento/acai-woman.webp 1086w" sizes="(max-width: 760px) 92vw, 34vw" width={1086} height={1448} alt="Smiling woman in red sportswear holding an acai bowl" fetchPriority="high" />
           </figure>
-          <div className="st-intro-copy">
-            <p className="lead">{s.lead}</p>
-            <p>{s.body}</p>
-          </div>
         </section>
 
         {/* 02 The idea */}
         <section className="st-idea" aria-labelledby="st-idea-h">
           <div className="wrap">
             <div className="st-head">
-              <p className="label">{s.idea.label}</p>
-              <h2 id="st-idea-h" className="display h-lg" data-lines><Lines lines={[s.idea.heading]} /></h2>
+              <div>
+                <p className="label">{s.idea.label}</p>
+                <h2 id="st-idea-h" className="display h-lg st-h" data-lines><Lines lines={[s.idea.heading]} /></h2>
+              </div>
               <p className="st-head-text">{s.idea.text}</p>
             </div>
             <ol className="st-values">
@@ -65,7 +65,7 @@ export default function Page() {
                   {/* eslint-disable-next-line @next/next/no-img-element -- the approved line icons */}
                   <img className="st-icon" src={`/images/brand-values/${v.icon}-friendly.png`} width={378} height={525} alt="" loading="lazy" />
                   <h3 className="display"><span>{v.word}</span> <span className="st-outline">FRIENDLY</span></h3>
-                  <p>{v.text}</p>
+                  <p className="st-body">{v.text}</p>
                 </li>
               ))}
             </ol>
@@ -74,15 +74,12 @@ export default function Page() {
 
         {/* 03 Food and coffee */}
         <section className="st-food wrap" aria-labelledby="st-food-h">
-          <div className="st-head st-head-row">
+          <div className="st-head">
             <div>
               <p className="label">{s.food.label}</p>
-              <h2 id="st-food-h" className="display h-lg" data-lines><Lines lines={[s.food.heading]} /></h2>
+              <h2 id="st-food-h" className="display h-lg st-h" data-lines><Lines lines={[s.food.heading]} /></h2>
             </div>
-            <div className="st-head-side">
-              <p>{s.food.text}</p>
-              <Link className="btn" href={menu.href}>{s.food.button}</Link>
-            </div>
+            <p className="st-head-text">{s.food.text}</p>
           </div>
           <ul className="st-plates">
             {food.map((f) => (
@@ -102,25 +99,22 @@ export default function Page() {
         </section>
 
         {/* 04 The café */}
-        <section className="st-space wrap" aria-labelledby="st-space-h">
-          <div className="st-film" data-wipe>
+        <section className="st-split st-split-flip st-space wrap" aria-labelledby="st-space-h">
+          <div className="st-photo" data-wipe>
             <BentoVideo className="st-video" label="Latte art being poured and French toast being plated at CAFE360" />
           </div>
-          <div className="st-space-main">
+          <div className="st-text">
             <p className="label">{s.space.label}</p>
-            <h2 id="st-space-h" className="display h-lg" data-lines><Lines lines={[s.space.heading]} /></h2>
+            <h2 id="st-space-h" className="display h-lg st-h" data-lines><Lines lines={[s.space.heading]} /></h2>
             <p className="lead">{s.space.text}</p>
-            <div className="st-strips">
-              <figure data-wipe><GalleryImage item={galleryById("st-lights")} sizes="(max-width: 760px) 92vw, 56vw" /></figure>
-              <figure data-wipe><GalleryImage item={galleryById("st-muffins")} sizes="(max-width: 760px) 92vw, 56vw" /></figure>
-            </div>
+            {s.space.more.map((t) => <p key={t} className="st-body">{t}</p>)}
           </div>
         </section>
 
         {/* 05 Find us */}
         <section className="st-meet wrap" aria-labelledby="st-meet-h">
           <p className="label">{s.meet.label}</p>
-          <h2 id="st-meet-h" className="display h-xl" data-lines><Lines lines={s.meet.heading} outline={1} /></h2>
+          <h2 id="st-meet-h" className="display h-lg st-h" data-lines><Lines lines={s.meet.heading} outline={1} /></h2>
           <div className="st-meet-row">
             {address && <address>{address}</address>}
             <div className="st-meet-cta">

@@ -25,10 +25,12 @@ export const content = {
   weAre: {
     lead: "WE ARE",
     tail: "FRIENDLY",
+    // photo: shown inside the icon on hover or tap. Temporary picks from the site's own photography;
+    // replace each path with the final image (portrait, ideally about 378:525 and at least 760 x 1050).
     values: [
-      { word: "WORK", text: "Find your focus at CAFE360, a welcoming work-friendly café in Nad Al Sheba 1, Dubai. Good coffee, fresh bites and a space to make your day productive." },
-      { word: "PET", text: "Good moments are better shared. Enjoy your favourite coffee and bites with your furry companion at our pet-friendly café in Nad Al Sheba, Dubai." },
-      { word: "DIET", text: "Explore nourishing bowls, fresh juices and balanced bites at CAFE360. Discover food that complements your lifestyle in Nad Al Sheba, Dubai." },
+      { word: "WORK", photo: "/images/weare/work.webp", text: "Find your focus at CAFE360, a welcoming work-friendly café in Nad Al Sheba 1, Dubai. Good coffee, fresh bites and a space to make your day productive." },
+      { word: "PET", photo: "/images/weare/pet.webp", text: "Good moments are better shared. Enjoy your favourite coffee and bites with your furry companion at our pet-friendly café in Nad Al Sheba, Dubai." },
+      { word: "DIET", photo: "/images/weare/diet.webp", text: "Explore nourishing bowls, fresh juices and balanced bites at CAFE360. Discover food that complements your lifestyle in Nad Al Sheba, Dubai." },
     ],
   },
   mood: { lead: "WHAT’S YOUR", word: "MOOD" },
@@ -55,12 +57,15 @@ export const content = {
       label: "Food & coffee",
       heading: "MADE FOR YOUR MOOD.",
       text: "From the first coffee of the day to something sweet in the afternoon, the menu moves with you.",
-      button: "Explore the menu",
     },
     space: {
       label: "The café",
       heading: "YOUR EVERYDAY SPACE.",
       text: "Some mornings are for focus, some afternoons are for catching up. A coffee while you work, brunch with friends, a quiet moment of your own: CAFE360 is made for all of them.",
+      more: [
+        "At CAFE360, wellness is about finding balance in the everyday. A good cup of coffee, a satisfying meal and a moment to slow down can make all the difference.",
+        "Located in Nad Al Sheba 1, Dubai, CAFE360 brings together fresh flavours, specialty coffee and a welcoming café culture. Whether you are stopping by for breakfast, meeting friends over brunch or taking a moment for yourself, there is always something to suit your mood."
+      ],
     },
     meet: { label: "Find us", heading: ["MEET US IN", "NAD AL SHEBA."] },
   },

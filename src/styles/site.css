@@ -226,6 +226,18 @@
 .weare-icon { position: relative; flex: none; display: block; height: var(--ih, var(--s)); aspect-ratio: 378 / 525; }
 .weare-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
 .weare-img + .weare-img { clip-path: inset(0 0 100% 0); }
+/* The icon as a photo window: the value's photo rises inside the outline from the bottom, over the
+   icon's inner details, and sinks back out when the pointer leaves (WeAre.tsx sets is-open and data-v).
+   The photo is clipped to the inside of the zero outline (an SVG clipPath, see zero-window.ts).
+   Closed, one pixel row stays in: it lies outside the zero, so nothing shows, but it keeps the layer
+   painted, so the photo loads with the section, ready before the first hover. */
+.weare-photo { position: absolute; inset: 0; clip-path: inset(calc(100% - 1px) 0 0 0); transition: clip-path .55s cubic-bezier(.65, 0, .35, 1); pointer-events: none; }
+.weare-window { position: absolute; inset: 0; clip-path: url(#weare-zero); }
+.weare-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.weare-window img, .weare-rim { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
+.weare-window img { object-fit: cover; object-position: 50% 50%; }
+.weare-icon.is-open[data-v="0"] .weare-photo[data-k="0"], .weare-icon.is-open[data-v="1"] .weare-photo[data-k="1"], .weare-icon.is-open[data-v="2"] .weare-photo[data-k="2"] { clip-path: inset(0 0 0 0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .weare-photo { clip-path: none; opacity: .001; transition: opacity .3s; } }
 .weare-copy { display: flex; flex-direction: column; justify-content: space-between; min-height: var(--ih, var(--s)); }
 .weare-text { display: flex; flex-direction: column; font-family: var(--font); font-weight: var(--w-black); text-transform: uppercase; font-size: calc(var(--s) * .235); line-height: .86; letter-spacing: -.01em; }
 /* margin-top: Sinter's capitals start .19em below the top of a line set solid, so the line moves up by that */
@@ -335,8 +347,12 @@
 @media (max-width: 760px) { .page .h-xl { font-size: 13.4vw; } }
 
 /* Our Story (/about): an editorial page in five compact parts. Twelve columns on wide screens. */
-.story { padding-block: calc(var(--bar) + clamp(24px, 3vw, 56px)) 0; }
-.story section { --gap: clamp(56px, 6.5vw, 120px); }
+/* One system for the whole page: every heading at the .h-lg size, one photo frame, one text column,
+   one body size, one column gap and one section rhythm */
+.story { --st-gap: 2vw; --st-space: clamp(56px, 6.5vw, 120px); --st-body: clamp(16px, 1.15vw, 19px); --st-after-h: clamp(20px, 2.2vw, 36px);
+  padding-block: calc(var(--bar) + clamp(24px, 3vw, 56px)) 0; }
+.st-h { margin: 0; }
+.st-body { font-size: var(--st-body); line-height: 1.5; max-width: 48ch; }
 .st-line { display: block; overflow: clip; padding-bottom: .05em; margin-bottom: -.05em; }
 .st-line > span { display: inline-block; }
 .st-outline, .st-outline > span { color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: max(1.5px, .016em) #000; }
@@ -345,36 +361,39 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .st-root:not(.is-in) .st-intro .st-line > span { transform: translateY(108%); animation-name: st-show; animation-duration: 0s; animation-delay: 2.5s; animation-fill-mode: forwards; }
 }
-.st-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 2vw; align-items: end; }
-.st-head .label, .st-head h2 { grid-column: 1 / 9; }
-.st-head h2 { margin: 0; }
-.st-head-text { grid-column: 9 / 13; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.4; max-width: 30ch; }
-.st-head-row > div:first-child { grid-column: 1 / 9; }
-.st-head-side { grid-column: 9 / 13; display: grid; gap: 20px; justify-items: start; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.4; }
 
-/* 01 Introduction: the heading and the words on the left, one tall photograph on the right */
-.st-intro { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: auto auto 1fr; column-gap: 2vw; }
-.st-intro .label { grid-column: 1 / 9; }
-.st-h1 { grid-column: 1 / 9; font-size: clamp(48px, 8.6vw, 172px); margin: 0; }
-.st-intro-img { grid-column: 9 / 13; grid-row: 1 / 4; margin: 0; overflow: clip; aspect-ratio: 3 / 4; background: #000; }
-.st-intro-img img, .st-tile img, .st-film video, .st-strips img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.st-intro-copy { grid-column: 1 / 8; align-self: end; padding-top: clamp(28px, 3vw, 48px); }
-.st-intro-copy .lead { max-width: 30ch; }
-.st-intro-copy p + p { margin-top: 16px; max-width: 46ch; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.5; }
+/* Section heads: label and heading on the left, a short text on the right, sitting on the heading's last baseline */
+.st-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--st-gap); align-items: last baseline; }
+.st-head > :first-child { grid-column: 1 / 9; }
+.st-head-text { grid-column: 9 / 13; margin: 0; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.4; max-width: 30ch; }
+
+/* Photo and words side by side, both starting at the same top edge. The photo frame is shared:
+   the same four columns and 3:4 proportion on the right (01) and, mirrored, on the left (04). */
+.st-split { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--st-gap); align-items: start; }
+.st-split > .st-text { grid-column: 1 / 8; grid-row: 1; }
+.st-split > .st-photo { grid-column: 9 / 13; grid-row: 1; }
+.st-split-flip > .st-photo { grid-column: 1 / 5; }
+.st-split-flip > .st-text { grid-column: 6 / 13; }
+.st-photo { margin: 0; overflow: clip; aspect-ratio: 3 / 4; background: #000; }
+.st-photo img, .st-photo video, .st-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-text .st-h { margin-bottom: var(--st-after-h); }
+.st-text .lead { max-width: 34ch; }
+.st-text .st-body { margin-top: 16px; }
+.st-text .lead + .st-body { margin-top: clamp(20px, 2vw, 28px); }
 
 /* 02 The idea: the three values, side by side between black rules, on classic grey */
-.st-idea { background: var(--c-grey); margin-top: var(--gap); padding-block: var(--gap); }
+.st-idea { background: var(--c-grey); margin-top: var(--st-space); padding-block: var(--st-space); }
 .st-values { list-style: none; margin: clamp(36px, 4vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid #000; }
-.st-values li { padding: 22px 2vw 0 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; row-gap: 14px; align-items: start; }
-.st-values li + li { border-left: 2px solid #000; padding-left: 2vw; }
+.st-values li { padding: 22px var(--st-gap) 0 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; row-gap: 14px; align-items: start; }
+.st-values li + li { border-left: 2px solid #000; padding-left: var(--st-gap); }
 .st-num { grid-column: 1 / -1; font-size: 13px; letter-spacing: .03em; }
 .st-icon { width: auto; height: clamp(58px, 5.2vw, 96px); }
 .st-values h3 { font-size: clamp(30px, 3.1vw, 58px); margin: 0; align-self: center; }
 .st-values h3 span { display: block; }
-.st-values p { grid-column: 1 / -1; max-width: 34ch; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.45; }
+.st-values p { grid-column: 1 / -1; max-width: 34ch; }
 
 /* 03 Food and coffee: six original photos in one composition, each opening its part of the menu */
-.st-food { padding-block: var(--gap); }
+.st-food { padding-block: var(--st-space); }
 .st-plates { list-style: none; margin: clamp(32px, 3.5vw, 64px) 0 0; padding: 0; display: grid; gap: 7px; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(140px, 14.5vw, 280px);
   grid-template-areas: "brunch brunch coffee coffee" "brunch brunch bowls juice" "sand sand sweet sweet"; }
 .st-tile { position: relative; overflow: clip; background: var(--c-apricot); }
@@ -385,46 +404,32 @@
 .st-tile a:hover .st-tag, .st-tile a:focus-visible .st-tag { background: #fff; color: #000; }
 .st-tile a:focus-visible { outline-offset: -4px; }
 
-/* 04 The café: the film on the left, the words and two stills on the right */
-.st-space { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 2vw; align-items: end; padding-block: 0 var(--gap); }
-.st-film { grid-column: 1 / 5; aspect-ratio: 4 / 5; overflow: clip; background: #000; }
-.st-space-main { grid-column: 5 / 13; }
-.st-space-main h2 { margin: 0 0 clamp(18px, 2vw, 32px); }
-.st-space-main .lead { max-width: 40ch; }
-.st-strips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: clamp(24px, 2.6vw, 44px); }
-.st-strips figure { margin: 0; overflow: clip; aspect-ratio: 976 / 302; }
+/* 04 The café */
+.st-space { padding-block: 0 var(--st-space); }
 
 /* 05 Find us */
-.st-meet { border-top: 2px solid #000; padding-block: clamp(40px, 4.5vw, 80px) clamp(64px, 7vw, 120px); }
-.st-meet h2 { margin: 0 0 clamp(24px, 3vw, 48px); }
+.st-meet { border-top: 2px solid #000; padding-block: clamp(40px, 4.5vw, 80px) var(--st-space); }
+.st-meet .st-h { margin-bottom: var(--st-after-h); }
 .st-meet-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
 .st-meet address { font-style: normal; white-space: pre-line; font-size: clamp(18px, 1.5vw, 26px); line-height: 1.35; }
 .st-meet-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* Tablets: the same order, fewer columns */
+/* Tablets: the same compositions, the photo a little wider */
 @media (max-width: 1100px) {
-  .st-head .label, .st-head h2, .st-head-row > div:first-child, .st-head-text, .st-head-side { grid-column: 1 / -1; }
-  .st-head-text, .st-head-side { margin-top: 18px; }
-  .st-intro .label, .st-h1 { grid-column: 1 / 8; }
-  .st-intro-img { grid-column: 8 / 13; }
-  .st-intro-copy { grid-column: 1 / 8; }
-  .st-film { grid-column: 1 / 6; }
-  .st-space-main { grid-column: 6 / 13; }
-  .st-strips { grid-template-columns: 1fr; }
+  .st-head > :first-child, .st-head-text { grid-column: 1 / -1; }
+  .st-head-text { margin-top: 18px; }
+  .st-split > .st-text { grid-column: 1 / 7; }
+  .st-split > .st-photo { grid-column: 8 / 13; }
+  .st-split-flip > .st-photo { grid-column: 1 / 6; }
+  .st-split-flip > .st-text { grid-column: 7 / 13; }
 }
-/* Phones: one column; the photograph comes after the heading */
+/* Phones: one column; the words first, then the photo at the same frame for both sections */
 @media (max-width: 760px) {
-  .st-intro { grid-template-columns: 1fr; grid-template-rows: none; }
-  .st-intro > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
-  .st-h1 { font-size: 15vw; }
-  .st-intro-img { aspect-ratio: 4 / 5; margin-top: 24px; }
-  .st-intro-copy { padding-top: 24px; }
+  .st-split { grid-template-columns: 1fr; row-gap: 28px; }
+  .st-split > .st-text, .st-split > .st-photo { grid-column: 1 / -1; }
+  .st-split > .st-photo { grid-row: 2; aspect-ratio: 4 / 5; }
+  .st-h { font-size: clamp(40px, 12.4vw, 64px); }
   .st-plates { grid-template-columns: 1fr 1fr; grid-auto-rows: 44vw; grid-template-areas: "brunch brunch" "brunch brunch" "coffee coffee" "bowls juice" "sand sand" "sweet sweet"; }
-  .st-space { grid-template-columns: 1fr; }
-  .st-film, .st-space-main { grid-column: 1 / -1; }
-  .st-film { aspect-ratio: 1; margin-bottom: 28px; order: 2; }
-  .st-space-main { order: 1; }
-  .st-strips { order: 3; }
   .st-values { grid-template-columns: 1fr; }
   .st-values li { padding: 22px 0 26px; }
   .st-values li + li { border-left: 0; border-top: 2px solid #000; padding-left: 0; }
