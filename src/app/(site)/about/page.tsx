@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BentoVideo from "@/components/home/BentoVideo";
 import StoryMotion from "@/components/story/StoryMotion";
-import { content } from "@/data/content";
+import ZeroIcon from "@/components/brand/ZeroIcon";
+import { content, valuePhotos } from "@/data/content";
 import { branches, shown } from "@/data/locations";
 import { menu, visit } from "@/data/navigation";
 import { pageMeta } from "@/lib/site";
@@ -62,8 +63,7 @@ export default function Page() {
               {s.idea.values.map((v, i) => (
                 <li key={v.word} data-rise>
                   <span className="st-num">0{i + 1}</span>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- the approved line icons */}
-                  <img className="st-icon" src={`/images/brand-values/${v.icon}-friendly.png`} width={378} height={525} alt="" loading="lazy" />
+                  <ZeroIcon className="st-icon" icon={`/images/brand-values/${v.icon}-friendly.png`} photo={valuePhotos[v.icon]} />
                   <h3 className="display"><span>{v.word}</span> <span className="st-outline">FRIENDLY</span></h3>
                   <p className="st-body">{v.text}</p>
                 </li>

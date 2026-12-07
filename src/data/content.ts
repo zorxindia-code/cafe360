@@ -1,4 +1,15 @@
 /** All brand copy in one place. Contains no statistics or claims that still need checking. */
+/**
+ * The photos shown inside the work, pet and diet friendly icons on hover or tap (the homepage's WE ARE
+ * and the Our Story values). Temporary picks from the site's own photography: replace each path with
+ * the final image (portrait, ideally about 378:525 and at least 760 x 1050).
+ */
+export const valuePhotos = {
+  work: "/images/weare/work.webp",
+  pet: "/images/weare/pet.webp",
+  diet: "/images/weare/diet.webp",
+} as const;
+
 export const content = {
   marquee: ["GOOD FOOD", "GOOD COFFEE", "GOOD MOOD", "FULL CIRCLE"],
   intro: {
@@ -25,12 +36,10 @@ export const content = {
   weAre: {
     lead: "WE ARE",
     tail: "FRIENDLY",
-    // photo: shown inside the icon on hover or tap. Temporary picks from the site's own photography;
-    // replace each path with the final image (portrait, ideally about 378:525 and at least 760 x 1050).
     values: [
-      { word: "WORK", photo: "/images/weare/work.webp", text: "Find your focus at CAFE360, a welcoming work-friendly café in Nad Al Sheba 1, Dubai. Good coffee, fresh bites and a space to make your day productive." },
-      { word: "PET", photo: "/images/weare/pet.webp", text: "Good moments are better shared. Enjoy your favourite coffee and bites with your furry companion at our pet-friendly café in Nad Al Sheba, Dubai." },
-      { word: "DIET", photo: "/images/weare/diet.webp", text: "Explore nourishing bowls, fresh juices and balanced bites at CAFE360. Discover food that complements your lifestyle in Nad Al Sheba, Dubai." },
+      { word: "WORK", photo: valuePhotos.work, text: "Find your focus at CAFE360, a welcoming work-friendly café in Nad Al Sheba 1, Dubai. Good coffee, fresh bites and a space to make your day productive." },
+      { word: "PET", photo: valuePhotos.pet, text: "Good moments are better shared. Enjoy your favourite coffee and bites with your furry companion at our pet-friendly café in Nad Al Sheba, Dubai." },
+      { word: "DIET", photo: valuePhotos.diet, text: "Explore nourishing bowls, fresh juices and balanced bites at CAFE360. Discover food that complements your lifestyle in Nad Al Sheba, Dubai." },
     ],
   },
   mood: { lead: "WHAT’S YOUR", word: "MOOD" },
