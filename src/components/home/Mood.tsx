@@ -19,7 +19,7 @@ const ROWS = ["MO", "OD"];
 const TWO_ROWS = "(max-aspect-ratio: 1/1)";
 const LAST = moods.length - 1;
 const HOLD = 0.5, MOVE = 1, END = 1; // the pinned scroll, in timeline units: a hold at each mood, a longer one after the last
-const DROP = 1.5; // two rows: the move from the first row's end down to the second row's start, which is longer
+const DROP = 1.5; // two rows: the move from BRUNCH out on the right and in again on the left to SUGAR, which is longer
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (k: number) => { const t = clamp(k); return t * t * (3 - 2 * t); };
 
@@ -33,10 +33,10 @@ const smooth = (k: number) => { const t = clamp(k); return t * t * (3 - 2 * t); 
  * With reduced motion nothing rolls: the plate stands over the mood that was chosen.
  *
  * On portrait screens MOOD is set in two rows, MO over OD, each with its own line, BREW and BRUNCH
- * under the first and SUGAR and SNACK under the second. The plate rolls along the first line, then,
- * after BRUNCH, rolls down and back to the start of the second line (turning back as it goes left)
- * and on along it. The plate's path is the same everywhere: from one mood's place to the next, each
- * place being the centre of the mood's name on its own line.
+ * under the first and SUGAR and SNACK under the second. The plate rolls left to right along the first
+ * line, through BREW and BRUNCH and on out of the screen on the right; only once it is wholly out of
+ * sight is it moved to beyond the left edge of the second line, from where it rolls in again, through
+ * SUGAR to SNACK. It is only ever seen rolling to the right (to the left when scrolling back).
  *
  * Everything that moves while scrolling is set directly on the elements (transforms and clip paths);
  * nothing re-renders. Moods and products: data/featured.ts. `names`: the menu name of each mood's
@@ -113,8 +113,9 @@ export default function Mood({ names }: { names: string[] }) {
     // Where things are, from the page itself: the centre of each mood's name, the top edge of the
     // line it sits under (one line, or one per row) and the plate's size. Measured again whenever
     // the layout changes.
-    const geo = { c: [] as number[], d: 0, line: [] as number[] };
+    const geo = { c: [] as number[], d: 0, line: [] as number[], w: 0 };
     const measure = () => {
+      geo.w = stage.offsetWidth;
       geo.d = plateEl.offsetWidth;
       geo.c = labels.map((b) => b.offsetLeft + b.offsetWidth / 2);
       geo.line = labels.map((_, k) => (two && k >= 2 ? track2 : track).offsetTop);
@@ -128,13 +129,23 @@ export default function Mood({ names }: { names: string[] }) {
       if (!cx.length || !d) return;
       const r = d / 2;
       // The plate's centre: in from beyond the left edge along the first line, then from one mood's
-      // place to the next. Between the two rows that is down and back to the left, in one straight,
-      // eased move (the timeline eases every move), never a jump.
+      // place to the next along its line. `out`: past an edge by this much, the plate (and its
+      // shadow) is wholly out of sight.
+      const out = d * 0.6;
       const k1 = u <= 0 ? 0 : Math.min(Math.floor(u), LAST - 1), t1 = u <= 0 ? 0 : u - k1;
-      const x = u <= 0 ? cx[0] + u * (cx[0] + d * 0.6) : cx[k1] + (cx[k1 + 1] - cx[k1]) * t1;
-      const y = u <= 0 ? geo.line[0] : geo.line[k1] + (geo.line[k1 + 1] - geo.line[k1]) * t1;
+      let x = u <= 0 ? cx[0] + u * (cx[0] + out) : cx[k1] + (cx[k1 + 1] - cx[k1]) * t1;
+      let y = u <= 0 ? geo.line[0] : geo.line[k1] + (geo.line[k1 + 1] - geo.line[k1]) * t1;
+      if (two && k1 === 1 && u > 1) {
+        // Two rows, BRUNCH to SUGAR: on to the right along the first line until out of sight, then,
+        // out of sight, over to beyond the left edge of the second line and in along it. One eased
+        // move over both stretches (in proportion to their lengths), so its speed never jumps.
+        const a = geo.w + out - cx[1], b = cx[2] + out, s = t1 * (a + b);
+        x = s < a ? cx[1] + s : -out + (s - a);
+        y = s < a ? geo.line[1] : geo.line[2];
+      }
       // Rolling without slipping: turned by the distance travelled sideways over the radius,
-      // clockwise going right (and back again going left)
+      // clockwise going right (and back again going left). (With two rows SUGAR and SNACK stand under
+      // BREW and BRUNCH, so the second line's turns match the first's.)
       const deg = ((x - cx[0]) / r) * (180 / Math.PI);
       plateEl.style.transform = `translate3d(${(x - r).toFixed(2)}px, ${(y - d).toFixed(2)}px, 0)`;
       disc.style.transform = `rotate(${deg.toFixed(3)}deg)`;
@@ -180,7 +191,7 @@ export default function Mood({ names }: { names: string[] }) {
     });
 
     // Then the section holds still while the plate rolls on from mood to mood, resting at each. With
-    // two rows the move down to the second row takes longer, and the scroll grows by just that much.
+    // two rows the move from the first row to the second takes longer, and the scroll grows by just that much.
     const drop = two ? DROP : MOVE;
     const base = HOLD + LAST * (MOVE + HOLD) + END;
     const length = (wide && !two ? 3.2 : 2.6) * (base - MOVE + drop) / base;
