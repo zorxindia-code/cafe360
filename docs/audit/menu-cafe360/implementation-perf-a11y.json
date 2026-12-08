@@ -1,0 +1,61 @@
+{
+ "ipad-768x1024": {
+  "load": 6574,
+  "fcp": 36,
+  "lcp": 3424,
+  "cls": 0.004,
+  "kb": {
+   "image": 2874,
+   "css": 17,
+   "js": 231,
+   "other": 4,
+   "html": 24
+  },
+  "dom": 1741,
+  "imgs": 100,
+  "lazy": 98,
+  "srcset": 97
+ },
+ "afterScrollImagesKB": 5031,
+ "axeMenu": [],
+ "axeDetails": [],
+ "keyboard": {
+  "tabStops": 331,
+  "beforeFirstProduct": 33,
+  "perCard": 3
+ },
+ "ipad-768x1024-slow4g-4xcpu": {
+  "load": 12588,
+  "fcp": 516,
+  "lcp": 3432,
+  "cls": 0.007,
+  "kb": {
+   "image": 2063,
+   "css": 17,
+   "js": 231,
+   "other": 4,
+   "html": 24
+  },
+  "dom": 1741,
+  "imgs": 100,
+  "lazy": 98,
+  "srcset": 97
+ },
+ "phone-390x844": {
+  "load": 173,
+  "fcp": 28,
+  "lcp": 1552,
+  "cls": 0,
+  "kb": {
+   "image": 843,
+   "js": 231,
+   "css": 17,
+   "other": 4,
+   "html": 24
+  },
+  "dom": 1741,
+  "imgs": 100,
+  "lazy": 98,
+  "srcset": 97
+ }
+}

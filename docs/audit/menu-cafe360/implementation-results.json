@@ -1,0 +1,213 @@
+{
+ "visibility": [
+  {
+   "w": 744,
+   "h": 1133,
+   "cols": 3,
+   "cardW": 231,
+   "cardH": 287,
+   "bar": 96,
+   "full": 9,
+   "part": 10,
+   "nav": "collapsed"
+  },
+  {
+   "w": 768,
+   "h": 1024,
+   "cols": 3,
+   "cardW": 237,
+   "cardH": 293,
+   "bar": 96,
+   "full": 6,
+   "part": 9,
+   "nav": "collapsed"
+  },
+  {
+   "w": 810,
+   "h": 1080,
+   "cols": 3,
+   "cardW": 250,
+   "cardH": 306,
+   "bar": 96,
+   "full": 6,
+   "part": 9,
+   "nav": "collapsed"
+  },
+  {
+   "w": 820,
+   "h": 1180,
+   "cols": 3,
+   "cardW": 253,
+   "cardH": 309,
+   "bar": 96,
+   "full": 9,
+   "part": 9,
+   "nav": "collapsed"
+  },
+  {
+   "w": 834,
+   "h": 1194,
+   "cols": 3,
+   "cardW": 257,
+   "cardH": 313,
+   "bar": 96,
+   "full": 9,
+   "part": 9,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1024,
+   "h": 1366,
+   "cols": 4,
+   "cardW": 235,
+   "cardH": 291,
+   "bar": 96,
+   "full": 10,
+   "part": 14,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1032,
+   "h": 1376,
+   "cols": 4,
+   "cardW": 237,
+   "cardH": 293,
+   "bar": 96,
+   "full": 10,
+   "part": 14,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1133,
+   "h": 744,
+   "cols": 5,
+   "cardW": 205,
+   "cardH": 264,
+   "bar": 96,
+   "full": 3,
+   "part": 8,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1024,
+   "h": 768,
+   "cols": 4,
+   "cardW": 235,
+   "cardH": 291,
+   "bar": 96,
+   "full": 3,
+   "part": 7,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1080,
+   "h": 810,
+   "cols": 4,
+   "cardW": 248,
+   "cardH": 304,
+   "bar": 96,
+   "full": 3,
+   "part": 7,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1180,
+   "h": 820,
+   "cols": 5,
+   "cardW": 214,
+   "cardH": 271,
+   "bar": 96,
+   "full": 3,
+   "part": 8,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1194,
+   "h": 834,
+   "cols": 5,
+   "cardW": 216,
+   "cardH": 273,
+   "bar": 96,
+   "full": 3,
+   "part": 8,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1366,
+   "h": 1024,
+   "cols": 6,
+   "cardW": 204,
+   "cardH": 263,
+   "bar": 96,
+   "full": 9,
+   "part": 10,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1376,
+   "h": 1032,
+   "cols": 6,
+   "cardW": 205,
+   "cardH": 264,
+   "bar": 96,
+   "full": 9,
+   "part": 10,
+   "nav": "collapsed"
+  },
+  {
+   "w": 600,
+   "h": 960,
+   "cols": 2,
+   "cardW": 279,
+   "cardH": 333,
+   "bar": 96,
+   "full": 3,
+   "part": 5,
+   "nav": "collapsed"
+  },
+  {
+   "w": 800,
+   "h": 1280,
+   "cols": 3,
+   "cardW": 247,
+   "cardH": 303,
+   "bar": 96,
+   "full": 9,
+   "part": 10,
+   "nav": "collapsed"
+  },
+  {
+   "w": 960,
+   "h": 600,
+   "cols": 4,
+   "cardW": 220,
+   "cardH": 277,
+   "bar": 96,
+   "full": 3,
+   "part": 7,
+   "nav": "collapsed"
+  },
+  {
+   "w": 1280,
+   "h": 800,
+   "cols": 5,
+   "cardW": 232,
+   "cardH": 289,
+   "bar": 96,
+   "full": 3,
+   "part": 8,
+   "nav": "collapsed"
+  }
+ ],
+ "checks": [
+  "PASS subcategory Teas (last section): current, 381px under the bar at the page end, ?category=hot-beverages&section=teas",
+  "PASS subcategory Coffee (going up): current, 12px under the bar",
+  "PASS refresh returns to the Teas section (381px, page end)",
+  "PASS search + category: mango in Smoothies → mango-mania,strawberry-fusion (Strawberry Fusion lists mango)",
+  "PASS nutrition on the 5 smoothie cards with confirmed values (Ruby is unconfirmed)",
+  "PASS no 0 kcal, no V/VG tags",
+  "PASS protein shake: milk only",
+  "PASS WhatsApp blocked: cart kept (4 items)",
+  "PASS Malayalam long names fit ()"
+ ]
+}

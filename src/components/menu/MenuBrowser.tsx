@@ -9,31 +9,38 @@ import type { PublicProduct } from "@/lib/catalogue";
 import { allColour, colourOf } from "@/data/category-colours";
 import { menu, menuCategories, tileTone } from "@/data/menu";
 import type { Product } from "@/data/products";
+import { scrollToY } from "@/components/layout/SmoothScroll";
+import { useMenuLanguage } from "@/lib/i18n/menu-language";
+import { translatedText } from "@/lib/i18n/menu-search-text";
+import { order, useOrder } from "@/lib/order/store";
 import MenuCard from "./MenuCard";
+import CartDrawer from "./CartDrawer";
+import ItemDialog, { type ItemTarget } from "./ItemDialog";
+import LanguageDialog from "./LanguageDialog";
+import { useEdges } from "./useEdges";
 
-const PAGE = 24;
 const WAIT = 300; // ms after the last keystroke before the server is asked
 const known = new Map(menu.map((p) => [p.id, p]));
 const colour = (name: PaletteName) => `var(${paletteVar(name)})`;
+const subIds = new Set(menuCategories.flatMap((c) => c.subcategories.map((s) => s.id)));
 
-type FromUrl = { cat: string; q: string; ready: boolean };
+type FromUrl = { cat: string; q: string; section: string; ready: boolean };
 
 /**
- * The menu as the address asks for it (?category=…&q=…).
+ * The menu as the address asks for it (?category=…&q=…&section=…).
  *
  * The list itself is rendered on the server for the plain address and hydrated in place; only the
  * small reader of the address waits for the browser. (Reading the address around the whole list
- * would make React throw the server's 96 cards away and build them again on every visit.) A category
+ * would make React throw the server's cards away and build them again on every visit.) A category
  * or a search in the address is applied right after hydration; the loader waits for it.
  */
-export default function MenuFromUrl() {
-  const [url, setUrl] = useState<FromUrl>({ cat: "", q: "", ready: false });
+export default function MenuFromUrl({ heading, sub }: { heading: string; sub: string }) {
+  const [url, setUrl] = useState<FromUrl>({ cat: "", q: "", section: "", ready: false });
   useEffect(() => { if (url.ready) appReady(); }, [url.ready]);
-  const list = useMemo(() => <MenuBrowser cat={url.cat} initialQuery={url.q} />, [url.cat, url.q]);
   return (
     <>
       <Suspense fallback={null}><UrlReader onChange={setUrl} /></Suspense>
-      {list}
+      <MenuBrowser url={url} heading={heading} sub={sub} />
     </>
   );
 }
@@ -43,16 +50,22 @@ function UrlReader({ onChange }: { onChange: (f: (u: FromUrl) => FromUrl) => voi
   const slug = params.get("category") ?? "";
   const cat = menuCategories.some((c) => c.slug === slug) ? slug : "";
   const q = params.get("q") ?? "";
+  const s = params.get("section") ?? "";
+  const section = subIds.has(s) ? s : "";
   // The search box owns the query after the first read; the address only follows it
   useLayoutEffect(() => onChange((u) => {
-    const next = { cat, q: u.ready ? u.q : q, ready: true };
-    return u.ready && u.cat === next.cat && u.q === next.q ? u : next;
-  }), [cat, q, onChange]);
+    const next = { cat, q: u.ready ? u.q : q, section, ready: true };
+    return u.ready && u.cat === next.cat && u.q === next.q && u.section === next.section ? u : next;
+  }), [cat, q, section, onChange]);
   return null;
 }
 
-/** The address follows the category and the search, so a refresh or a shared link shows the same */
-const writeUrl = (change: { category?: string; q?: string }) => {
+/**
+ * The address follows the category, the search and the section, so a refresh or a shared link shows
+ * the same. A new category is a new history entry (Back returns to the one before); typing and
+ * moving between sections only update the current entry.
+ */
+const writeUrl = (change: { category?: string; q?: string; section?: string }, push = false) => {
   const sp = new URLSearchParams(window.location.search);
   for (const [k, v] of Object.entries(change)) {
     const tidy = (v ?? "").trim().replace(/\s+/g, " ");
@@ -60,39 +73,82 @@ const writeUrl = (change: { category?: string; q?: string }) => {
   }
   const qs = sp.toString();
   const next = qs ? `/menu?${qs}` : "/menu";
-  if (next !== window.location.pathname + window.location.search) window.history.replaceState(null, "", next);
+  if (next === window.location.pathname + window.location.search) return;
+  if (push) window.history.pushState(null, "", next); else window.history.replaceState(null, "", next);
 };
 
+/** Where the page must stop for el to start just below the menu's bar (and the site's bar, if it will be open) */
+function stopFor(el: HTMLElement, bar: HTMLElement | null) {
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  let y = top - (bar?.offsetHeight ?? 0) - 12;
+  // Going up (or to the very top) unfolds the site's bar above the menu's
+  const brand = document.querySelector<HTMLElement>(".brand")?.offsetHeight ?? 0;
+  if (y < window.scrollY || y < brand) y -= brand;
+  return Math.max(0, Math.round(y));
+}
+
 /**
- * The menu: search, categories and products.
+ * The menu: search, categories, sections and products, with ordering.
  *
  * Search answers twice. While the visitor types, the products already on the page are filtered at
- * once (lib/menu-search.ts). A moment after they stop, the same search goes to the server
- * (GET /api/products/search, same rules); its answer replaces the list only if it is still the
- * answer to what is in the box, and only if it differs. Each new keystroke cancels the request
- * before it. If the server cannot be reached, the instant results simply stay.
+ * once (lib/menu-search.ts), in English and in the chosen language. A moment after they stop, the
+ * same search goes to the server (GET /api/products/search, same rules); its answer replaces the list
+ * only if it is still the answer to what is in the box, and only if it differs. Each new keystroke
+ * cancels the request before it. If the server cannot be reached, the instant results simply stay.
  */
-export function MenuBrowser({ cat, initialQuery = "" }: { cat: string; initialQuery?: string }) {
-  const [q, setQ] = useState(initialQuery);
+export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: string; sub: string }) {
+  const { cat } = url;
+  const { t, code, dict, meta } = useMenuLanguage();
+  const [q, setQ] = useState(url.q);
   // A search in the address arrives just after hydration
-  const [asked, setAsked] = useState(initialQuery);
-  if (asked !== initialQuery) { setAsked(initialQuery); if (initialQuery) setQ(initialQuery); }
-  const [limit, setLimit] = useState(PAGE);
+  const [asked, setAsked] = useState(url.q);
+  if (asked !== url.q) { setAsked(url.q); if (url.q) setQ(url.q); }
   const [openId, setOpenId] = useState<string | null>(null);
   const [closing, setClosing] = useState<readonly string[]>([]);
   const [server, setServer] = useState<{ key: string; list: Product[] } | null>(null);
   const [failed, setFailed] = useState("");
+  const [active, setActive] = useState("");
+  const [cartOpen, setCartOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const [item, setItem] = useState<ItemTarget | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const subnav = useRef<HTMLUListElement>(null);
+  const cats = useRef<HTMLDivElement>(null);
   const urlTimer = useRef(0);
+  const lines = useOrder();
 
+  const extra = code === "en" ? undefined : translatedText(dict);
   const query = normalizeQuery(q);
-  const key = `${cat}|${query}`;
-  const local = useMemo(() => searchProducts(menu, { q: query, category: cat }), [query, cat]);
+  const key = `${cat}|${query}|${code}`;
+  const local = useMemo(() => searchProducts(menu, { q: query, category: cat }, extra), [query, cat, extra]);
   const confirmed = query && server?.key === key ? server.list : null;
   const found = confirmed ?? local;
-  const visible = useMemo(() => found.slice(0, limit), [found, limit]);
   const source = !query ? "local" : confirmed ? "server" : failed === key ? "fallback" : "local";
+
+  // Sections: each subcategory with something to show, in the menu's order
+  const groups = useMemo(() => {
+    const by = new Map<string, Product[]>();
+    for (const p of found) {
+      const l = by.get(p.subcategoryId);
+      if (l) l.push(p); else by.set(p.subcategoryId, [p]);
+    }
+    return (cat ? menuCategories.filter((c) => c.slug === cat) : menuCategories).flatMap((c) =>
+      c.subcategories.filter((s) => by.has(s.id)).map((s, i) => ({ cat: c, sub: s, first: i === 0, products: by.get(s.id)! })));
+  }, [found, cat]);
+
+  // How many of each product the order holds: the standard one (the card's stepper), and in all
+  const counts = useMemo(() => {
+    const plain = new Map<string, number>(), all = new Map<string, number>();
+    let total = 0;
+    for (const l of lines) {
+      all.set(l.id, (all.get(l.id) ?? 0) + l.qty);
+      if (!l.options && !l.note) plain.set(l.id, l.qty);
+      total += l.qty;
+    }
+    return { plain, all, total };
+  }, [lines]);
 
   // The server's check, a moment after typing stops; a newer search cancels it
   useEffect(() => {
@@ -101,6 +157,7 @@ export function MenuBrowser({ cat, initialQuery = "" }: { cat: string; initialQu
     const timer = window.setTimeout(() => {
       const sp = new URLSearchParams({ q: query });
       if (cat) sp.set("category", cat);
+      if (code !== "en") sp.set("lang", code);
       fetch(`/api/products/search?${sp}`, { signal: ask.signal, headers: { accept: "application/json" } })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`search answered ${r.status}`))))
         .then((data: { products?: PublicProduct[] }) => {
@@ -108,126 +165,247 @@ export function MenuBrowser({ cat, initialQuery = "" }: { cat: string; initialQu
           // Each product once, as the very objects already on the page: when the server agrees with
           // the instant results, the cards stay exactly as they are
           const unique = [...new Map(data.products.map((x) => [x.id, x])).values()];
-          const list = unique.map((x) => known.get(x.id) ?? (x as Product));
-          setServer({ key: `${cat}|${query}`, list });
-          setOpenId((id) => (id && !list.some((p) => p.id === id) ? null : id));
+          const next = unique.map((x) => known.get(x.id)).filter((p): p is Product => !!p);
+          setServer({ key: `${cat}|${query}|${code}`, list: next });
+          setOpenId((id) => (id && !next.some((p) => p.id === id) ? null : id));
         })
-        .catch(() => { if (!ask.signal.aborted) setFailed(`${cat}|${query}`); });
+        .catch(() => { if (!ask.signal.aborted) setFailed(`${cat}|${query}|${code}`); });
     }, WAIT);
     return () => { window.clearTimeout(timer); ask.abort(); };
-  }, [cat, query]);
+  }, [cat, query, code]);
 
   useEffect(() => () => window.clearTimeout(urlTimer.current), []);
+
+  const glide = useCallback((el: HTMLElement, instant = false) => {
+    const y = stopFor(el, bar.current);
+    const d = Math.abs(y - window.scrollY);
+    if (d < 2) return;
+    scrollToY(y, instant ? 0.01 : Math.min(1.1, 0.45 + d / 5000));
+  }, []);
+
+  // A category (chosen, or reached with Back and Forward, or in the address on arrival) is shown
+  // from its start, just below the bar; a section in the address, from that section
+  const shownCat = useRef<string | null>(null);
+  useEffect(() => {
+    if (!url.ready) return;
+    const first = shownCat.current === null;
+    if (!first && shownCat.current === cat) return;
+    shownCat.current = cat;
+    const section = url.section;
+    if (first && !cat && !section) return;
+    const id = requestAnimationFrame(() => {
+      const el = (section && document.getElementById(`s-${section}`)) || list.current;
+      if (el) glide(el, first);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [url.ready, cat, url.section, glide]);
+
+  // Which section is under the bar: its name is marked in the bar, and kept in view there
+  useEffect(() => {
+    let raf = 0;
+    const spy = () => {
+      raf = 0;
+      const line = (bar.current?.getBoundingClientRect().bottom ?? 0) + 24;
+      let cur = "";
+      const secs = [...(list.current?.querySelectorAll<HTMLElement>(".menu-sec") ?? [])];
+      for (const s of secs) {
+        if (s.getBoundingClientRect().top <= line) cur = s.dataset.sub ?? ""; else break;
+      }
+      // At the very end the last sections cannot reach the bar: the last one on screen is the current one
+      if (window.scrollY > 0 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2) {
+        const last = secs.findLast((s) => s.getBoundingClientRect().top < window.innerHeight - 80);
+        if (last) cur = last.dataset.sub ?? cur;
+      }
+      setActive(cur);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(spy); };
+    spy();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+  }, [groups]);
+  useEffect(() => {
+    const nav = subnav.current;
+    const tab = active ? nav?.querySelector<HTMLElement>(`[data-sub="${active}"]`) : nav?.querySelector<HTMLElement>("[data-sub]");
+    if (!nav || !tab) return;
+    const n = nav.getBoundingClientRect(), b = tab.getBoundingClientRect();
+    const by = b.left + b.width / 2 - (n.left + n.width / 2);
+    if (Math.abs(by) > 4) nav.scrollBy({ left: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [active]);
 
   // Escape closes the open details, wherever the focus is (the cards handle it from inside)
   useEffect(() => {
     if (!openId) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || e.target instanceof HTMLInputElement || document.documentElement.hasAttribute("data-menu")) return;
+    const press = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || e.target instanceof HTMLInputElement || document.documentElement.hasAttribute("data-menu") || document.querySelector("dialog[open]")) return;
       setClosing((c) => [...c.filter((x) => x !== openId), openId]);
       setOpenId(null);
     };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
+    document.addEventListener("keydown", press);
+    return () => document.removeEventListener("keydown", press);
   }, [openId]);
 
-  // Products that join the list (another search, another category, Show more) rise in gently
-  const ids = visible.map((p) => p.id).join(" ");
+  // Products that join the list (another search, another category) rise in gently
+  const ids = found.map((p) => p.id).join(" ");
   const shownBefore = useRef<string | null>(null);
   useLayoutEffect(() => {
     const before = shownBefore.current;
     shownBefore.current = ids;
-    const el = grid.current;
+    const el = list.current;
     if (before === null || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const had = new Set(before.split(" "));
-    const fresh = [...el.children].filter((c) => !(c as HTMLElement).hidden && !had.has((c as HTMLElement).dataset.id ?? ""));
+    const fresh = [...el.querySelectorAll<HTMLElement>(".mc")].filter((c) => !had.has(c.dataset.id ?? ""));
     if (fresh.length) gsap.fromTo(fresh.slice(0, 12), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out", stagger: 0.035, clearProps: "opacity,visibility,transform" });
   }, [ids]);
 
   // A product that leaves the list takes its open details with it
   const closeIfGone = (next: readonly Product[]) => {
-    if (openId && !next.slice(0, PAGE).some((p) => p.id === openId)) setOpenId(null);
+    if (openId && !next.some((p) => p.id === openId)) setOpenId(null);
   };
   const search = (value: string) => {
     setQ(value);
-    setLimit(PAGE);
-    closeIfGone(searchProducts(menu, { q: value, category: cat }));
+    closeIfGone(searchProducts(menu, { q: value, category: cat }, extra));
     window.clearTimeout(urlTimer.current);
-    urlTimer.current = window.setTimeout(() => writeUrl({ q: value }), WAIT);
+    urlTimer.current = window.setTimeout(() => writeUrl({ q: value, section: "" }), WAIT);
+    // Typing further down the page brings the results' start back under the bar
+    requestAnimationFrame(() => {
+      const el = list.current;
+      if (el && el.getBoundingClientRect().top < (bar.current?.getBoundingClientRect().bottom ?? 0)) glide(el, true);
+    });
   };
   const choose = (slug: string) => {
-    if (slug === cat) return;
-    setLimit(PAGE);
-    closeIfGone(searchProducts(menu, { q, category: slug }));
-    writeUrl({ category: slug, q });
+    if (slug === cat) { if (list.current) glide(list.current); return; }
+    closeIfGone(searchProducts(menu, { q, category: slug }, extra));
+    writeUrl({ category: slug, q, section: "" }, true);
   };
-  const openCard = (id: string) => {
-    if (id === openId) return;
-    setClosing((c) => (openId ? [...c.filter((x) => x !== openId && x !== id), openId] : c.filter((x) => x !== id)));
+  const goSection = (id: string) => {
+    const el = document.getElementById(`s-${id}`);
+    if (!el) return;
+    setActive(id);
+    glide(el);
+    writeUrl({ section: id });
+    el.querySelector<HTMLElement>(".menu-sec-h")?.focus({ preventScroll: true });
+  };
+
+  const openRef = useRef(openId);
+  useEffect(() => { openRef.current = openId; });
+  const openCard = useCallback((id: string) => {
+    const was = openRef.current;
+    if (id === was) return;
+    setClosing((c) => (was ? [...c.filter((x) => x !== was && x !== id), was] : c.filter((x) => x !== id)));
     setOpenId(id);
-  };
-  const closeCard = (id: string) => {
-    if (id !== openId) return;
+  }, []);
+  const closeCard = useCallback((id: string) => {
+    if (id !== openRef.current) return;
     setClosing((c) => [...c.filter((x) => x !== id), id]);
     setOpenId(null);
-  };
+  }, []);
   const closed = useCallback((id: string) => setClosing((c) => c.filter((x) => x !== id)), []);
+  const setPlain = useCallback((p: Product, n: number) => order.setPlain(p.id, n), []);
+  const customise = useCallback((p: Product) => setItem({ product: p }), []);
+  const closeItem = useCallback(() => setItem(null), []);
+  const closeCart = useCallback(() => setCartOpen(false), []);
+  const closeLang = useCallback(() => setLangOpen(false), []);
 
+  useEdges(cats, [code]);
+  useEdges(subnav, [code, groups]);
+
+  let index = 0;
+  const short = code === "zh-CN" ? "中文" : code.split("-")[0].toUpperCase();
   return (
-    <>
-      <div className="menu-tools">
-        <div className="search">
-          <label htmlFor="menu-q">Search the menu</label>
+    <div className="menu-app" lang={code} dir={meta.dir}>
+      <h1 className="display h-xl">{code === "en" ? heading : t.ui("pageHeading")}</h1>
+      <p className="lead">{code === "en" ? sub : t.ui("pageSub")}</p>
+
+      <div ref={bar} className="menu-bar">
+        <div className="mb-search search">
+          <label htmlFor="menu-q" className="sr-only">{t.ui("searchLabel")}</label>
           <div className="search-box">
             <svg className="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75" /><path d="M15.5 15.5 21 21" /></svg>
             <input
-              ref={input} id="menu-q" type="search" value={q} maxLength={MAX_QUERY} placeholder="Acai, latte, salmon…"
+              ref={input} id="menu-q" type="search" value={q} maxLength={MAX_QUERY} placeholder={t.ui("searchPlaceholder")}
               autoComplete="off" spellCheck={false} enterKeyHint="search" onChange={(e) => search(e.target.value)}
             />
             {q && (
-              <button type="button" className="search-clear" aria-label="Clear search" onClick={() => { search(""); input.current?.focus(); }}>
+              <button type="button" className="search-clear" aria-label={t.ui("clearSearch")} onClick={() => { search(""); input.current?.focus(); }}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" /></svg>
               </button>
             )}
           </div>
         </div>
-        <div className="chips chips-fill" role="group" aria-label="Filter by category">
-          {[{ slug: "", name: "All" }, ...menuCategories].map((c) => (
+        <div ref={cats} className="mb-cats chips chips-fill" role="group" aria-label={t.ui("categoriesAriaLabel")}>
+          {[{ slug: "", name: t.ui("categoriesAll") }, ...menuCategories.map((c) => ({ slug: c.slug, name: t.category(c.slug, c.name) }))].map((c) => (
             <button key={c.slug} type="button" aria-pressed={cat === c.slug} style={{ "--fill": colour(c.slug ? colourOf(c.slug) : allColour) } as CSSProperties} onClick={() => choose(c.slug)}>
               {c.name}
             </button>
           ))}
         </div>
-        <p className="count" role="status">{found.length} {found.length === 1 ? "item" : "items"}</p>
+        <div className="mb-tools">
+          <button type="button" className="mb-lang" aria-haspopup="dialog" aria-label={`${t.ui("languageButtonAria")}: ${meta.nativeName}`} onClick={() => setLangOpen(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z" /></svg>
+            <span>{short}</span>
+          </button>
+          <button type="button" className="mb-cart" aria-haspopup="dialog" aria-label={t.ui("cartButtonAria", { n: counts.total })} onClick={() => setCartOpen(true)} data-count={counts.total}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.2 13H6.2L5 7Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg>
+            <span className="mb-cart-l">{t.ui("cart")}</span>
+            <span className="mb-cart-n num" aria-hidden="true">{counts.total}</span>
+          </button>
+        </div>
+        <nav className="mb-subs" aria-label={t.ui("sectionsAria")}>
+          <ul ref={subnav}>
+            {groups.map((g) => (
+              <li key={g.sub.id}>
+                <button type="button" data-sub={g.sub.id} aria-current={active === g.sub.id ? "true" : undefined} onClick={() => goSection(g.sub.id)}>
+                  {t.subcategory(g.sub.id, g.sub.name)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      {found.length ? (
-        <div ref={grid} className="cards" data-source={source}>
-          {/* Every product is in the page, so all of them can be found without a click; those after
-              the first `limit` wait behind Show more (hidden, so their photos are not fetched) */}
-          {found.map((p, i) => {
-            // The details take the category's colour, or white where the tile already has it
-            const tile = `--c-${tileTone(i)}`;
-            const own = paletteVar(colourOf(p.categorySlug));
-            return (
-              <MenuCard
-                key={p.id} product={p} tile={`var(${tile})`} tone={own === tile ? "var(--c-white)" : `var(${own})`}
-                open={p.id === openId} closing={closing.includes(p.id)} onOpen={openCard} onClose={closeCard} onClosed={closed}
-                hidden={i >= limit}
-              />
-            );
-          })}
-        </div>
-      ) : (
-        <div className="none" data-source={source}>
-          <p className="display h-md">NO MATCHES FOUND.</p>
-          <p>Try another search or explore a different category.</p>
-          <div className="none-do">
-            {q && <button type="button" className="btn" onClick={() => { search(""); input.current?.focus(); }}>Clear search</button>}
-            {cat && <button type="button" className="btn btn-line" onClick={() => choose("")}>All categories</button>}
+
+      <div ref={list} className="menu-list" data-source={source}>
+        <p className="count" role="status">{t.count(found.length)}</p>
+        {groups.length ? groups.map((g) => {
+          const subName = t.subcategory(g.sub.id, g.sub.name);
+          const catName = t.category(g.cat.slug, g.cat.name);
+          return (
+            <section key={g.sub.id} id={`s-${g.sub.id}`} data-sub={g.sub.id} className="menu-sec" aria-labelledby={`h-${g.sub.id}`}>
+              <h2 id={`h-${g.sub.id}`} className="menu-sec-h" tabIndex={-1}>
+                {g.first && !cat && catName !== subName ? <span className="menu-sec-cat">{catName}</span> : null}
+                {subName}
+              </h2>
+              <div className="cards">
+                {g.products.map((p) => {
+                  // The details take the category's colour, or white where the tile already has it
+                  const tile = `--c-${tileTone(index++)}`;
+                  const own = paletteVar(colourOf(p.categorySlug));
+                  return (
+                    <MenuCard
+                      key={p.id} product={p} t={t} tile={`var(${tile})`} tone={own === tile ? "var(--c-white)" : `var(${own})`}
+                      open={p.id === openId} closing={closing.includes(p.id)} onOpen={openCard} onClose={closeCard} onClosed={closed}
+                      qty={counts.plain.get(p.id) ?? 0} inOrder={counts.all.get(p.id) ?? 0} onQty={setPlain} onCustomise={customise}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          );
+        }) : (
+          <div className="none">
+            <p className="display h-md">{t.ui("noMatches")}</p>
+            <p>{t.ui("noMatchesHelp")}</p>
+            <div className="none-do">
+              {q && <button type="button" className="btn" onClick={() => { search(""); input.current?.focus(); }}>{t.ui("clearSearch")}</button>}
+              {cat && <button type="button" className="btn btn-line" onClick={() => choose("")}>{t.ui("allCategories")}</button>}
+            </div>
           </div>
-        </div>
-      )}
-      {found.length > limit && <div className="menu-foot"><button type="button" className="btn" onClick={() => setLimit(limit + PAGE)}>Show more</button></div>}
-    </>
+        )}
+      </div>
+
+      <ItemDialog target={item} onClose={closeItem} />
+      <CartDrawer open={cartOpen} onClose={closeCart} onEdit={setItem} />
+      <LanguageDialog open={langOpen} onClose={closeLang} />
+    </div>
   );
 }

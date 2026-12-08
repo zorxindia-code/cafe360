@@ -202,6 +202,18 @@ export const productPhotos: Record<string, ProductPhoto> = {
   "rise": true,
   "smallW": 440
  },
+ "/images/menu/hot-piccolo-glass.webp": {
+  "w": 660,
+  "h": 834,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/sandwich-tuna-melt.webp": {
+  "w": 900,
+  "h": 429,
+  "rise": false,
+  "smallW": 440
+ },
  "/images/menu/hot-piccolo.webp": {
   "w": 645,
   "h": 334,

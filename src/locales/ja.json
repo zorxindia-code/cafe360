@@ -1,0 +1,1021 @@
+{
+ "categories": {
+  "fresh-start": "フレッシュスタート",
+  "hot-beverages": "ホットドリンク",
+  "ice-beverages": "アイスドリンク",
+  "protein-shakes-bars": "プロテインシェイク／バー",
+  "smoothies": "スムージー",
+  "fresh-juices": "フレッシュジュース",
+  "refreshing-drinks": "リフレッシングドリンク",
+  "sandwiches": "サンドイッチ"
+ },
+ "categoryTaglines": {
+  "fresh-start": "朝食・ボウル・サラダ・パンケーキ",
+  "hot-beverages": "コーヒー・紅茶・ほっとするひととき",
+  "ice-beverages": "アイスコーヒー・フラペ",
+  "protein-shakes-bars": "プロテインシェイク・プロテインバー",
+  "smoothies": "フルーツたっぷり・自然なエネルギーチャージ",
+  "fresh-juices": "コールドプレス・モクテル",
+  "refreshing-drinks": "アイスティー・モヒート・リフレッシャー",
+  "sandwiches": "できたて・風味豊か"
+ },
+ "subcategories": {
+  "breakfast": "朝食",
+  "bowls": "ボウル",
+  "salads": "サラダ",
+  "pancakes": "パンケーキ",
+  "cakes-pastries": "ケーキ＆ペストリー",
+  "coffee": "コーヒー",
+  "teas": "紅茶",
+  "iced-coffee": "アイスコーヒー",
+  "frappe": "フラペ",
+  "protein-shakes": "プロテインシェイク",
+  "protein-bars": "プロテインバー",
+  "smoothies": "スムージー",
+  "cold-press": "コールドプレス",
+  "mocktails": "モクテル",
+  "iced-teas": "アイスティー",
+  "mojitos": "モヒート",
+  "refreshing-drinks": "リフレッシングドリンク",
+  "sandwiches": "サンドイッチ"
+ },
+ "customization": {
+  "beans": {
+   "brazil": "ブラジル",
+   "honduras": "ホンジュラス",
+   "el-salvador": "エルサルバドル",
+   "hamasho": "ハマショー",
+   "decaf-colombia": "カフェインレス（コロンビア）"
+  },
+  "milk": {
+   "fresh-milk": "フレッシュミルク",
+   "oat-milk": "オーツミルク",
+   "almond-milk": "アーモンドミルク",
+   "coconut-milk": "ココナッツミルク"
+  },
+  "syrup": {
+   "none": "なし",
+   "caramel": "キャラメル",
+   "hazelnut": "ヘーゼルナッツ",
+   "vanilla": "バニラ",
+   "pistachio": "ピスタチオ"
+  }
+ },
+ "products": {
+  "avacado-toast-with-poached-eggs": {
+   "name": "アボカドトースト ポーチドエッグ添え",
+   "description": "クリーミーなアボカドトーストにポーチドエッグをのせ、フレッシュなガーデンサラダを添えて",
+   "ingredients": [
+    "サワードゥブレッド",
+    "卵2個",
+    "マッシュアボカド",
+    "チェリートマト",
+    "レタス",
+    "ラディッシュ",
+    "ラブネチーズ",
+    "黒コショウ",
+    "食塩"
+   ]
+  },
+  "avacado-toast-with-salmon": {
+   "name": "アボカドトースト サーモン添え",
+   "description": "クリーミーなアボカドトーストにサーモンをのせ、フレッシュなガーデンサラダを添えて",
+   "ingredients": [
+    "サワードゥブレッド",
+    "スモークサーモン",
+    "マッシュアボカド",
+    "チェリートマト",
+    "キュウリ",
+    "レタス",
+    "ラディッシュ",
+    "黒コショウ",
+    "ゴマ",
+    "食塩"
+   ]
+  },
+  "avacado-toast-with-green-olives": {
+   "name": "アボカドトースト グリーンオリーブ添え",
+   "description": "アボカドトーストにグリーンオリーブをのせ、フレッシュなガーデンサラダを添えて",
+   "ingredients": [
+    "サワードゥブレッド",
+    "グリーンオリーブ",
+    "マッシュアボカド",
+    "チェリートマト",
+    "レタス",
+    "ラディッシュ",
+    "黒コショウ",
+    "ゴマ",
+    "食塩"
+   ]
+  },
+  "acai-bowl": {
+   "name": "アサイーボウル",
+   "description": "アサイーにバナナ、ベリー、グラノーラ、ピーナッツバターをトッピング",
+   "ingredients": [
+    "アサイーピューレ",
+    "バナナ",
+    "ベリー類",
+    "自家製グラノーラ",
+    "チアシード",
+    "ピーナッツバター"
+   ]
+  },
+  "blue-crash-bowl": {
+   "name": "ブルークラッシュボウル",
+   "description": "マンゴー、バナナ、ベリー、グラノーラを合わせた鮮やかなブルーのスムージーボウル",
+   "ingredients": [
+    "ギリシャヨーグルト",
+    "ブルース피ルリナ",
+    "マンゴー",
+    "自家製グラノーラ",
+    "バナナ",
+    "ベリー類",
+    "メープルシロップ"
+   ]
+  },
+  "mystic-matcha-bowl": {
+   "name": "ミスティック抹茶ボウル",
+   "description": "アボカド、バナナ、キュウリ、グラノーラを合わせたベリースムージーボウル",
+   "ingredients": [
+    "ギリシャヨーグルト",
+    "ブルース피ルリナ",
+    "ブルー抹茶",
+    "マンゴー",
+    "ベリー類",
+    "アボカド",
+    "キュウリ",
+    "自家製グラノーラ"
+   ]
+  },
+  "green-dream-bowl": {
+   "name": "グリーンドリームボウル",
+   "description": "フルーツ、野菜、ナッツ、グラノーラを彩り豊かに盛り付けたウェルネスボウル",
+   "ingredients": [
+    "ギリシャヨーグルト",
+    "모링가",
+    "グリーンココ",
+    "キウイ",
+    "バナナ",
+    "マンゴー",
+    "自家製グラノーラ",
+    "アプリコット",
+    "ビーツ",
+    "ローストアーモンド",
+    "ベリー類"
+   ]
+  },
+  "detox-me-later-glow-bowl": {
+   "name": "デトックス・ミー・レイター・グロウボウル",
+   "description": "トロピカルフルーツ、ベリー、ザクロをトッピングしたピンク色のスムージーボウル",
+   "ingredients": [
+    "ギリシャヨーグルト",
+    "ピンク抹茶",
+    "バナナ",
+    "マンゴー",
+    "ドラゴンフルーツ",
+    "ベリー類",
+    "ザクロ",
+    "自家製グラノーラ"
+   ]
+  },
+  "tropical-glow-bowl": {
+   "name": "トロピカルグロウボウル",
+   "description": "アボカド、マンゴー、パイナップル、ベリーを合わせたトロピカルグリーンボウル",
+   "ingredients": [
+    "ギリシャヨーグルト",
+    "アボカド",
+    "マンゴー",
+    "バナナ",
+    "自家製グラノーラ",
+    "パイナップル",
+    "ベリー類",
+    "ピスタチオ"
+   ]
+  },
+  "watermelon-feta": {
+   "name": "ウォーターメロン・フェタ",
+   "description": "フレッシュなスイカ、フェタチーズ、チアシード、ミント",
+   "ingredients": [
+    "スイカ",
+    "フェタチーズ",
+    "レモン",
+    "チアシード"
+   ]
+  },
+  "blood-sugar-level": {
+   "name": "ブラッドシュガーレベル",
+   "description": "ひよこ豆、アボカド、キュウリ、トマト、ラディッシュ、オリーブ",
+   "ingredients": [
+    "ひよこ豆",
+    "キュウリ",
+    "チェリートマト",
+    "アボカド",
+    "グリーンオリーブ",
+    "ラディッシュ",
+    "青ネギ",
+    "パセリ",
+    "黒コショウ",
+    "オリーブオイル",
+    "レモン果汁",
+    "食塩"
+   ]
+  },
+  "chicken-ceasar": {
+   "name": "チキンシーザー",
+   "description": "グリルチキン、アボカド、ベビーレタス、パルメザンチーズ、クルトン",
+   "ingredients": [
+    "レタス",
+    "グリルチキン",
+    "アボカド",
+    "チェリートマト",
+    "クルトン",
+    "パルメザンチーズ"
+   ]
+  },
+  "colon-cleaning": {
+   "name": "コロンクレンジング",
+   "description": "ビーツ、キャロット、キャベツに爽やかなシトラスドレッシングを添えて",
+   "ingredients": [
+    "ニンジン",
+    "ビーツ",
+    "キャベツ",
+    "赤リンゴ",
+    "食塩",
+    "レモン果汁"
+   ]
+  },
+  "flat-stomach": {
+   "name": "フラットストマック",
+   "description": "グリーンピース、キュウリ、紫キャベツにフレッシュハーブを添えて",
+   "ingredients": [
+    "紫キャベツ",
+    "グリーンピース",
+    "キュウリ",
+    "パセリ",
+    "小ネギ",
+    "黒コショウ",
+    "レモン果汁",
+    "食塩"
+   ]
+  },
+  "tabbouloleh-salad": {
+   "name": "タブーリサラダ",
+   "description": "クスクス、キュウリ、トマト、ハーブ、赤玉ねぎ",
+   "ingredients": [
+    "ブルグル",
+    "チェリートマト",
+    "キュウリ",
+    "赤タマネギ",
+    "パセリ",
+    "小ネギ"
+   ]
+  },
+  "triple-berries-salad": {
+   "name": "トリプルベリーサラダ",
+   "description": "ほうれん草、いちご、ブルーベリー、ブラックベリー、フェタチーズ",
+   "ingredients": [
+    "ベビーほうれん草",
+    "自家製グラノーラ",
+    "ベリー類",
+    "フェタチーズ"
+   ]
+  },
+  "nutella-pancake": {
+   "name": "ヌテラパンケーキ",
+   "description": "ふわふわのパンケーキにヌテラを重ね、フレッシュベリーを添えて",
+   "ingredients": [
+    "ギリシャヨーグルトクリーム"
+   ]
+  },
+  "berries-pancake": {
+   "name": "ベリーパンケーキ",
+   "description": "ふわふわのパンケーキにいちご、ブルーベリー、ラズベリー、ブラックベリーをトッピング",
+   "ingredients": [
+    "ギリシャヨーグルトクリーム"
+   ]
+  },
+  "classic-pancake": {
+   "name": "クラシックパンケーキ",
+   "description": "ふわふわの定番パンケーキにクリームとベリーを添え、シロップを少々かけて",
+   "ingredients": [
+    "ギリシャヨーグルトクリーム"
+   ]
+  },
+  "french-toast": {
+   "name": "フレンチトースト",
+   "description": "きつね色に焼き上げたフレンチトーストにバナナ、クリーム、フレッシュベリーを添えて",
+   "ingredients": [
+    "ギリシャヨーグルトクリーム"
+   ]
+  },
+  "pistachio-pancake": {
+   "name": "ピスタチオパンケーキ",
+   "description": "ふわふわのパンケーキにピスタチオクリームと砕いたピスタチオ、フレッシュフルーツをトッピング",
+   "ingredients": [
+    "ギリシャヨーグルトクリーム"
+   ]
+  },
+  "banana-bread": {
+   "name": "バナナブレッド",
+   "description": "しっとり柔らかな定番バナナブレッド"
+  },
+  "blueberry-muffin": {
+   "name": "ブルーベリーマフィン",
+   "description": "ジューシーなブルーベリーを練り込んだ、ふんわりマフィン"
+  },
+  "brownies": {
+   "name": "ブラウニー",
+   "description": "濃厚でしっとりとしたチョコレートブラウニー"
+  },
+  "chocolate-muffin": {
+   "name": "チョコレートマフィン",
+   "description": "ココアの豊かな風味が広がる、ふんわりチョコレートマフィン"
+  },
+  "americano": {
+   "name": "アメリカーノ",
+   "description": "エスプレッソにお湯を加えた、まろやかでコクのある一杯"
+  },
+  "cappuccino": {
+   "name": "カプチーノ",
+   "description": "エスプレッソになめらかなスチームミルクときめ細かなフォームを合わせて"
+  },
+  "cafe-latte": {
+   "name": "カフェラテ",
+   "description": "エスプレッソになめらかなミルクときめ細かなフォームを合わせて"
+  },
+  "spanish-latte": {
+   "name": "スパニッシュラテ",
+   "description": "エスプレッソに温かくなめらかなミルクを合わせて"
+  },
+  "expresso": {
+   "name": "エスプレッソ",
+   "description": "コクと深みのあるシングルショット"
+  },
+  "hot-matcha-latte": {
+   "name": "ホット抹茶ラテ",
+   "description": "抹茶となめらかなスチームミルクを合わせて",
+   "ingredients": [
+    "抹茶",
+    "スチームミルクとフォーム"
+   ]
+  },
+  "macchiato": {
+   "name": "マキアート",
+   "description": "エスプレッソにスプーン一杯のミルクフォームをのせて"
+  },
+  "mochaccino": {
+   "name": "モカチーノ",
+   "description": "エスプレッソ、チョコレート、なめらかなスチームミルク",
+   "ingredients": [
+    "シングルショットエスプレッソ",
+    "チョコレート",
+    "スチームミルクとフォーム"
+   ]
+  },
+  "cortado": {
+   "name": "コルタード",
+   "description": "少量のミルクでまろやかにしたショートエスプレッソ"
+  },
+  "flat-white": {
+   "name": "フラットホワイト",
+   "description": "ビロードのようになめらかなエスプレッソに、きめ細かなマイクロフォームを合わせて"
+  },
+  "piccolo": {
+   "name": "ピッコロ",
+   "description": "なめらかなスチームミルクでまろやかにしたショートエスプレッソ"
+  },
+  "v60": {
+   "name": "V60",
+   "description": "すっきりと香り高いハンドドリップコーヒー",
+   "ingredients": [
+    "シングルオリジンコーヒー"
+   ]
+  },
+  "tea-selections": {
+   "name": "紅茶セレクション",
+   "description": "厳選した定番ホットティーの数々",
+   "ingredients": [
+    "ミントグリーンティー",
+    "ジャスミングリーンティー",
+    "カモミールティー",
+    "イングリッシュブレックファストティー",
+    "アールグレイティー"
+   ]
+  },
+  "ginger-tisane-tea": {
+   "name": "ジンジャーハーブティー",
+   "description": "心安らぐカフェインフリーのハーブティー",
+   "ingredients": [
+    "生姜",
+    "レモン果汁",
+    "ハチミツ"
+   ]
+  },
+  "iced-americano": {
+   "name": "アイスアメリカーノ",
+   "description": "ダブルエスプレッソを氷の上に注いで",
+   "ingredients": [
+    "ダブルショットエスプレッソ",
+    "氷とお水"
+   ]
+  },
+  "raspberry-cano": {
+   "name": "ラズベリーカーノ",
+   "description": "ラズベリーの香り漂う爽やかなアイスアメリカーノ",
+   "ingredients": [
+    "ダブルショットエスプレッソ",
+    "ラズベリーシロップ",
+    "氷とお水"
+   ]
+  },
+  "ice-latte": {
+   "name": "アイスラテ",
+   "description": "エスプレッソと冷たいミルクを重ね、氷を添えて",
+   "ingredients": [
+    "エスプレッソ",
+    "冷たいミルク",
+    "氷"
+   ]
+  },
+  "iced-matcha-latte": {
+   "name": "アイス抹茶ラテ",
+   "description": "抹茶と冷たいミルク、氷をシェイクして",
+   "ingredients": [
+    "抹茶",
+    "氷とミルク"
+   ]
+  },
+  "iced-spanish-latte": {
+   "name": "アイススパニッシュラテ",
+   "description": "エスプレッソ、冷たいミルク、やさしい甘さ",
+   "ingredients": [
+    "ダブルショットエスプレッソ",
+    "コンデンスミルク",
+    "氷と冷たいミルク"
+   ]
+  },
+  "cold-drip-coffee": {
+   "name": "コールドドリップコーヒー",
+   "description": "じっくり抽出した、まろやかでコクのあるコールドドリップコーヒー",
+   "ingredients": [
+    "スロードリップコールドコーヒー"
+   ]
+  },
+  "iced-v60": {
+   "name": "アイスV60",
+   "description": "ハンドドリップコーヒーを氷の上に注いで",
+   "ingredients": [
+    "シングルオリジンコーヒー",
+    "氷"
+   ]
+  },
+  "caramel-frappe": {
+   "name": "キャラメルフラペ",
+   "description": "エスプレッソ、キャラメル、冷たいミルクをなめらかにブレンド",
+   "ingredients": [
+    "ダブルショットエスプレッソ",
+    "キャラメルシロップ",
+    "バニラアイスクリーム"
+   ]
+  },
+  "matcha-frappe": {
+   "name": "抹茶フラペ",
+   "description": "抹茶と冷たいミルクをクリーミーにブレンド",
+   "ingredients": [
+    "抹茶",
+    "バニラアイスクリーム"
+   ]
+  },
+  "mocha-frappe": {
+   "name": "モカフラペ",
+   "description": "エスプレッソ、ダークチョコレート、冷たいミルクをなめらかにブレンド",
+   "ingredients": [
+    "シングルショットエスプレッソ",
+    "チョコレート",
+    "バニラアイスクリーム"
+   ]
+  },
+  "cookies-cream": {
+   "name": "クッキー&クリーム",
+   "description": "クッキー&クリーム味のプロテインと冷たいミルクをブレンド",
+   "ingredients": [
+    "チョコレート",
+    "バナナ",
+    "グラノーラ",
+    "ピーナッツバター",
+    "ホエイプロテイン",
+    "ココアパウダー",
+    "ミルク"
+   ]
+  },
+  "dates-me": {
+   "name": "デイツ・ミー",
+   "description": "デーツ、バナナ、プロテインをブレンドした自然な甘さのシェイク",
+   "ingredients": [
+    "デーツ",
+    "バナナ",
+    "グラノーラ",
+    "ホエイプロテイン",
+    "ミルク"
+   ]
+  },
+  "pb-j": {
+   "name": "PB&J",
+   "description": "ピーナッツバター、ベリー、プロテインをなめらかにブレンド",
+   "ingredients": [
+    "イチゴ",
+    "ラズベリー",
+    "バナナ",
+    "グラノーラ",
+    "ピーナッツバター",
+    "ビーツ",
+    "ホエイプロテイン",
+    "ミルク"
+   ]
+  },
+  "rumble-in-the-jungle": {
+   "name": "ランブル・イン・ザ・ジャングル",
+   "description": "バナナと葉物野菜を合わせたグリーンプロテインブレンド",
+   "ingredients": [
+    "アボカド",
+    "ブロッコリー",
+    "ベビーほうれん草",
+    "ケール",
+    "バナナ",
+    "ホエイ",
+    "ミルク"
+   ]
+  },
+  "power-protein": {
+   "name": "パワープロテイン",
+   "description": "一日の活力を支える、なめらかでクリーミーなプロテインシェイク",
+   "ingredients": [
+    "アサイーピューレ",
+    "ブルーベリー",
+    "チェリー",
+    "バナナ",
+    "ビーツ",
+    "ホエイプロテインパウダー"
+   ]
+  },
+  "ice-and-shake": {
+   "name": "アイス・アンド・シェイク",
+   "description": "氷となめらかにブレンドした、冷たくクリーミーなプロテインシェイク"
+  },
+  "build-your-own": {
+   "name": "ビルド・ユア・オウン",
+   "description": "お好みの材料をお選びいただき、オリジナルのプロテインシェイクを作れます",
+   "ingredients": [
+    "コメント欄にお好みのフルーツ3種、プロテイン、ミルクをご記入ください"
+   ]
+  },
+  "fignuts": {
+   "name": "フィグナッツ",
+   "description": "いちじく、ナッツ、シードを固めた、自然なエネルギー補給バー",
+   "ingredients": [
+    "イチジク",
+    "カシューナッツ",
+    "レーズン"
+   ]
+  },
+  "walnana": {
+   "name": "ウォルナナ",
+   "description": "カカオとナッツの濃厚な味わいの、なめらかなプロテインバー",
+   "ingredients": [
+    "バナナ",
+    "クルミ",
+    "レーズン",
+    "アプリコット",
+    "オートムギ",
+    "薄いチョコレートコーティング"
+   ]
+  },
+  "nutri-tropix": {
+   "name": "ニュートリトロピックス",
+   "description": "トロピカルフルーツとナッツを重ねたエナジーバー",
+   "ingredients": [
+    "ココナッツ",
+    "パイナップル",
+    "カシューナッツ",
+    "アプリコット",
+    "デーツ"
+   ]
+  },
+  "nutty-date-delight-ball": {
+   "name": "ナッティ・デーツ・デライトボール",
+   "description": "デーツとナッツをチョコレートでコーティングしたエナジーボール",
+   "ingredients": [
+    "アーモンド",
+    "デーツ",
+    "薄いチョコレートコーティング"
+   ]
+  },
+  "energy-booster": {
+   "name": "エナジーブースター",
+   "description": "ミックスベリーとバナナを合わせた、自然な元気をチャージするフルーツブレンド",
+   "ingredients": [
+    "アサイーピューレ",
+    "バナナ",
+    "ブルーベリー",
+    "チェリー",
+    "ピーナッツバター"
+   ]
+  },
+  "green-machine": {
+   "name": "グリーンマシン",
+   "description": "葉物野菜、りんご、バナナを合わせたフレッシュなトロピカルブレンド",
+   "ingredients": [
+    "ケール",
+    "ブロッコリー",
+    "ベビーほうれん草",
+    "バナナ",
+    "パイナップル",
+    "アボカド",
+    "アップルジュース"
+   ]
+  },
+  "mango-mania": {
+   "name": "マンゴーマニア",
+   "description": "マンゴー、バナナ、トロピカルフルーツをなめらかにブレンド",
+   "ingredients": [
+    "マンゴー",
+    "パイナップル",
+    "ピーチ",
+    "アップルジュース"
+   ]
+  },
+  "pina-colada": {
+   "name": "ピニャコラーダ",
+   "description": "パイナップルとココナッツを合わせたクリーミーなトロピカルスムージー",
+   "ingredients": [
+    "パイナップル",
+    "ココナッツ",
+    "バナナ",
+    "アップルジュース"
+   ]
+  },
+  "rubby-antioxidant-blend": {
+   "name": "ルビー・アンチオキシダント・ブレンド",
+   "description": "抗酸化成分豊富なフルーツとベリーを合わせた、深いルビー色のブレンド",
+   "ingredients": [
+    "プルーン",
+    "活性炭",
+    "ブルーベリー",
+    "ブラックベリー",
+    "カシス",
+    "ビーツ",
+    "チェリー果肉",
+    "アップルジュース"
+   ]
+  },
+  "strawberry-fusion": {
+   "name": "ストロベリーフュージョン",
+   "description": "いちごとバナナを合わせた、爽やかなフルーツスムージー",
+   "ingredients": [
+    "イチゴ",
+    "マンゴー",
+    "ラズベリー",
+    "バナナ",
+    "ビーツ",
+    "アップルジュース"
+   ]
+  },
+  "smoothies-build-your-own": {
+   "name": "ビルド・ユア・オウン",
+   "description": "お好みの材料をお選びいただき、オリジナルのスムージーを作れます",
+   "ingredients": [
+    "コメント欄にお好みのフルーツ3种をご記入ください"
+   ]
+  },
+  "carrot": {
+   "name": "キャロット",
+   "description": "搾りたてのキャロットジュースを冷たくして",
+   "ingredients": [
+    "生搾りニンジンジュース"
+   ]
+  },
+  "green-apple": {
+   "name": "グリーンアップル",
+   "description": "ご注文ごとに搾りたての、シャキッとしたグリーンアップルジュース",
+   "ingredients": [
+    "生搾り青リンゴジュース"
+   ]
+  },
+  "orange": {
+   "name": "オレンジ",
+   "description": "搾りたてのオレンジジュースを冷たくして",
+   "ingredients": [
+    "生搾りオレンジジュース"
+   ]
+  },
+  "watermelon": {
+   "name": "ウォーターメロン",
+   "description": "フレッシュなスイカジュースを氷とともに",
+   "ingredients": [
+    "生搾りスイカジュース"
+   ]
+  },
+  "fresh-mint-lemonade": {
+   "name": "フレッシュミントレモネード",
+   "description": "フレッシュなレモンとミントを合わせた、爽やかで清涼感あふれるドリンク",
+   "ingredients": [
+    "ミント",
+    "レモン",
+    "砂糖"
+   ]
+  },
+  "immunity-booster": {
+   "name": "イミュニティブースター",
+   "description": "爽快な気分をもたらす、鮮やかなシトラスブレンド",
+   "ingredients": [
+    "ニンジン",
+    "生姜",
+    "青リンゴ"
+   ]
+  },
+  "incredible-hulk": {
+   "name": "インクレディブル・ハルク",
+   "description": "力強い味わいのグリーンウェルネスブレンドを冷たくして",
+   "ingredients": [
+    "青リンゴ",
+    "生姜",
+    "パイナップル",
+    "パッションフルーツ",
+    "グリーンココパウダー"
+   ]
+  },
+  "the-shield": {
+   "name": "ザ・シールド",
+   "description": "なめらかで爽やかな、当店自慢のウェルネスブレンド",
+   "ingredients": [
+    "青リンゴ",
+    "生姜",
+    "パイナップル",
+    "ターメリック",
+    "黒コショウ"
+   ]
+  },
+  "ginger-iced-tea": {
+   "name": "ジンジャーアイスティー",
+   "description": "爽やかでほんのり温かみのあるジンジャーを効かせた冷たい紅茶",
+   "ingredients": [
+    "フルーツティー",
+    "生生姜とレモン",
+    "ハチミツ"
+   ]
+  },
+  "passion-fruit-iced-tea": {
+   "name": "パッションフルーツアイスティー",
+   "description": "トロピカルなパッションフルーツが爽やかな冷たい紅茶",
+   "ingredients": [
+    "フルーツティー",
+    "パッションシロップ",
+    "フレッシュパッションフルーツとレモン"
+   ]
+  },
+  "peach-iced-tea": {
+   "name": "ピーチアイスティー",
+   "description": "熟したピーチの風味豊かな、まろやかなアイスティー",
+   "ingredients": [
+    "フルーツティーとレモン",
+    "ピーチシロップと氷"
+   ]
+  },
+  "blue-lagoon-mojito": {
+   "name": "ブルーラグーンモヒート",
+   "description": "シトラスとミントが爽やかな、ブルーラグーン風味のスパークリングクーラー",
+   "ingredients": [
+    "フレッシュミントとレモン",
+    "ブルーラグーンシロップ"
+   ]
+  },
+  "blueberry-mojito": {
+   "name": "ブルーベリーモヒート",
+   "description": "ブルーベリー、フレッシュミント、シトラス、スパークリングソーダ",
+   "ingredients": [
+    "フレッシュミント、レモン、ブルーベリー",
+    "ブルーベリーシロップ"
+   ]
+  },
+  "strawberry-mojito": {
+   "name": "ストロベリーモヒート",
+   "description": "いちご、フレッシュミント、ライム、スパークリングソーダ"
+  },
+  "classic-mojito": {
+   "name": "クラシックモヒート",
+   "description": "フレッシュライム、ミント、スパークリングソーダ",
+   "ingredients": [
+    "フレッシュミントとレモン",
+    "ミントモヒートシロップ"
+   ]
+  },
+  "passion-fruit-mojito": {
+   "name": "パッションフルーツモヒート",
+   "description": "パッションフルーツ、フレッシュミント、ライム、スパークリングソーダ",
+   "ingredients": [
+    "フレッシュミント、レモン、パッションフルーツ",
+    "パッションシロップ"
+   ]
+  },
+  "evian-water": {
+   "name": "エビアン",
+   "description": "フランスアルプス産のナチュラルミネラルウォーター"
+  },
+  "vitamin-well-upgrade": {
+   "name": "ビタミンウェル アップグレード",
+   "description": "マグネシウムと亜鉛を含む、レモン&カクタス味のビタミンドリンク"
+  },
+  "c4-energy-drink": {
+   "name": "C4エナジードリンク",
+   "description": "シュガーフリーのパフォーマンスエナジードリンク"
+  },
+  "perrier-sparkling-water": {
+   "name": "ペリエ スパークリングウォーター",
+   "description": "定番のペリエ ナチュラルスパークリングミネラルウォーター"
+  },
+  "perrier-sparkling-water-with-lemon": {
+   "name": "ペリエ スパークリングウォーター レモン添え",
+   "description": "ペリエ スパークリングウォーターに氷とレモンを添えて"
+  },
+  "beef-pastrami": {
+   "name": "ビーフパストラミ",
+   "description": "ビーフパストラミ、とろけるチーズ、レタス、オニオン",
+   "ingredients": [
+    "エメンタールチーズ",
+    "ビーフパストラミ",
+    "キャラメリゼオニオン",
+    "レタス",
+    "パン"
+   ]
+  },
+  "chickado": {
+   "name": "チッカド",
+   "description": "チキン、アボカド、トマト、キュウリ、クリーミードレッシング",
+   "ingredients": [
+    "モッツァレラチーズ",
+    "チキンムース",
+    "キュウリ",
+    "トマト",
+    "アボカド",
+    "パン"
+   ]
+  },
+  "halloumi-avocado": {
+   "name": "ハルミ・アボカド",
+   "description": "ハルミチーズ、アボカド、キュウリ、トマト",
+   "ingredients": [
+    "グリルハルミチーズ",
+    "アボカドソース",
+    "トマト",
+    "キュウリ",
+    "パン"
+   ]
+  },
+  "halloumi-pesto": {
+   "name": "ハルミ・バジルペースト",
+   "description": "ハルミチーズ、バジルペースト、キュウリ、トマト",
+   "ingredients": [
+    "グリルハルミチーズ",
+    "ペストソース",
+    "トマト",
+    "キュウリ",
+    "パン"
+   ]
+  },
+  "labneh": {
+   "name": "ラブネ",
+   "description": "ラブネ、キュウリ、トマト、オリーブ、グリーンリーフ",
+   "ingredients": [
+    "ラブネチーズ",
+    "スライスグリーンオリーブ",
+    "オリーブオイル",
+    "トマト",
+    "キュウリ",
+    "パン"
+   ]
+  },
+  "melted-cheese": {
+   "name": "とろけるチーズ",
+   "description": "温かいとろけるチーズとトマト",
+   "ingredients": [
+    "チェダー＆エメンタールチーズ",
+    "トマト",
+    "パン"
+   ]
+  },
+  "smoked-salmon": {
+   "name": "スモークサーモン",
+   "description": "スモークサーモン、キュウリ、クリームチーズ",
+   "ingredients": [
+    "フィラデルフィアチーズミックス",
+    "スモークサーモン",
+    "キュウリ",
+    "トマト",
+    "パン"
+   ]
+  },
+  "smoked-turkey": {
+   "name": "スモークターキー",
+   "description": "スモークターキー、とろけるチーズ、トマト、バジルペースト",
+   "ingredients": [
+    "モッツァレラチーズ",
+    "スモークターキー",
+    "ペストソース",
+    "トマト",
+    "パン"
+   ]
+  },
+  "tuna-melt": {
+   "name": "ツナメルト",
+   "description": "ツナミックス、チェダーチーズ、レタス",
+   "ingredients": [
+    "チェダーチーズ",
+    "ツナミックス",
+    "レタス",
+    "パン"
+   ]
+  }
+ },
+ "ui": {
+  "categoriesAll": "すべて",
+  "categoriesAriaLabel": "メニューカテゴリー",
+  "detailsAria": "{name}の詳細を見る",
+  "customize": "カスタマイズ",
+  "comment": "コメント",
+  "currencyPrefix": "AED",
+  "addToCart": "追加",
+  "addAria": "{name}をカートに追加",
+  "factsSize": "サイズ",
+  "factsProtein": "たんぱく質",
+  "factsCarbohydrates": "炭水化物",
+  "factsCalories": "カロリー",
+  "factsFat": "脂質",
+  "closeDetailsAria": "商品詳細を閉じる",
+  "whatsInside": "中身をチェック",
+  "addToOrder": "注文に追加",
+  "customizeYourDrink": "ドリンクをカスタマイズ",
+  "customiseYourOrder": "注文をカスタマイズ",
+  "coffeeBeans": "コーヒー豆",
+  "milks": "ミルク",
+  "syrups": "シロップ",
+  "commentHeading": "コメント／特別なご要望",
+  "commentPlaceholder": "コメントやご要望をご入力ください…",
+  "instructionsPlaceholder": "この商品について、減らしたいもの、抜いてほしいもの、追加したいものをご入力ください…",
+  "specialInstructions": "特別なご要望",
+  "cancel": "キャンセル",
+  "cartEyebrow": "ご注文内容",
+  "cart": "カート",
+  "closeCartAria": "カートを閉じる",
+  "customizedLabel": "カスタマイズ内容：",
+  "specialInstructionsLabel": "特別なご要望：",
+  "removeOneAria": "{name}を1つ減らす",
+  "addOneAria": "{name}を1つ追加",
+  "emptyCart": "カートは空です。",
+  "exploreMenu": "メニューを見る →",
+  "total": "合計",
+  "orderOnWhatsapp": "WhatsAppで注文",
+  "orderSentTo": "ご注文は {phone} に送信されます",
+  "selectLanguage": "言語を選択",
+  "languageButtonAria": "メニューの言語を変更",
+  "pageHeading": "メニューを見る。",
+  "pageSub": "次のお気に入りを見つけよう。",
+  "searchLabel": "メニューを検索",
+  "searchPlaceholder": "アサイー、ラテ、サーモン…",
+  "clearSearch": "検索をクリア",
+  "itemsCount": "{n} 品",
+  "itemCount": "1 品",
+  "noMatches": "該当する商品はありません。",
+  "noMatchesHelp": "別のキーワードで検索するか、別のカテゴリーをご覧ください。",
+  "allCategories": "すべてのカテゴリー",
+  "sectionsAria": "メニューのセクション",
+  "viewDetails": "詳細を見る",
+  "closeDetails": "詳細を閉じる",
+  "unitKcal": "kcal",
+  "unitG": "g",
+  "shortProtein": "たんぱく質",
+  "shortCarbs": "炭水化物",
+  "shortFat": "脂質",
+  "nutritionHeading": "栄養成分",
+  "optionsHeading": "オプション",
+  "perServing": "1食あたり",
+  "quantity": "数量",
+  "quantityAria": "{name}の数量",
+  "inCartCount": "カートに {n} 点",
+  "edit": "編集",
+  "remove": "削除",
+  "editAria": "{name}を編集",
+  "removeAria": "{name}をカートから削除",
+  "saveChanges": "変更を保存",
+  "each": "1点",
+  "cartButtonAria": "カートを開く（{n} 点）",
+  "newOrder": "新しい注文",
+  "clearCartQuestion": "カートの商品をすべて削除しますか？",
+  "clearCart": "カートを空にする",
+  "keepOrder": "注文を残す",
+  "orderNote": "ご注文内容が入力された状態でWhatsAppが開きます。CAFE360からの返信をもって注文確定となります。",
+  "showSummary": "WhatsAppが開きませんか？注文内容を表示",
+  "copyOrder": "注文をコピー",
+  "copied": "コピーしました",
+  "close": "閉じる"
+ }
+}
