@@ -3,7 +3,7 @@ import Link from "next/link";
 import BentoVideo from "@/components/home/BentoVideo";
 import StoryMotion from "@/components/story/StoryMotion";
 import ZeroIcon from "@/components/brand/ZeroIcon";
-import { content, valuePhotos } from "@/data/content";
+import { content, valueIcons, valuePhotos } from "@/data/content";
 import { branches, shown } from "@/data/locations";
 import { menu, visit } from "@/data/navigation";
 import { pageMeta } from "@/lib/site";
@@ -63,7 +63,7 @@ export default function Page() {
               {s.idea.values.map((v, i) => (
                 <li key={v.word} data-rise>
                   <span className="st-num">0{i + 1}</span>
-                  <ZeroIcon className="st-icon" icon={`/images/brand-values/${v.icon}-friendly.png`} photo={valuePhotos[v.icon]} />
+                  <ZeroIcon className="st-icon" icon={valueIcons[v.icon]} photo={valuePhotos[v.icon]} />
                   <h3 className="display"><span>{v.word}</span> <span className="st-outline">FRIENDLY</span></h3>
                   <p className="st-body">{v.text}</p>
                 </li>

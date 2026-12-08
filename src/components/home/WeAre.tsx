@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { gsap, useMotion } from "@/lib/gsap";
-import { content } from "@/data/content";
+import { content, valueIcons } from "@/data/content";
 import { zeroHover } from "@/lib/zero-hover";
 import { ICON_H, ICON_W, ZeroPhoto } from "@/components/brand/ZeroIcon";
 
 /**
- * The supplied CAFE360 icons, used as they are. All three are 378 x 525 with the same outline at the
- * same pixels, so stacked in one box they line up exactly.
+ * The supplied CAFE360 icons, used as they are. Work, pet and diet are 378 x 525; community is the same
+ * artwork at 1000 x 1389. All four have the same outline, so stacked in one 378:525 box they line up exactly.
  */
-const icons = ["/images/brand-values/work-friendly.png", "/images/brand-values/pet-friendly.png", "/images/brand-values/diet-friendly.png"];
+const icons = [valueIcons.work, valueIcons.pet, valueIcons.diet, valueIcons.community];
 
 const OUT = 110; // how far a word travels to leave its mask, in % of its own height
 const LIFT = 10; // how far a description travels as it changes, in px
@@ -18,10 +18,10 @@ const ease = (k: number) => 0.5 - Math.cos(Math.PI * k) / 2;
 
 /**
  * WE ARE ... FRIENDLY. The section holds still while the page scrolls through it. The changing word
- * (WORK, PET, DIET) is masked: scrolling down, the current word slides down out of the mask while the
+ * (WORK, PET, DIET, COMMUNITY) is masked: scrolling down, the current word slides down out of the mask while the
  * next arrives from above it; scrolling up plays the same movement backwards. The icon changes in
  * step (the next one uncovered from the top) and the description changes with a small fade. WE ARE
- * and FRIENDLY never move. All three values, with their descriptions, are in the page's HTML.
+ * and FRIENDLY never move. All four values, with their descriptions, are in the page's HTML.
  * With reduced motion the values change in place as the page scrolls, without movement.
  */
 export default function WeAre() {
@@ -32,13 +32,21 @@ export default function WeAre() {
   // The icon takes the height of the text block (from the top of the capitals of WE ARE to the last
   // line of the description), so their top and bottom edges meet whatever the screen and the number of
   // lines. The text block's own height never depends on the icon, so this settles in one step.
+  // The description keeps the width it had with three values: at least as wide as FRIENDLY (--tw),
+  // never stretched to the longer COMMUNITY.
   // Phones lay the description out under both, and keep the icon at its own size.
   useEffect(() => {
     const el = stage.current, copy = el?.querySelector<HTMLElement>(".weare-copy");
     if (!el || !copy) return;
+    let frame = 0;
     const fit = () => {
-      if (getComputedStyle(copy).display === "contents") { el.style.removeProperty("--ih"); return; }
+      if (getComputedStyle(copy).display === "contents") { el.style.removeProperty("--ih"); el.style.removeProperty("--tw"); return; }
       const text = copy.querySelector<HTMLElement>(".weare-text")!, descs = copy.querySelector<HTMLElement>(".weare-descs")!;
+      const tail = document.createRange();
+      tail.selectNodeContents(text.lastElementChild!);
+      // Set a frame later: resizing the observed description inside this callback would be a loop
+      const tw = `${Math.ceil(tail.getBoundingClientRect().width)}px`;
+      if (el.style.getPropertyValue("--tw") !== tw) { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => el.style.setProperty("--tw", tw)); }
       const m = getComputedStyle(descs);
       const h = text.offsetHeight + parseFloat(getComputedStyle(text).marginTop) + parseFloat(m.marginTop) + descs.offsetHeight + parseFloat(m.marginBottom);
       el.style.setProperty("--ih", `${h.toFixed(2)}px`);
@@ -47,7 +55,7 @@ export default function WeAre() {
     ro.observe(copy.querySelector(".weare-text")!);
     ro.observe(copy.querySelector(".weare-descs")!);
     window.addEventListener("resize", fit);
-    return () => { ro.disconnect(); window.removeEventListener("resize", fit); el.style.removeProperty("--ih"); };
+    return () => { cancelAnimationFrame(frame); ro.disconnect(); window.removeEventListener("resize", fit); el.style.removeProperty("--ih"); el.style.removeProperty("--tw"); };
   }, []);
   // The icon as a photo window (ZeroIcon): each value opens its own photo, only while it is showing
   // (see render below). Scrolling to another value closes the window; if the pointer is still resting
@@ -67,7 +75,7 @@ export default function WeAre() {
     const icon = root.querySelector<HTMLElement>(".weare-icon")!;
     const last = values.length - 1;
 
-    // p: 0 = WORK, 1 = PET, 2 = DIET; in between, part way through a change
+    // p: 0 = WORK, 1 = PET, 2 = DIET, 3 = COMMUNITY; in between, part way through a change
     const render = (p: number) => {
       // The value the icon shows, or none while it changes. A change closes the photo window.
       const v = Math.abs(p - Math.round(p)) < 0.02 ? String(Math.round(p)) : "";
@@ -96,11 +104,13 @@ export default function WeAre() {
       });
     };
 
-    // Held in place: hold, change, hold, change, hold. One timeline drives icon, word and text.
+    // Held in place: hold, change, hold, change, ... hold. One timeline drives icon, word and text.
+    // Each change takes the same scroll as it did with three values: the length grows with the count.
+    const span = (0.3 + 1.3 * last) / 2.9;
     const state = { p: 0 };
     const tl = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${window.innerHeight * (wide ? 1.6 : 1.1)}`, pin: root.querySelector(".weare-stage"), scrub: reduced ? true : 0.6, anticipatePin: 1, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${window.innerHeight * (wide ? 1.6 : 1.1) * span}`, pin: root.querySelector(".weare-stage"), scrub: reduced ? true : 0.6, anticipatePin: 1, invalidateOnRefresh: true },
       onUpdate: () => render(state.p),
     });
     tl.to(state, { p: 0, duration: 0.3 });

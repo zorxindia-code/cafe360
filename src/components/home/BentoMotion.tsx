@@ -19,7 +19,7 @@ const GATHER = { x: 0.085, y: 0.11 };
  * Past that, the photos only drift a little, through the separate CSS `scale` / `translate` properties
  * (driven by --drift), so the entrance and the drift never fight over the same transform.
  *
- * 360: once the grid has settled, as the page scrolls on, its zero turns from work to pet to diet friendly. Each new
+ * 360: once the grid has settled, as the page scrolls on, its zero turns from work to pet to diet to community friendly. Each new
  * detail is uncovered from the top while the one before is cut away along the same line, so at any
  * height only one detail shows. With reduced motion the details swap at once instead.
  */

@@ -1,6 +1,6 @@
 /** All brand copy in one place. Contains no statistics or claims that still need checking. */
 /**
- * The photos shown inside the work, pet and diet friendly icons on hover or tap (the homepage's WE ARE
+ * The photos shown inside the work, pet, diet and community friendly icons on hover or tap (the homepage's WE ARE
  * and the Our Story values). Temporary picks from the site's own photography: replace each path with
  * the final image (portrait, ideally about 378:525 and at least 760 x 1050).
  */
@@ -8,6 +8,17 @@ export const valuePhotos = {
   work: "/images/weare/work.webp",
   pet: "/images/weare/pet.webp",
   diet: "/images/weare/diet.webp",
+  // Temporary: the shared terrace table at the café, a frame from the location film (Visit). Replace
+  // this path with a real community photograph when one is supplied.
+  community: "/images/weare/community.webp",
+} as const;
+
+/** The four value icons, the supplied artwork (one zero outline, 378:525). Community came at 1000 x 1389. */
+export const valueIcons = {
+  work: "/images/brand-values/work-friendly.png",
+  pet: "/images/brand-values/pet-friendly.png",
+  diet: "/images/brand-values/diet-friendly.png",
+  community: "/images/weare/community.png",
 } as const;
 
 export const content = {
@@ -32,7 +43,7 @@ export const content = {
       { n: "03", title: "ENJOY", text: "Every bite counts." },
     ],
   },
-  // The three values, in scroll order. The full address lives in data/locations.ts only.
+  // The four values, in scroll order. The full address lives in data/locations.ts only.
   weAre: {
     lead: "WE ARE",
     tail: "FRIENDLY",
@@ -40,6 +51,7 @@ export const content = {
       { word: "WORK", photo: valuePhotos.work, text: "Find your focus at CAFE360, a welcoming work-friendly café in Nad Al Sheba 1, Dubai. Good coffee, fresh bites and a space to make your day productive." },
       { word: "PET", photo: valuePhotos.pet, text: "Good moments are better shared. Enjoy your favourite coffee and bites with your furry companion at our pet-friendly café in Nad Al Sheba, Dubai." },
       { word: "DIET", photo: valuePhotos.diet, text: "Explore nourishing bowls, fresh juices and balanced bites at CAFE360. Discover food that complements your lifestyle in Nad Al Sheba, Dubai." },
+      { word: "COMMUNITY", photo: valuePhotos.community, text: "Bringing people together at CAFE360, a welcoming community-focused café in Nad Al Sheba, Dubai. Good food, great coffee and meaningful connections, all in one place." },
     ],
   },
   mood: { lead: "WHAT’S YOUR", word: "MOOD" },
@@ -55,11 +67,12 @@ export const content = {
     idea: {
       label: "The idea",
       heading: "MORE THAN A CAFE.",
-      text: "Three ideas shape every visit to CAFE360.",
+      text: "Four ideas shape every visit to CAFE360.",
       values: [
         { word: "WORK", icon: "work", text: "A welcoming café for productive mornings, coffee breaks and everyday conversations." },
         { word: "PET", icon: "pet", text: "A welcoming place for guests who like to spend their time with their furry companions." },
         { word: "DIET", icon: "diet", text: "A varied selection of food and drinks made to suit different tastes and lifestyles." },
+        { word: "COMMUNITY", icon: "community", text: "A welcoming space for people to connect, share good moments and build meaningful relationships." },
       ],
     },
     food: {

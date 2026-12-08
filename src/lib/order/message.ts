@@ -1,4 +1,6 @@
 import { ORDER_WHATSAPP } from "@/data/ordering";
+import { menu } from "@/data/menu";
+import type { Product } from "@/data/products";
 import { fullChoices, priced, type CartLine } from "./cart";
 
 /**
@@ -7,12 +9,14 @@ import { fullChoices, priced, type CartLine } from "./cart";
  */
 const GROUP = { beans: "Beans", milk: "Milk", syrup: "Syrup" } as const;
 const aed = (n: number) => `AED ${n}`;
+/** The name staff read: when two dishes share a name (Build Your Own is a shake and a smoothie), with its subcategory */
+const staffName = (p: Product) => (menu.some((x) => x !== p && x.name === p.name) ? `${p.name} (${p.subcategory})` : p.name);
 
 export function orderMessage(lines: readonly CartLine[], language?: { englishName: string; nativeName: string }) {
   const o = priced(lines);
   const out = ["Hello CAFE360, I would like to place an order:", ""];
   o.lines.forEach((l, i) => {
-    out.push(`${i + 1}. ${l.qty} × ${l.product.name} — ${aed(l.total)}`);
+    out.push(`${i + 1}. ${l.qty} × ${staffName(l.product)} — ${aed(l.total)}`);
     const choices = fullChoices(l.product, l.options);
     if (choices.length) out.push(`   ${choices.map((c) => `${GROUP[c.group]}: ${c.name}${c.extra ? ` (+${aed(c.extra)})` : ""}`).join(", ")}`);
     if (l.qty > 1) out.push(`   ${aed(l.unit)} each`);

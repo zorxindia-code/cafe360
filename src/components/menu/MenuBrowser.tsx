@@ -108,6 +108,8 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   const [server, setServer] = useState<{ key: string; list: Product[] } | null>(null);
   const [failed, setFailed] = useState("");
   const [active, setActive] = useState("");
+  // The section last chosen in the bar, and when: at the very end of the page it stays marked
+  const picked = useRef<{ id: string; at: number } | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [item, setItem] = useState<ItemTarget | null>(null);
@@ -212,9 +214,17 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
         if (s.getBoundingClientRect().top <= line) cur = s.dataset.sub ?? ""; else break;
       }
       // At the very end the last sections cannot reach the bar: the last one on screen is the current one
+      // (unless the visitor has just chosen another section that is on screen)
       if (window.scrollY > 0 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2) {
         const last = secs.findLast((s) => s.getBoundingClientRect().top < window.innerHeight - 80);
-        if (last) cur = last.dataset.sub ?? cur;
+        const chosen = picked.current && secs.find((s) => s.dataset.sub === picked.current?.id);
+        const onScreen = chosen && chosen.getBoundingClientRect().top < window.innerHeight - 80 && chosen.getBoundingClientRect().bottom > line;
+        if (onScreen) cur = picked.current!.id;
+        else if (last) cur = last.dataset.sub ?? cur;
+      } else if (picked.current) {
+        // Kept while the bar's glide runs (at most 1.1 s), dropped once the visitor scrolls away from the end
+        if (picked.current.at < 0) picked.current.at = performance.now();
+        else if (performance.now() - picked.current.at > 1500) picked.current = null;
       }
       setActive(cur);
     };
@@ -281,6 +291,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   const goSection = (id: string) => {
     const el = document.getElementById(`s-${id}`);
     if (!el) return;
+    picked.current = { id, at: -1 };
     setActive(id);
     glide(el);
     writeUrl({ section: id });
@@ -341,13 +352,13 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
           ))}
         </div>
         <div className="mb-tools">
-          <button type="button" className="mb-lang" aria-haspopup="dialog" aria-label={`${t.ui("languageButtonAria")}: ${meta.nativeName}`} onClick={() => setLangOpen(true)}>
+          <button type="button" className="mb-lang" aria-haspopup="dialog" aria-label={`${short} — ${t.ui("languageButtonAria")}: ${meta.nativeName}`} onClick={() => setLangOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z" /></svg>
             <span>{short}</span>
           </button>
-          <button type="button" className="mb-cart" aria-haspopup="dialog" aria-label={t.ui("cartButtonAria", { n: counts.total })} onClick={() => setCartOpen(true)} data-count={counts.total}>
+          <button type="button" className="mb-cart" aria-haspopup="dialog" aria-label={`${t.ui("cart")} ${counts.total} — ${t.ui("cartButtonAria", { n: counts.total })}`} onClick={() => setCartOpen(true)} data-count={counts.total}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.2 13H6.2L5 7Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg>
-            <span className="mb-cart-l">{t.ui("cart")}</span>
+            <span className="mb-cart-l">{t.ui("cart")}</span>{" "}
             <span className="mb-cart-n num" aria-hidden="true">{counts.total}</span>
           </button>
         </div>

@@ -10,7 +10,7 @@ export type HeroProduct = {
   /** Pixel size of the picture: square, the plate filling it edge to edge. */
   width: number;
   height: number;
-  /** Plate size relative to the others. Every plate is the same round, so 1. */
+  /** Size relative to the food plates (1). The coffee's saucer is smaller, as it is at the table. */
   scale: number;
   /** Optional nudge, as a fraction of the plate size. */
   offset?: { x?: number; y?: number };
@@ -20,6 +20,9 @@ export type HeroProduct = {
 type Entry = Omit<HeroProduct, "image" | "imageSmall" | "imageMedium" | "shadow"> & { file: string };
 
 const entries: Entry[] = [
+  // Coffee first: the dish the landing page opens on, after the intro. Its cup and saucer are drawn at
+  // about three quarters of a food plate (scripts/make-hero-coffee.mjs)
+  { id: "cappuccino", file: "cappuccino", width: 1080, height: 1080, scale: 0.76, alt: "Cappuccino with latte art in a black cup on a round black saucer, seen from above" },
   { id: "avacado-toast-with-poached-eggs", file: "avacado-toast-poached-eggs", width: 1080, height: 1080, scale: 1, alt: "Avocado toast with poached eggs, salad and sliced avocado on a round black plate" },
   { id: "nutella-pancake", file: "pancake-nutella", width: 1080, height: 1080, scale: 1, alt: "Nutella pancakes with blackberries and blueberries on a round black plate" },
   { id: "pistachio-pancake", file: "pancake-pistachio", width: 1080, height: 1080, scale: 1, alt: "Pistachio pancakes with sliced kiwi and berries on a round black plate" },
@@ -31,7 +34,8 @@ const entries: Entry[] = [
 export const heroProducts: HeroProduct[] = entries.map(({ file, ...entry }) => {
   return {
     ...entry,
-    // Each dish, seen from straight above, on the round black plate of WHAT'S YOUR MOOD
+    // Each dish, seen from straight above, on the round black plate of WHAT'S YOUR MOOD (the coffee
+    // on its saucer)
     // (the beige-plate originals: source-assets)
     image: `/images/hero/${file}-round.webp`,
     imageSmall: `/images/hero/${file}-round-640.webp`,

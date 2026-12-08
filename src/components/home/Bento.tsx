@@ -6,7 +6,7 @@ import GalleryImage from "@/components/gallery/GalleryImage";
 
 /**
  * The 360 mark, from the supplied solid "360" artwork (1000 x 423): its "36", and its zero with the
- * counter filled, which then carries one supplied white detail at a time (work, pet, diet friendly).
+ * counter filled, which then carries one supplied white detail at a time (work, pet, diet, community friendly).
  * The details are drawn at the artwork's own scale, so each sits at its own pixel size, centred on
  * the zero (148.5, 211.5 of its 297 x 423 box).
  */
@@ -15,13 +15,16 @@ const zeros = [
   { src: "/images/360/zero-work.png", w: 61, h: 171 },
   { src: "/images/360/zero-pet.png", w: 208, h: 183 },
   { src: "/images/360/zero-diet.png", w: 165, h: 345 },
+  // the smile of the supplied 360-community mark (public/images/weare/360-community.png), at its own
+  // pixels, in a box centred on the zero
+  { src: "/images/360/zero-community.png", w: 195, h: 239 },
 ];
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 
 /**
  * The bento collage: seven tiles in three columns (about 52 / 21 / 27 per cent).
  * Left: WELLNESS CAFE over the acai-bowl portrait and the cafe film. Middle: the chef over 360.
- * Right: VIBE over the smoothie bowl. The 360's zero takes on the work, pet and diet friendly details in turn.
+ * Right: VIBE over the smoothie bowl. The 360's zero takes on the work, pet, diet and community friendly details in turn.
  * The chef picture is a stand-in taken from the design reference until the real photo is supplied.
  */
 export default function Bento() {

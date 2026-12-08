@@ -7,7 +7,7 @@ import { gsap, useMotion } from "@/lib/gsap";
  *   [data-lines]  heading lines rise out of their windows as they come into view
  *   [data-wipe]   pictures open from the bottom up, tied to the scroll
  *   [data-par]    the picture inside moves a little against the scroll
- *   [data-rise]   the three values come up one after another
+ *   [data-rise]   the four values come up one after another
  * The text is in the HTML from the start; with reduced motion nothing moves.
  */
 export default function StoryMotion({ children }: { children: ReactNode }) {

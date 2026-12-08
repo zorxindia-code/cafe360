@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { zeroHover } from "@/lib/zero-hover";
 
-/* The CAFE360 value icons (work, pet, diet friendly) share one zero outline, 378 x 525. Hovered or
+/* The CAFE360 value icons (work, pet, diet and community friendly) share one zero outline, 378 x 525 (community at 1000 x 1389). Hovered or
    tapped, the icon becomes a window: its photo rises inside the zero, over the symbol, and sinks back
    out. The zero's inside is a polygon traced from the artwork (.zw-window in site.css); zero-rim.png is
    the outline's inner edge, drawn over the photo so the black stroke keeps its own soft edge. */
