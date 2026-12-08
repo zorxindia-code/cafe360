@@ -18,5 +18,5 @@ export const plate = {
   srcSet: "/images/moods/plate-400.webp 400w, /images/moods/plate-720.webp 720w, /images/moods/plate.webp 1209w",
 };
 /** The plate's drawn width (--d in site.css), and the food's: at most 0.78 of it */
-export const plateSizes = "(max-width: 760px) 24vw, min(24vw, 40vh)";
-export const foodSizes = "(max-width: 760px) 19vw, min(19vw, 32vh)";
+export const plateSizes = "(max-aspect-ratio: 1/1) 47vw, (max-width: 760px) 24vw, min(24vw, 40vh)";
+export const foodSizes = "(max-aspect-ratio: 1/1) 37vw, (max-width: 760px) 19vw, min(19vw, 32vh)";

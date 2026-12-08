@@ -294,8 +294,10 @@
 .mood-h { padding-inline: 1.6vw; }
 .mood-lead { display: block; font-family: var(--font); font-weight: var(--w-text); font-style: italic; text-transform: uppercase; font-size: clamp(30px, 4.6vw, 96px); line-height: 1; letter-spacing: -.005em; padding-top: .05em; }
 .mood-word { display: block; width: 100%; height: auto; margin-top: .6vw; overflow: visible; }
-.mood-word text { font-family: var(--font); font-weight: var(--w-black); font-size: 100px; letter-spacing: 0; }
+.mood-word text, .mood-row text { font-family: var(--font); font-weight: var(--w-black); font-size: 100px; letter-spacing: 0; }
 .mood-line { fill: none; stroke: #000; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+/* the two-row MOOD and the second row's line, only on portrait screens (below) */
+.mood-row, .mood-gap-2, .mood-track-2 { display: none; }
 /* the plate stands on the line and reaches up over the bottom of MOOD */
 .mood-gap { height: calc(var(--d) * .3); }
 .mood-track { height: 3px; background: #000; }
@@ -315,6 +317,31 @@
      without leaving the screen (their centres are an eighth of the width from the edges) */
   .mood-stage { --d: 24vw; min-height: 0; }
   .mood-labels button { font-size: clamp(10px, 2.9vw, 13px); }
+}
+@media (max-aspect-ratio: 1/1) {
+  /* Portrait screens: MO over OD, each row as wide as the other and its own line under it, BREW and
+     BRUNCH under the first, SUGAR and SNACK under the second, the whole block centred in the screen.
+     --w: the rows' width, as wide as the screen allows and no taller than it (the block is about
+     1.34 times as tall as it is wide, besides the moods' names and the padding). */
+  .mood-stage { --pt: clamp(64px, 10vw, 104px); --pb: clamp(16px, 4vw, 48px); --lab: clamp(44px, 7vw, 64px);
+    --w: min(100vw - 2 * clamp(12px, 3vw, 28px), (100svh - var(--pt) - var(--pb) - 2 * var(--lab) - 6px) / 1.34);
+    --d: calc(var(--w) * .47);
+    display: grid; grid-template-columns: repeat(2, calc(var(--w) / 2)); justify-content: center; align-content: center;
+    min-height: 0; padding: var(--pt) 0 var(--pb); }
+  .mood-h { grid-column: 1 / -1; padding-inline: 0; }
+  .mood-lead { font-size: clamp(22px, calc(var(--w) * .075), 60px); }
+  .mood-word { display: none; }
+  /* (the letters' boxes reach below their ink, over the moods' names: taps go through them) */
+  .mood-row { display: block; grid-column: 1 / -1; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+  .mood-h .mood-row { margin-top: calc(var(--w) * .02); }
+  .mood-gap, .mood-gap-2 { display: block; grid-column: 1 / -1; height: calc(var(--d) * .15); }
+  /* each line runs the full width of the screen, like the single one */
+  .mood-track, .mood-track-2 { display: block; grid-column: 1 / -1; margin-inline: calc((var(--w) - 100vw) / 2); }
+  .mood-h { grid-row: 1; } .mood-gap { grid-row: 2; } .mood-track { grid-row: 3; }
+  .mood-row-2 { grid-row: 5; } .mood-gap-2 { grid-row: 6; } .mood-track-2 { grid-row: 7; }
+  .mood-labels { display: contents; }
+  .mood-labels button:nth-child(-n + 2) { grid-row: 4; } .mood-labels button:nth-child(n + 3) { grid-row: 8; }
+  .mood-labels button { min-height: var(--lab); font-size: clamp(11px, calc(var(--w) * .028), 18px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .mood-stage { height: auto; min-height: 0; padding-bottom: clamp(24px, 3vw, 48px); }

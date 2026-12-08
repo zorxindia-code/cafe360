@@ -7,8 +7,19 @@ import { foodSizes, moods, plate, plateSizes } from "@/data/featured";
 
 /** MOOD's outline box in font units (font size 100), until the real font has been measured */
 const GUESS = { x: -1, y: -72, w: 300, h: 74 };
+/**
+ * The two-row MOOD (MO over OD) of portrait screens: each letter placed on its own, so both rows are
+ * exactly as wide as the wider pair's ink, the narrower pair taking the difference as space between
+ * its two letters (never by stretching them). Font units at size 100; measured again once the brand
+ * font is in. `x`: each letter's position; `w`, `y`, `h`: the shared box.
+ */
+const ROWS_GUESS = { w: 134.8, y: -69.9, h: 71.7, x: [[-6.6, 72.5], [-5.5, 73.8]] };
+const ROWS = ["MO", "OD"];
+/** The two-row layout: whenever the screen is no wider than it is tall (site.css uses the same query) */
+const TWO_ROWS = "(max-aspect-ratio: 1/1)";
 const LAST = moods.length - 1;
 const HOLD = 0.5, MOVE = 1, END = 1; // the pinned scroll, in timeline units: a hold at each mood, a longer one after the last
+const DROP = 1.5; // two rows: the move from the first row's end down to the second row's start, which is longer
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (k: number) => { const t = clamp(k); return t * t * (3 - 2 * t); };
 
@@ -21,6 +32,12 @@ const smooth = (k: number) => { const t = clamp(k); return t * t * (3 - 2 * t); 
  * Scrolling back rolls it back. The moods are buttons that scroll to their place on the plate's way.
  * With reduced motion nothing rolls: the plate stands over the mood that was chosen.
  *
+ * On portrait screens MOOD is set in two rows, MO over OD, each with its own line, BREW and BRUNCH
+ * under the first and SUGAR and SNACK under the second. The plate rolls along the first line, then,
+ * after BRUNCH, rolls down and back to the start of the second line (turning back as it goes left)
+ * and on along it. The plate's path is the same everywhere: from one mood's place to the next, each
+ * place being the centre of the mood's name on its own line.
+ *
  * Everything that moves while scrolling is set directly on the elements (transforms and clip paths);
  * nothing re-renders. Moods and products: data/featured.ts. `names`: the menu name of each mood's
  * dish, for the buttons' labels (passed in by the server, so the menu data stays out of this script).
@@ -28,6 +45,7 @@ const smooth = (k: number) => { const t = clamp(k); return t * t * (3 - 2 * t); 
 export default function Mood({ names }: { names: string[] }) {
   const c = content.mood;
   const [box, setBox] = useState(GUESS);
+  const [rows, setRows] = useState(ROWS_GUESS);
   const word = useRef<SVGTextElement>(null);
   const go = useRef<(k: number) => void>(() => {});
 
@@ -44,17 +62,42 @@ export default function Mood({ names }: { names: string[] }) {
       const pad = 1;
       const next = { x: -m.actualBoundingBoxLeft - pad, y: -m.actualBoundingBoxAscent - pad, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight + 2 * pad, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + 2 * pad };
       setBox((b) => (Math.abs(b.w - next.w) < 0.01 && Math.abs(b.h - next.h) < 0.01 ? b : next));
+      // The two rows: the wider pair's ink sets the width; in each row the first letter's ink starts
+      // at 0 and the second's ends at the width; one box tall enough for every letter. The ink's
+      // sides are found in the pixels of the letters drawn on a canvas, because Safari reports the
+      // advance (side bearings included) as the ink's sides; measureText if that cannot be read.
+      const sides = (s: string) => {
+        try {
+          const cv = document.createElement("canvas"), k = 2, ox = 80, oy = 180; // drawn at 200px
+          cv.width = 760; cv.height = 240;
+          const g = cv.getContext("2d", { willReadFrequently: true });
+          if (!g) return null;
+          g.font = `${cs.fontStyle} ${cs.fontWeight} ${100 * k}px ${cs.fontFamily}`;
+          g.fillText(s, ox, oy);
+          const px = g.getImageData(0, 0, cv.width, cv.height).data;
+          let lo = cv.width, hi = -1;
+          for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (px[(y * cv.width + x) * 4 + 3] > 100) { if (x < lo) lo = x; if (x > hi) hi = x; }
+          return hi < 0 ? null : { l: (ox - lo) / k, r: (hi + 1 - ox) / k };
+        } catch { return null; }
+      };
+      const ink = (s: string) => { const k = ctx.measureText(s); return { l: k.actualBoundingBoxLeft, r: k.actualBoundingBoxRight, a: k.actualBoundingBoxAscent, d: k.actualBoundingBoxDescent, ...sides(s) }; };
+      const pairs = ROWS.map((p) => ({ all: ink(p), first: ink(p[0]), second: ink(p[1]) }));
+      const w = Math.max(...pairs.map((p) => p.all.l + p.all.r));
+      const a = Math.max(...pairs.map((p) => p.all.a)), d = Math.max(...pairs.map((p) => p.all.d));
+      const rowsNext = { w: w + 2 * pad, y: -a - pad, h: a + d + 2 * pad, x: pairs.map((p) => [p.first.l, w - p.second.r]) };
+      setRows((r) => (JSON.stringify(r) === JSON.stringify(rowsNext) ? r : rowsNext));
     };
     document.fonts.ready.then(measure);
     document.fonts.addEventListener("loadingdone", measure);
     return () => document.fonts.removeEventListener("loadingdone", measure);
   }, [c.word]);
 
-  const ref = useMotion<HTMLElement>((root, { reduced, wide }) => {
+  const ref = useMotion<HTMLElement>((root, { reduced, wide, two }) => {
     const stage = root.querySelector<HTMLElement>(".mood-stage")!;
     const plateEl = root.querySelector<HTMLElement>(".mood-plate")!;
     const disc = root.querySelector<HTMLElement>(".mood-disc")!;
     const track = root.querySelector<HTMLElement>(".mood-track")!;
+    const track2 = root.querySelector<HTMLElement>(".mood-track-2")!;
     const foods = Array.from(root.querySelectorAll<HTMLElement>(".mood-food"));
     const labels = Array.from(root.querySelectorAll<HTMLButtonElement>(".mood-labels button"));
 
@@ -67,13 +110,14 @@ export default function Mood({ names }: { names: string[] }) {
     }, { rootMargin: "100% 0px" });
     near.observe(root);
 
-    // Where things are, from the page itself: the centre of each mood's name, the line's top edge
-    // and the plate's size. Measured again whenever the layout changes.
-    const geo = { c: [] as number[], d: 0, line: 0 };
+    // Where things are, from the page itself: the centre of each mood's name, the top edge of the
+    // line it sits under (one line, or one per row) and the plate's size. Measured again whenever
+    // the layout changes.
+    const geo = { c: [] as number[], d: 0, line: [] as number[] };
     const measure = () => {
       geo.d = plateEl.offsetWidth;
       geo.c = labels.map((b) => b.offsetLeft + b.offsetWidth / 2);
-      geo.line = track.offsetTop;
+      geo.line = labels.map((_, k) => (two && k >= 2 ? track2 : track).offsetTop);
     };
 
     // u: where the plate is. -1 = out of sight on the left, 0 = over BREW ... 3 = over SNACK
@@ -83,11 +127,16 @@ export default function Mood({ names }: { names: string[] }) {
       const { c: cx, d } = geo;
       if (!cx.length || !d) return;
       const r = d / 2;
-      // The plate's centre: in from beyond the left edge, then from one mood's centre to the next
-      const x = u <= 0 ? cx[0] + u * (cx[0] + d * 0.6) : (() => { const k = Math.min(Math.floor(u), LAST - 1), t = u - k; return cx[k] + (cx[k + 1] - cx[k]) * t; })();
-      // Rolling without slipping: turned by the distance travelled over the radius, clockwise to the right
+      // The plate's centre: in from beyond the left edge along the first line, then from one mood's
+      // place to the next. Between the two rows that is down and back to the left, in one straight,
+      // eased move (the timeline eases every move), never a jump.
+      const k1 = u <= 0 ? 0 : Math.min(Math.floor(u), LAST - 1), t1 = u <= 0 ? 0 : u - k1;
+      const x = u <= 0 ? cx[0] + u * (cx[0] + d * 0.6) : cx[k1] + (cx[k1 + 1] - cx[k1]) * t1;
+      const y = u <= 0 ? geo.line[0] : geo.line[k1] + (geo.line[k1 + 1] - geo.line[k1]) * t1;
+      // Rolling without slipping: turned by the distance travelled sideways over the radius,
+      // clockwise going right (and back again going left)
       const deg = ((x - cx[0]) / r) * (180 / Math.PI);
-      plateEl.style.transform = `translate3d(${(x - r).toFixed(2)}px, ${(geo.line - d).toFixed(2)}px, 0)`;
+      plateEl.style.transform = `translate3d(${(x - r).toFixed(2)}px, ${(y - d).toFixed(2)}px, 0)`;
       disc.style.transform = `rotate(${deg.toFixed(3)}deg)`;
       // The food: between two moods the one on the plate closes away to its centre, then the next
       // opens out from it, so the two are never seen through each other; the plate's rim never changes
@@ -115,6 +164,7 @@ export default function Mood({ names }: { names: string[] }) {
     ro.observe(stage);
     ro.observe(root.querySelector(".mood-h")!); // MOOD grows when the brand font arrives, moving the line
     ro.observe(root.querySelector(".mood-labels")!);
+    ro.observe(root.querySelector(".mood-row-2")!); // the second row's line moves with it
 
     if (reduced) {
       // Nothing rolls: a mood's name puts its food on the plate, standing over it
@@ -129,17 +179,21 @@ export default function Mood({ names }: { names: string[] }) {
       scrollTrigger: { trigger: root, start: "top 50%", end: "top 8%", scrub: 0.6, invalidateOnRefresh: true },
     });
 
-    // Then the section holds still while the plate rolls on from mood to mood, resting at each
+    // Then the section holds still while the plate rolls on from mood to mood, resting at each. With
+    // two rows the move down to the second row takes longer, and the scroll grows by just that much.
+    const drop = two ? DROP : MOVE;
+    const base = HOLD + LAST * (MOVE + HOLD) + END;
+    const length = (wide && !two ? 3.2 : 2.6) * (base - MOVE + drop) / base;
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       onUpdate: place,
-      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${window.innerHeight * (wide ? 3.2 : 2.6)}`, pin: stage, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, onRefresh: () => { measure(); render(); } },
+      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${window.innerHeight * length}`, pin: stage, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, onRefresh: () => { measure(); render(); } },
     });
     const at: number[] = []; // the middle of each mood's rest, in timeline time
     at.push(HOLD / 2);
     tl.to(ride, { u: 0, duration: HOLD });
     for (let k = 1; k <= LAST; k++) {
-      tl.to(ride, { u: k, duration: MOVE, ease: "sine.inOut" });
+      tl.to(ride, { u: k, duration: two && k === 2 ? drop : MOVE, ease: "sine.inOut" });
       at.push(tl.duration() + HOLD / 2);
       tl.to(ride, { u: k, duration: k === LAST ? HOLD + END : HOLD });
     }
@@ -163,9 +217,10 @@ export default function Mood({ names }: { names: string[] }) {
       [plateEl, disc, ...foods].forEach((el) => { el.style.transform = ""; el.style.clipPath = ""; el.style.opacity = ""; });
       labels.forEach((b) => b.removeAttribute("aria-current"));
     };
-  });
+  }, { two: TWO_ROWS });
 
   const vb = `${box.x} ${box.y} ${box.w} ${box.h}`;
+  const rvb = `-1 ${rows.y} ${rows.w} ${rows.h}`;
   return (
     <section className="mood" ref={ref} aria-labelledby="mood-h">
       <div className="mood-stage">
@@ -173,6 +228,10 @@ export default function Mood({ names }: { names: string[] }) {
           <span className="mood-lead">{c.lead}</span>
           <svg className="mood-word" viewBox={vb} role="img" aria-label={c.word}>
             <text ref={word} className="mood-line">{c.word}</text>
+          </svg>
+          <svg className="mood-row" viewBox={rvb} role="img" aria-label={c.word}>
+            <text className="mood-line" x={rows.x[0][0]}>{ROWS[0][0]}</text>
+            <text className="mood-line" x={rows.x[0][1]}>{ROWS[0][1]}</text>
           </svg>
         </h2>
         <div className="mood-gap" aria-hidden="true" />
@@ -184,6 +243,12 @@ export default function Mood({ names }: { names: string[] }) {
             </button>
           ))}
         </div>
+        <svg className="mood-row mood-row-2" viewBox={rvb} aria-hidden="true">
+          <text className="mood-line" x={rows.x[1][0]}>{ROWS[1][0]}</text>
+          <text className="mood-line" x={rows.x[1][1]}>{ROWS[1][1]}</text>
+        </svg>
+        <div className="mood-gap mood-gap-2" aria-hidden="true" />
+        <div className="mood-track mood-track-2" aria-hidden="true" />
         <div className="mood-plate" aria-hidden="true">
           <div className="mood-shadow" />
           <div className="mood-disc">
