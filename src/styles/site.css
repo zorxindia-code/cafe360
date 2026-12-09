@@ -192,10 +192,34 @@
 .card-nutri { margin-top: 3px; font-size: clamp(11px, 4.9cqi, 13.5px); line-height: 1.3; color: #333; }
 .card-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
 .card-price { white-space: nowrap; font-weight: var(--w-bold); font-size: clamp(14px, 6.2cqi, 19px); }
-.card-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: clamp(12px, 5.6cqi, 14px); }
+.card-links { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: clamp(12px, 5.6cqi, 14px); }
+/* One row on every card in every language: a long label wraps inside its own control instead */
+.card-links > .card-more { min-width: 0; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+/* The button keeps its own size (the same on every card), leaving the link at least 4.5em */
+.card-links > .card-dt { flex: 0 0 auto; max-width: calc(100% - 8px - 4.5em); }
+.card-links > .card-opt { flex: 0 1 auto; text-align: end; line-height: 1.15; }
 .card-more { position: relative; font-weight: var(--w-bold); white-space: nowrap; cursor: pointer; text-underline-offset: 3px; }
 .card-more::after { content: ""; position: absolute; inset: -10px -6px; }
 @media (hover: hover) { .card-more:hover { text-decoration: underline; } }
+/* View Details: an outline button with the category chips' fill. Both labels share one cell, the
+   other one hidden, so View and Close are the same size. Open, it stays filled, as a chosen chip does */
+.card-dt { display: inline-grid; align-items: center; min-height: 36px; padding: 2px 12px; border: 2px solid currentColor; isolation: isolate; text-align: center; line-height: 1.15; text-wrap: balance; }
+@container (max-width: 205px) { .card-dt { padding-inline: 8px; } }
+/* The longest labels (Malayalam, Russian) on the narrowest cards: the button takes the row, the link goes under it */
+@container (max-width: 150px) {
+  .menu-app:is(:lang(ml), :lang(ru)) .card-links { flex-wrap: wrap; }
+  .menu-app:is(:lang(ml), :lang(ru)) .card-links > .card-dt { flex: 1 1 100%; max-width: none; overflow-wrap: normal; }
+  .menu-app:is(:lang(ml), :lang(ru)) .card-links > .card-opt { text-align: start; }
+}
+.card-dt > span { grid-area: 1 / 1; }
+.card-dt[aria-expanded="true"] > span:first-child, .card-dt:not([aria-expanded="true"]) > span:last-child { visibility: hidden; }
+.card-dt::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #fff; mix-blend-mode: difference; pointer-events: none; transform: scaleX(0); transform-origin: left center; transition: transform .34s cubic-bezier(.65, 0, .35, 1); }
+[dir="rtl"] .card-dt::before { transform-origin: right center; }
+.card-dt:active::before, .card-dt[aria-expanded="true"]::before { transform: none; }
+.card-dt[aria-expanded="true"]::before { box-shadow: inset 0 0 0 3px #000; }
+.card-more.card-dt::after { inset: -5px -3px; }
+@media (hover: hover) { .card-more.card-dt:hover { text-decoration: none; } .card-dt:hover::before { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card-dt::before { transition-duration: .01s; } }
 .num { font-variant-numeric: tabular-nums; }
 /* Order controls: Add, then − qty + (components/menu/Stepper) */
 .add-b { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; background: #000; color: #fff; border: 2px solid #000; font-weight: var(--w-bold); font-size: 13px; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
@@ -212,6 +236,8 @@
 /* Menu page products (MenuCard): the details rise over the photo inside its own tile, so neither the
    card nor its neighbours move. Sizes follow the card's width (cqi), so they suit any column count. */
 .mc .card-img { cursor: pointer; }
+/* A cropped glass taller than its tile shrinks to fit, still standing on the bottom edge, instead of losing its rim */
+.mc .cutout.is-rise { max-height: 94%; object-fit: contain; object-position: 50% 100%; }
 .mc-photo { position: absolute; inset: 0; }
 @media (hover: hover) { .mc-photo:hover .cutout { transform: scale(1.06); } }
 .mc-badge { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 1; padding: 3px 8px; background: #000; color: #fff; font-size: 12px; font-weight: var(--w-bold); pointer-events: none; }
@@ -223,12 +249,26 @@
 .mc-cat { font-size: .8em; text-transform: uppercase; letter-spacing: .04em; padding-inline-end: calc(var(--x) + 6px); }
 .mc-name { font-family: var(--font); font-weight: var(--w-black); text-transform: uppercase; line-height: .92; letter-spacing: -.02em; font-size: clamp(16px, 6.4cqi, 32px); margin: .3em 0 .35em; padding-inline-end: calc(var(--x) + 6px); text-wrap: balance; }
 .mc-price { font-weight: var(--w-bold); } .mc-price span { font-weight: var(--w-text); }
-.mc-desc { margin-top: .45em; }
-.mc-sec { border-top: 2px solid #000; margin-top: .8em; padding-top: .5em; }
-.mc-sec h4 { font-size: .78em; font-weight: var(--w-bold); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .2em; }
+.mc-price { margin-top: .3em; }
+.mc-sec { border-top: 1px solid #000; margin-top: .75em; padding-top: .5em; }
+.mc-sec h4 { font-size: .78em; font-weight: var(--w-bold); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25em; }
 .mc-sec h4 span { font-weight: var(--w-text); text-transform: none; letter-spacing: 0; }
 .mc-sec p + p { margin-top: .3em; }
-.mc-facts { display: flex; flex-wrap: wrap; gap: .1em 1.2em; } .mc-facts dd { font-weight: var(--w-bold); }
+/* Nutrition and ingredients come first and read first: a heavier heading, and the values as a small table */
+.mc-key h4 { font-size: .86em; font-weight: var(--w-black); }
+.mc-key > p { font-weight: var(--w-bold); }
+.mc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+@container (min-width: 380px) { .mc-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mc-facts > div { padding: .3em .45em .35em; border: 1px solid #000; min-width: 0; }
+.mc-facts dt { font-size: .72em; text-transform: uppercase; letter-spacing: .04em; overflow-wrap: anywhere; hyphens: auto; }
+.mc-facts dd { font-size: .86em; line-height: 1.15; } .mc-facts dd b { font-size: 1.45em; font-weight: var(--w-black); }
+/* Phone-sized cards: one fact per line, label and value side by side, as on a nutrition label */
+@container (max-width: 205px) {
+  .mc-facts { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid #000; }
+  .mc-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: .5em; padding: .3em 0; border-width: 0 0 1px; }
+  .mc-facts > div:last-child { border-bottom: 0; }
+  .mc-facts dd b { font-size: 1.3em; }
+}
 .mc-x { position: absolute; top: 8px; inset-inline-end: 8px; width: var(--x); height: var(--x); display: grid; place-items: center; background: #000; color: #fff; cursor: pointer; }
 .mc-x::after { content: ""; position: absolute; inset: -8px; }
 .mc-x svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2.4; }
@@ -382,9 +422,14 @@
 .page-menu { padding-top: calc(var(--bar) + clamp(28px, 4vw, 72px)); }
 .menu-app .lead { margin-bottom: clamp(18px, 2.4vw, 30px); }
 .menu-bar { --zero: 0px; --ease: cubic-bezier(.65, 0, .35, 1); position: sticky; top: var(--bar); z-index: 40; margin-inline: calc(var(--wrap) * -1); padding: 8px calc(var(--wrap) + var(--zero)) 0 var(--wrap); background: #fff; border-bottom: 2px solid #000;
-  display: grid; grid-template-columns: minmax(170px, 300px) minmax(0, 1fr) auto; grid-template-areas: "search cats tools" "subs subs subs"; align-items: center; gap: 6px 10px; transition: top .38s var(--ease), padding .38s var(--ease); }
+  display: grid; grid-template-columns: minmax(170px, 300px) minmax(0, 1fr) auto; grid-template-areas: "search cats tools" "subs subs subs"; align-items: center; gap: 6px 10px; transition: top .38s var(--ease), padding .38s var(--ease), transform .3s var(--ease); }
 html:has(.brand:is([data-nav="collapsed"], [data-nav="footer"])) .menu-bar { top: 0; --zero: calc(var(--edge-r) - var(--wrap) + var(--lh) * 201 / 283 + 10px); }
-@media (prefers-reduced-motion: reduce) { .menu-bar { transition: none; } }
+/* Scrolling down (MenuBrowser): the bar slides up out of sight, only while the site's bar is folded
+   to its zero, and the cart slides the other way by just as much, so it stays put beside the zero */
+html:has(.brand:is([data-nav="collapsed"], [data-nav="footer"])) .menu-bar[data-hide] { transform: translateY(calc(-100% - 4px)); }
+.mb-cart { transition: transform .3s var(--ease, ease), box-shadow .3s; }
+html:has(.brand:is([data-nav="collapsed"], [data-nav="footer"])) .menu-bar[data-hide] .mb-cart { transform: translateY(calc(var(--mb-h, 0px) + 4px)); box-shadow: 0 0 0 2px #000; }
+@media (prefers-reduced-motion: reduce) { .menu-bar, .mb-cart { transition: none; } }
 .mb-search { grid-area: search; min-width: 0; }
 .menu-bar .mb-cats { grid-area: cats; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0; padding: 2px; }
 .mb-cats::-webkit-scrollbar, .mb-subs ul::-webkit-scrollbar { display: none; }
@@ -669,3 +714,70 @@ html:has(.brand:is([data-nav="collapsed"], [data-nav="footer"])) .menu-bar { top
 :is(.mb-cats, .mb-subs ul)[data-dir="ltr"]:is([data-more="end"], [data-more="both"]),
 :is(.mb-cats, .mb-subs ul)[data-dir="rtl"]:is([data-more="start"], [data-more="both"]) { --fr: transparent; }
 .cart-note bdi { white-space: nowrap; }
+
+/* Menu: black. On the menu page only: the theme comes and goes with the page itself, with no script
+   and nothing to undo. After the visitor leaves, Next keeps the menu in the document, hidden with an
+   inline display: none, so only a menu that is showing counts. A pure black canvas, white type,
+   white rules, and white-filled controls with black text where something is chosen or primary.
+   The product photos keep their pastel tiles, and the details that rise over a photo keep its
+   colours and black type (components/menu/MenuBrowser). The logo is the official one, drawn white
+   for this page only, at the same size and place. */
+html:has(main.page-menu:not([style*="display: none"])) { background: #000; color-scheme: dark; }
+.page.page-menu, html:has(main.page-menu:not([style*="display: none"])) .footer { background: #000; color: #fff; }
+html:has(main.page-menu:not([style*="display: none"])) :is(.brand-back, .menu-panel) { background: #000; color: #fff; }
+html:has(main.page-menu:not([style*="display: none"])) .brand-title-text { -webkit-text-stroke-color: #fff; }
+html:has(main.page-menu:not([style*="display: none"])) :is(.brand-mark img, .footer-logo) { filter: invert(1); }
+html:has(main.page-menu:not([style*="display: none"])) .brand-menu .zero-fill { background: #fff; }
+html:has(main.page-menu:not([style*="display: none"])) .brand-menu .zero-line { background: #000; }
+html:has(main.page-menu:not([style*="display: none"])) :is(.menu-panel ul, .menu-panel li, .footer) { border-color: #fff; }
+html:has(main.page-menu:not([style*="display: none"])) :is(.site, .page, .footer, .brand, .menu-panel) :focus-visible { outline-color: #fff; }
+html:has(main.page-menu:not([style*="display: none"])) .skip { background: #fff; color: #000; }
+.page-menu { --dim: #b3b3b3; }
+.page-menu :is(.sheet, .cart-d) { background: #000; color: #fff; border-color: #fff; }
+.page-menu :is(.sheet, .cart-d)::backdrop { background: rgb(0 0 0 / .72); }
+.page-menu :is(.menu-bar, .sheet-head, .cart-head, .sheet-foot, .cart-foot, .cl) { border-color: #fff; }
+.page-menu :is(.sheet, .cart-d) :focus-visible, .page-menu .opt-i input:focus-visible + span { outline-color: #fff; }
+/* Buttons: white with black text, or outlined; each turns the other way on hover */
+.page-menu :is(.btn, .add-b, .mb-cart, .sheet-x) { background: #fff; color: #000; border-color: #fff; }
+.page-menu .btn-line { background: #000; color: #fff; }
+@media (hover: hover) {
+  .page-menu .btn:hover, .page-menu .add-b:hover { background: #000; color: #fff; }
+  .page-menu .btn-line:hover { background: #fff; color: #000; }
+}
+.page-menu .mb-cart-n { background: #000; color: #fff; }
+.page-menu .menu-bar { background: #000; }
+.page-menu .mb-lang { background: #000; color: #fff; border-color: #fff; }
+.page-menu .mb-subs button { color: var(--dim); }
+.page-menu .mb-subs button[aria-current="true"] { color: #fff; border-bottom-color: #fff; }
+@media (hover: hover) { .page-menu .mb-subs button:hover { color: #fff; } }
+/* Categories: the same wipe as before, in white. It inverts what it passes over (difference), so
+   the words turn black exactly where the white has reached them. The chosen one keeps a black
+   ring inside its white, so the choice is not shown by the fill alone. */
+.page-menu .chips.chips-fill button[aria-pressed] { background: #000; color: #fff; border-color: #fff; }
+.page-menu .chips.chips-fill button::before { z-index: 1; background: #fff; mix-blend-mode: difference; pointer-events: none; }
+.page-menu .chips.chips-fill button::after { z-index: 2; box-shadow: inset 0 0 0 3px #000; }
+/* With All chosen, the category of the section on screen is marked as the sections are: a bar beneath */
+.page-menu .chips.chips-fill button[aria-current="true"] { box-shadow: inset 0 -4px 0 #fff; }
+/* Search */
+.page-menu .search input { background: #000; color: #fff; border-color: #fff; }
+.page-menu .search input::placeholder { color: var(--dim); }
+.page-menu .search input:focus-visible { outline-color: #fff; }
+.page-menu .search-icon, .page-menu .search-clear svg { stroke: #fff; }
+/* Cards, steppers, details */
+.page-menu .card-nutri { color: var(--dim); }
+.page-menu .card-dt { background: #000; color: #fff; border-color: #fff; }
+/* Over a pastel photo tile the details keep black type and a black focus ring */
+html:has(main.page-menu:not([style*="display: none"])) .page .mc-panel :focus-visible { outline-color: #000; }
+.page-menu .step { background: #000; border-color: #fff; }
+/* Options, note, cart, languages */
+.page-menu :is(.opt-i span, .lang-list button) { border-color: #fff; }
+.page-menu .opt-i input:checked + span, .page-menu .lang-list button[aria-current="true"] { background: #fff; color: #000; }
+.page-menu .note textarea { background: #000; color: #fff; border-color: #fff; }
+.page-menu :is(.note-count, .cl-unit) { color: var(--dim); }
+.page-menu .cart-note { color: #ccc; }
+.page-menu .cart-summary pre { background: #000; color: #fff; border: 1px solid #fff; }
+@media (hover: hover) {
+  .page-menu :is(.step-b:not(:disabled), .search-clear, .mb-lang):hover { background: #fff; color: #000; }
+  .page-menu .search-clear:hover svg { stroke: #000; }
+  .page-menu .opt-i input:not(:checked):hover + span, .page-menu .lang-list button:not([aria-current]):hover { background: #000; box-shadow: inset 0 0 0 2px #fff; }
+}

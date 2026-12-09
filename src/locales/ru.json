@@ -998,6 +998,7 @@
   "nutritionHeading": "Пищевая ценность",
   "optionsHeading": "Опции",
   "perServing": "на порцию",
+  "descriptionHeading": "Описание",
   "quantity": "Количество",
   "quantityAria": "Количество: {name}",
   "inCartCount": "В корзине: {n}",

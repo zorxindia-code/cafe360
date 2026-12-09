@@ -998,6 +998,7 @@
   "nutritionHeading": "Valeurs nutritionnelles",
   "optionsHeading": "Options",
   "perServing": "par portion",
+  "descriptionHeading": "Description",
   "quantity": "Quantité",
   "quantityAria": "Quantité de {name}",
   "inCartCount": "{n} dans le panier",

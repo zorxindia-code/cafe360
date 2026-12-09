@@ -124,6 +124,7 @@
   "nutritionHeading": "Nutrition",
   "optionsHeading": "Options",
   "perServing": "per serving",
+  "descriptionHeading": "Description",
   "quantity": "Quantity",
   "quantityAria": "Quantity of {name}",
   "inCartCount": "{n} in cart",

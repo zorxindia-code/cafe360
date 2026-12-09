@@ -18,7 +18,7 @@ export const products: Product[] = [
     "description": "Creamy avocado toast topped with poached eggs and served with a fresh garden salad",
     "price": 41,
     "currency": "AED",
-    "image": "/images/menu/avacado-toast-poached-eggs-f2.webp",
+    "image": "/images/menu/avacado-toast-poached-eggs-f2-black.webp",
     "ingredients": [
       "Sourdough bread",
       "2 eggs",
@@ -41,7 +41,7 @@ export const products: Product[] = [
     "description": "Creamy avocado toast topped with salmon and served with a fresh garden salad",
     "price": 49,
     "currency": "AED",
-    "image": "/images/menu/avacado-toast-salmon-f1.webp",
+    "image": "/images/menu/avacado-toast-salmon-f1-black.webp",
     "ingredients": [
       "Sourdough bread",
       "Smoked salmon",
@@ -65,7 +65,7 @@ export const products: Product[] = [
     "description": "Avocado toast with green olives, served with a fresh garden salad",
     "price": 41,
     "currency": "AED",
-    "image": "/images/menu/avacado-toasted-poached-egg-f3.webp",
+    "image": "/images/menu/avacado-toasted-poached-egg-f3-black.webp",
     "ingredients": [
       "Sourdough bread",
       "Green olives",
@@ -88,7 +88,7 @@ export const products: Product[] = [
     "description": "Açaí topped with banana, berries, granola and peanut butter",
     "price": 46,
     "currency": "AED",
-    "image": "/images/menu/bowl-acai-new.webp",
+    "image": "/images/menu/bowl-acai-new-black.webp",
     "ingredients": [
       "Acai puree",
       "Banana",
@@ -113,7 +113,7 @@ export const products: Product[] = [
     "description": "A vibrant blue smoothie bowl with mango, banana, berries and granola",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-blue-crash-new.webp",
+    "image": "/images/menu/bowl-blue-crash-black.webp",
     "ingredients": [
       "Greek yogurt",
       "Blue spirulina",
@@ -139,7 +139,7 @@ export const products: Product[] = [
     "description": "A berry smoothie bowl with avocado, banana, cucumber and granola",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-mystic-matcha-new.webp",
+    "image": "/images/menu/bowl-mystic-matcha-new-black.webp",
     "ingredients": [
       "Greek yogurt",
       "Blue spirulina",
@@ -161,7 +161,7 @@ export const products: Product[] = [
     "description": "A colourful wellness bowl with fruit, vegetables, nuts and granola",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-green-dream-new.webp",
+    "image": "/images/menu/bowl-green-dream-new-black.webp",
     "ingredients": [
       "Greek yogurt",
       "Moringa",
@@ -208,7 +208,7 @@ export const products: Product[] = [
     "description": "A tropical green bowl with avocado, mango, pineapple and berries",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-tropical-glow-new.webp",
+    "image": "/images/menu/bowl-tropical-glow-new-black.webp",
     "ingredients": [
       "Greek yogurt",
       "Avocado",
@@ -356,7 +356,7 @@ export const products: Product[] = [
     "description": "Spinach, strawberries, blueberries, blackberries and feta",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/salad-triple-berries.webp",
+    "image": "/images/menu/salad-triple-berries-black.webp",
     "ingredients": [
       "Baby spinach",
       "Homemade granola",
@@ -374,7 +374,7 @@ export const products: Product[] = [
     "description": "Fluffy pancakes layered with Nutella and finished with fresh berries",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/pancake-nutella.webp",
+    "image": "/images/menu/pancake-nutella-black.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -389,7 +389,7 @@ export const products: Product[] = [
     "description": "Fluffy pancakes topped with strawberries, blueberries, raspberries and blackberries",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/pancake-berries.webp",
+    "image": "/images/menu/pancake-berries-black.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -419,7 +419,7 @@ export const products: Product[] = [
     "description": "Golden French toast served with banana, cream and fresh berries",
     "price": 46,
     "currency": "AED",
-    "image": "/images/menu/pancake-french-toast.webp",
+    "image": "/images/menu/pancake-french-toast-black.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -434,7 +434,7 @@ export const products: Product[] = [
     "description": "Fluffy pancakes topped with pistachio cream, crushed pistachios and fresh fruit",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/pancake-pistachio.webp",
+    "image": "/images/menu/pancake-pistachio-black.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -449,7 +449,7 @@ export const products: Product[] = [
     "description": "A soft, moist slice of classic banana bread",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-banana-cake.webp",
+    "image": "/images/menu/pastry-banana-cake-black.webp",
     "customization": "none"
   },
   {
@@ -461,7 +461,7 @@ export const products: Product[] = [
     "description": "A tender muffin baked with juicy blueberries",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-blueberry-muffin.webp",
+    "image": "/images/menu/pastry-blueberry-muffin-black.webp",
     "customization": "none"
   },
   {
@@ -473,7 +473,7 @@ export const products: Product[] = [
     "description": "A rich, fudgy chocolate brownie",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-brownies.webp",
+    "image": "/images/menu/pastry-brownies-black.webp",
     "nutrition": {
       "calories": 355
     },
@@ -488,7 +488,7 @@ export const products: Product[] = [
     "description": "A soft chocolate muffin with a deeply cocoa-rich finish",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-chocolate-muffin.webp",
+    "image": "/images/menu/pastry-chocolate-muffin-black.webp",
     "customization": "none"
   },
   {
@@ -500,7 +500,7 @@ export const products: Product[] = [
     "description": "Espresso lengthened with hot water for a smooth, bold cup",
     "price": 19,
     "currency": "AED",
-    "image": "/images/menu/hot-americano.webp",
+    "image": "/images/menu/hot-americano-black.webp",
     "customization": "full"
   },
   {
@@ -512,7 +512,7 @@ export const products: Product[] = [
     "description": "Espresso with silky steamed milk and a smooth foam finish",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-cappuccino-flat-white.webp",
+    "image": "/images/menu/hot-cappuccino-flat-white-black.webp",
     "customization": "full"
   },
   {
@@ -524,7 +524,7 @@ export const products: Product[] = [
     "description": "Espresso marked with silky milk and a smooth foam finish",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-cappuccino-macchiato.webp",
+    "image": "/images/menu/hot-cappuccino-macchiato-black.webp",
     "customization": "full"
   },
   {
@@ -536,7 +536,7 @@ export const products: Product[] = [
     "description": "Espresso balanced with warm, lightly textured milk",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/hot-cappuccino-cortado.webp",
+    "image": "/images/menu/hot-cappuccino-cortado-black.webp",
     "customization": "full"
   },
   {
@@ -560,7 +560,7 @@ export const products: Product[] = [
     "description": "Matcha whisked with smooth steamed milk",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/hot-matcha-latte.webp",
+    "image": "/images/menu/hot-matcha-latte-black.webp",
     "ingredients": [
       "Matcha green tea",
       "Steamed milk and froth"
@@ -576,7 +576,7 @@ export const products: Product[] = [
     "description": "A shot of espresso marked with a spoonful of milk foam",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-matcha-new.webp",
+    "image": "/images/menu/hot-macchiato-black.webp",
     "customization": "full"
   },
   {
@@ -588,7 +588,7 @@ export const products: Product[] = [
     "description": "Espresso, chocolate and silky steamed milk",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/hot-mochaccino.webp",
+    "image": "/images/menu/hot-mochaccino-black.webp",
     "ingredients": [
       "Single shot espresso",
       "Chocolate",
@@ -606,7 +606,7 @@ export const products: Product[] = [
     "description": "A short espresso softened with textured milk",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-piccolo.webp",
+    "image": "/images/menu/hot-piccolo-black.webp",
     "customization": "full"
   },
   {
@@ -618,7 +618,7 @@ export const products: Product[] = [
     "description": "Velvety espresso with smooth steamed milk and a fine microfoam finish",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-piccolo.webp",
+    "image": "/images/menu/hot-piccolo-black.webp",
     "customization": "full"
   },
   {
@@ -658,7 +658,7 @@ export const products: Product[] = [
     "description": "A curated selection of classic hot teas",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/hot-tea-selections.webp",
+    "image": "/images/menu/hot-tea-selections-black.webp",
     "ingredients": [
       "Green tea with mint",
       "Green tea with jasmine",
@@ -729,7 +729,7 @@ export const products: Product[] = [
     "description": "Espresso layered with chilled milk and served over ice",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/ice-latte.webp",
+    "image": "/images/menu/cold-iced-latte-black.webp",
     "ingredients": [
       "Espresso",
       "Chilled milk",
@@ -1039,7 +1039,7 @@ export const products: Product[] = [
     "description": "Figs, nuts and seeds pressed into a naturally energising bar",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/protein-bar-fignuts.webp",
+    "image": "/images/menu/protein-bar-fignuts-black.webp",
     "ingredients": [
       "Figs",
       "Cashew nuts",
@@ -1056,7 +1056,7 @@ export const products: Product[] = [
     "description": "A rich cacao and nut protein bar with a smooth finish",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/protein-bar-klalnana.webp",
+    "image": "/images/menu/protein-bar-klalnana-black.webp",
     "ingredients": [
       "Banana",
       "Walnuts",
@@ -1076,7 +1076,7 @@ export const products: Product[] = [
     "description": "A layered tropical fruit and nut energy bar",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/protein-bar-nutri-tropix.webp",
+    "image": "/images/menu/protein-bar-nutri-tropix-black.webp",
     "ingredients": [
       "Coconut",
       "Pineapple",
@@ -1095,7 +1095,7 @@ export const products: Product[] = [
     "description": "Chocolate-coated date and nut energy balls",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/protein-bar-nutty-date-delight-ball.webp",
+    "image": "/images/menu/protein-bar-nutty-date-delight-ball-black.webp",
     "ingredients": [
       "Almond",
       "Dates",

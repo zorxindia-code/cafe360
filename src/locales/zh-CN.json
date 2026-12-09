@@ -998,6 +998,7 @@
   "nutritionHeading": "营养成分",
   "optionsHeading": "选项",
   "perServing": "每份",
+  "descriptionHeading": "简介",
   "quantity": "数量",
   "quantityAria": "{name}的数量",
   "inCartCount": "购物车中 {n} 件",

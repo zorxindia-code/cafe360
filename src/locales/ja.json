@@ -998,6 +998,7 @@
   "nutritionHeading": "栄養成分",
   "optionsHeading": "オプション",
   "perServing": "1食あたり",
+  "descriptionHeading": "説明",
   "quantity": "数量",
   "quantityAria": "{name}の数量",
   "inCartCount": "カートに {n} 点",

@@ -998,6 +998,7 @@
   "nutritionHeading": "영양 정보",
   "optionsHeading": "옵션",
   "perServing": "1회 제공량 기준",
+  "descriptionHeading": "설명",
   "quantity": "수량",
   "quantityAria": "{name} 수량",
   "inCartCount": "장바구니에 {n}개",

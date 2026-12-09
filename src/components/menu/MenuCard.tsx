@@ -31,16 +31,30 @@ type Props = {
   onCustomise: (p: Product) => void;
 };
 
-/** The card's short nutrition line: only values the client confirmed, never a zero for a gap */
-export function nutritionLine(n: Nutrition | undefined, t: Texts) {
-  if (!n) return "";
+type Fact = { key: string; label: string; short: string; value: string; unit: string };
+
+/**
+ * A product's nutrition facts, the one source for the card line and the details layer: only values
+ * the client confirmed, in their own units, and never a zero for a gap
+ */
+export function nutritionFacts(n: Nutrition | undefined, t: Texts): Fact[] {
+  if (!n) return [];
   const g = t.ui("unitG");
-  return [
-    n.calories !== undefined && `${n.calories.toLocaleString("en")} ${t.ui("unitKcal")}`,
-    n.protein !== undefined && `${n.protein} ${g} ${t.ui("shortProtein")}`,
-    n.carbohydrates !== undefined && `${n.carbohydrates} ${g} ${t.ui("shortCarbs")}`,
-    n.fat !== undefined && `${n.fat} ${g} ${t.ui("shortFat")}`,
-  ].filter(Boolean).join(" · ");
+  const kcal = t.ui("unitKcal");
+  const all: [string, number | undefined, Parameters<Texts["ui"]>[0], Parameters<Texts["ui"]>[0] | null, string][] = [
+    ["calories", n.calories, "factsCalories", null, kcal],
+    ["protein", n.protein, "factsProtein", "shortProtein", g],
+    ["carbohydrates", n.carbohydrates, "factsCarbohydrates", "shortCarbs", g],
+    ["fat", n.fat, "factsFat", "shortFat", g],
+  ];
+  return all
+    .filter(([, v]) => v !== undefined)
+    .map(([key, v, label, short, unit]) => ({ key, label: t.ui(label), short: short ? t.ui(short) : "", value: (v as number).toLocaleString("en"), unit }));
+}
+
+/** The card's short nutrition line */
+export function nutritionLine(n: Nutrition | undefined, t: Texts) {
+  return nutritionFacts(n, t).map((f) => [f.value, f.unit, f.short].filter(Boolean).join(" ")).join(" · ");
 }
 
 /**
@@ -58,6 +72,7 @@ function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, o
   const opts = optionsFor(p);
   const tx = t.product(p);
   const cur = t.ui("currencyPrefix");
+  const facts = nutritionFacts(p.nutrition, t);
   const nutri = nutritionLine(p.nutrition, t);
 
   // One masked wipe (about 0.3 s), turned round from wherever it is if the visitor changes their mind
@@ -114,8 +129,6 @@ function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, o
     toggle.current?.focus({ preventScroll: true });
     onClose(p.id);
   };
-  const n = p.nutrition;
-  const g = t.ui("unitG");
 
   return (
     <article className="card mc" data-id={p.id} data-open={open ? "" : undefined} aria-labelledby={`${id}-title`} onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); close(); } }}>
@@ -131,20 +144,21 @@ function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, o
               <div className="mc-in">
                 <p className="mc-cat">{t.category(p.categorySlug)} / {t.subcategory(p.subcategoryId, p.subcategory)}</p>
                 <h3 id={`${id}-name`} className="mc-name">{tx.name}</h3>
-                <p className="mc-price">{cur} {p.price}{p.size ? <span> / {p.size}</span> : null}</p>
-                <p className="mc-desc">{sentence(tx.description)}</p>
-                {tx.ingredients?.length ? <div className="mc-sec"><h4>{t.ui("whatsInside")}</h4><p>{tx.ingredients.join(", ")}</p></div> : null}
-                {n && (
-                  <div className="mc-sec">
+                {/* Name, then what matters most at a wellness café: nutrition and ingredients, then the rest */}
+                {facts.length > 0 && (
+                  <div className="mc-sec mc-key">
                     <h4>{t.ui("nutritionHeading")} <span>({t.ui("perServing")})</span></h4>
                     <dl className="mc-facts">
-                      {n.calories !== undefined && <div><dt>{t.ui("factsCalories")}</dt><dd>{n.calories.toLocaleString("en")} {t.ui("unitKcal")}</dd></div>}
-                      {n.protein !== undefined && <div><dt>{t.ui("factsProtein")}</dt><dd>{n.protein} {g}</dd></div>}
-                      {n.carbohydrates !== undefined && <div><dt>{t.ui("factsCarbohydrates")}</dt><dd>{n.carbohydrates} {g}</dd></div>}
-                      {n.fat !== undefined && <div><dt>{t.ui("factsFat")}</dt><dd>{n.fat} {g}</dd></div>}
+                      {facts.map((f) => <div key={f.key}><dt>{f.label}</dt><dd><b className="num">{f.value}</b> {f.unit}</dd></div>)}
                     </dl>
                   </div>
                 )}
+                {tx.ingredients?.length ? <div className="mc-sec mc-key"><h4>{t.ui("whatsInside")}</h4><p>{tx.ingredients.join(", ")}</p></div> : null}
+                <div className="mc-sec">
+                  <h4>{t.ui("descriptionHeading")}</h4>
+                  <p className="mc-desc">{sentence(tx.description)}</p>
+                  <p className="mc-price">{cur} {p.price}{p.size ? <span> / {p.size}</span> : null}</p>
+                </div>
                 {opts.length > 0 && (
                   <div className="mc-sec">
                     <h4>{t.ui("optionsHeading")}</h4>
@@ -174,8 +188,10 @@ function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, o
         )}
       </div>
       <div className="card-links">
-        <button ref={toggle} type="button" className="card-more" aria-expanded={open} aria-controls={shown ? id : undefined} aria-describedby={`${id}-title`} onClick={() => (open ? close() : onOpen(p.id))}>
-          {open ? t.ui("closeDetails") : t.ui("viewDetails")}
+        {/* Both labels share one cell, so the button is as wide as the longer and never shifts when it flips */}
+        <button ref={toggle} type="button" className="card-more card-dt" aria-expanded={open} aria-controls={shown ? id : undefined} aria-describedby={`${id}-title`} onClick={() => (open ? close() : onOpen(p.id))}>
+          <span aria-hidden={open || undefined}>{t.ui("viewDetails")}</span>
+          <span aria-hidden={!open || undefined}>{t.ui("closeDetails")}</span>
         </button>
         <button type="button" className="card-more card-opt" aria-haspopup="dialog" aria-describedby={`${id}-title`} onClick={() => onCustomise(p)}>
           {opts.length ? t.ui("customize") : t.ui("comment")}

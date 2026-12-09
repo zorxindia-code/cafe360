@@ -585,5 +585,191 @@ export const productPhotos: Record<string, ProductPhoto> = {
   "h": 337,
   "rise": false,
   "smallW": 440
+ },
+ "/images/menu/bowl-blue-crash-black.webp": {
+  "w": 696,
+  "h": 646,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pancake-berries-black.webp": {
+  "w": 900,
+  "h": 575,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/salad-triple-berries-black.webp": {
+  "w": 646,
+  "h": 458,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/protein-bar-nutty-date-delight-ball-black.webp": {
+  "w": 672,
+  "h": 448,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-macchiato-black.webp": {
+  "w": 540,
+  "h": 530,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/cold-iced-latte-black.webp": {
+  "w": 560,
+  "h": 576,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-tea-selections-black.webp": {
+  "w": 900,
+  "h": 688,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/bowl-acai-new-black.webp": {
+  "w": 900,
+  "h": 847,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/bowl-mystic-matcha-new-black.webp": {
+  "w": 900,
+  "h": 878,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/bowl-green-dream-new-black.webp": {
+  "w": 900,
+  "h": 893,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/bowl-tropical-glow-new-black.webp": {
+  "w": 900,
+  "h": 893,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pancake-nutella-black.webp": {
+  "w": 900,
+  "h": 802,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pancake-french-toast-black.webp": {
+  "w": 900,
+  "h": 768,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pancake-pistachio-black.webp": {
+  "w": 900,
+  "h": 680,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pastry-banana-cake-black.webp": {
+  "w": 900,
+  "h": 737,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pastry-blueberry-muffin-black.webp": {
+  "w": 900,
+  "h": 718,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pastry-brownies-black.webp": {
+  "w": 900,
+  "h": 763,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/pastry-chocolate-muffin-black.webp": {
+  "w": 900,
+  "h": 760,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/protein-bar-fignuts-black.webp": {
+  "w": 900,
+  "h": 735,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/protein-bar-klalnana-black.webp": {
+  "w": 900,
+  "h": 758,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/protein-bar-nutri-tropix-black.webp": {
+  "w": 900,
+  "h": 750,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-americano-black.webp": {
+  "w": 760,
+  "h": 566,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-cappuccino-flat-white-black.webp": {
+  "w": 760,
+  "h": 571,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-cappuccino-macchiato-black.webp": {
+  "w": 760,
+  "h": 571,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-cappuccino-cortado-black.webp": {
+  "w": 760,
+  "h": 571,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-mochaccino-black.webp": {
+  "w": 760,
+  "h": 614,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-piccolo-black.webp": {
+  "w": 760,
+  "h": 615,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/avacado-toast-poached-eggs-f2-black.webp": {
+  "w": 900,
+  "h": 654,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/avacado-toast-salmon-f1-black.webp": {
+  "w": 900,
+  "h": 660,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/avacado-toasted-poached-egg-f3-black.webp": {
+  "w": 900,
+  "h": 671,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/hot-matcha-latte-black.webp": {
+  "w": 760,
+  "h": 638,
+  "rise": false,
+  "smallW": 440
  }
 };

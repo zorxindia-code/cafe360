@@ -23,6 +23,8 @@ const WAIT = 300; // ms after the last keystroke before the server is asked
 const known = new Map(menu.map((p) => [p.id, p]));
 const colour = (name: PaletteName) => `var(${paletteVar(name)})`;
 const subIds = new Set(menuCategories.flatMap((c) => c.subcategories.map((s) => s.id)));
+const catOfSub = new Map(menuCategories.flatMap((c) => c.subcategories.map((s) => [s.id, c.slug] as const)));
+const STEP = 16; // px of steady scrolling one way before the bar turns: the site's own bar uses the same (lib/nav.ts)
 
 type FromUrl = { cat: string; q: string; section: string; ready: boolean };
 
@@ -77,6 +79,13 @@ const writeUrl = (change: { category?: string; q?: string; section?: string }, p
   if (push) window.history.pushState(null, "", next); else window.history.replaceState(null, "", next);
 };
 
+/** The bar's bottom edge where it stands, leaving out the slide that tucks it away while scrolling down */
+const barBottom = (bar: HTMLElement | null) => {
+  if (!bar) return 0;
+  const shift = new DOMMatrixReadOnly(getComputedStyle(bar).transform).m42;
+  return bar.getBoundingClientRect().bottom - shift;
+};
+
 /** Where the page must stop for el to start just below the menu's bar (and the site's bar, if it will be open) */
 function stopFor(el: HTMLElement, bar: HTMLElement | null) {
   const top = el.getBoundingClientRect().top + window.scrollY;
@@ -119,6 +128,9 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   const subnav = useRef<HTMLUListElement>(null);
   const cats = useRef<HTMLDivElement>(null);
   const urlTimer = useRef(0);
+  // The bar stays out while the page glides to a choice made in it, until about this time
+  const held = useRef({ until: 0, last: 0 });
+  const dialogs = useRef(false);
   const lines = useOrder();
 
   const extra = code === "en" ? undefined : translatedText(dict);
@@ -178,12 +190,21 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
 
   useEffect(() => () => window.clearTimeout(urlTimer.current), []);
 
+  // Out with the bar, and kept out while the page moves for something chosen in it
+  const holdBar = useCallback((ms: number) => {
+    const now = performance.now();
+    held.current = { until: now + ms, last: now + ms + 1200 };
+    bar.current?.removeAttribute("data-hide");
+  }, []);
+
   const glide = useCallback((el: HTMLElement, instant = false) => {
     const y = stopFor(el, bar.current);
     const d = Math.abs(y - window.scrollY);
     if (d < 2) return;
-    scrollToY(y, instant ? 0.01 : Math.min(1.1, 0.45 + d / 5000));
-  }, []);
+    const s = instant ? 0.01 : Math.min(1.1, 0.45 + d / 5000);
+    holdBar(s * 1000 + 300);
+    scrollToY(y, s);
+  }, [holdBar]);
 
   // A category (chosen, or reached with Back and Forward, or in the address on arrival) is shown
   // from its start, just below the bar; a section in the address, from that section
@@ -207,7 +228,8 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     let raf = 0;
     const spy = () => {
       raf = 0;
-      const line = (bar.current?.getBoundingClientRect().bottom ?? 0) + 24;
+      // Measured from where the bar stands when shown, so the mark does not move when it comes back
+      const line = barBottom(bar.current) + 24;
       let cur = "";
       const secs = [...(list.current?.querySelectorAll<HTMLElement>(".menu-sec") ?? [])];
       for (const s of secs) {
@@ -242,6 +264,68 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     const by = b.left + b.width / 2 - (n.left + n.width / 2);
     if (Math.abs(by) > 4) nav.scrollBy({ left: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [active]);
+
+  // Which category the visitor is in: the one chosen, or with All, the one of the section on screen.
+  // It is marked in the bar, and the bar's rows keep it and the section in view, tucked away or not.
+  const curCat = cat || catOfSub.get(active) || "";
+  useEffect(() => {
+    const row = cats.current;
+    const chip = row?.querySelector<HTMLElement>(`[data-slug="${curCat}"]`);
+    if (!row || !chip) return;
+    const n = row.getBoundingClientRect(), b = chip.getBoundingClientRect();
+    if (b.left >= n.left + 24 && b.right <= n.right - 24) return;
+    const by = b.left + b.width / 2 - (n.left + n.width / 2);
+    row.scrollBy({ left: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [curCat, code]);
+
+  /*
+   * Scrolling down through the products tucks the bar away upward, all but the cart, which stays
+   * where it was beside the site's zero; scrolling up brings the whole bar back, as it was. It
+   * turns after STEP px of steady movement, like the site's bar, and stays as it is when the page
+   * stops. It never goes while the page glides to something chosen in it, while the search box or
+   * the keyboard is in it, or while a dialog is open; nor before the products reach the top, so it
+   * never leaves a gap. It slides (a transform): nothing below it moves.
+   */
+  useEffect(() => { dialogs.current = cartOpen || langOpen || !!item; });
+  useEffect(() => {
+    const el = bar.current, lst = list.current;
+    if (!el || !lst) return;
+    const size = () => el.style.setProperty("--mb-h", `${el.offsetHeight}px`);
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(el);
+    let last = window.scrollY, acc = 0, raf = 0;
+    const hide = (h: boolean) => el.toggleAttribute("data-hide", h);
+    const tick = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.max(0, Math.min(window.scrollY, max)); // not the rubber band at either end
+      const d = y - last;
+      last = y;
+      const now = performance.now(), h = held.current;
+      // A glide keeps the bar while it lasts; still moving at its planned end, a little longer
+      if (now < h.until) { if (d) h.until = Math.min(h.last, Math.max(h.until, now + 180)); acc = 0; hide(false); return; }
+      if (dialogs.current) { acc = 0; return; }
+      const typing = document.activeElement === input.current || !!el.querySelector(":focus-visible:not(.mb-cart)");
+      if (typing || lst.getBoundingClientRect().top > 0) { acc = 0; hide(false); return; }
+      if (!d) return;
+      if (Math.sign(d) !== Math.sign(acc)) acc = 0;
+      acc += d;
+      if (acc >= STEP) hide(true);
+      else if (acc <= -STEP) hide(false);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    window.addEventListener("scroll", on, { passive: true });
+    el.addEventListener("focusin", on);
+    el.addEventListener("focusout", on);
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect();
+      window.removeEventListener("scroll", on);
+      el.removeEventListener("focusin", on);
+      el.removeEventListener("focusout", on);
+      el.removeAttribute("data-hide");
+    };
+  }, []);
 
   // Escape closes the open details, wherever the focus is (the cards handle it from inside)
   useEffect(() => {
@@ -284,6 +368,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     });
   };
   const choose = (slug: string) => {
+    holdBar(900); // the glide to the category starts after it renders
     if (slug === cat) { if (list.current) glide(list.current); return; }
     closeIfGone(searchProducts(menu, { q, category: slug }, extra));
     writeUrl({ category: slug, q, section: "" }, true);
@@ -346,7 +431,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
         </div>
         <div ref={cats} className="mb-cats chips chips-fill" role="group" aria-label={t.ui("categoriesAriaLabel")}>
           {[{ slug: "", name: t.ui("categoriesAll") }, ...menuCategories.map((c) => ({ slug: c.slug, name: t.category(c.slug, c.name) }))].map((c) => (
-            <button key={c.slug} type="button" aria-pressed={cat === c.slug} style={{ "--fill": colour(c.slug ? colourOf(c.slug) : allColour) } as CSSProperties} onClick={() => choose(c.slug)}>
+            <button key={c.slug} type="button" data-slug={c.slug} aria-pressed={cat === c.slug} aria-current={!cat && c.slug && c.slug === curCat ? "true" : undefined} style={{ "--fill": colour(c.slug ? colourOf(c.slug) : allColour) } as CSSProperties} onClick={() => choose(c.slug)}>
               {c.name}
             </button>
           ))}
