@@ -35,33 +35,38 @@ type Fact = { key: string; label: string; short: string; value: string; unit: st
 
 /**
  * A product's nutrition facts, the one source for the card line and the details layer: only values
- * the client confirmed, in their own units, and never a zero for a gap
+ * cleared for the menu (products.ts), in their own units, and never a zero for a gap. The card line
+ * and the details show the same values: every one there is.
  */
 export function nutritionFacts(n: Nutrition | undefined, t: Texts): Fact[] {
   if (!n) return [];
   const g = t.ui("unitG");
   const kcal = t.ui("unitKcal");
-  const all: [string, number | undefined, Parameters<Texts["ui"]>[0], Parameters<Texts["ui"]>[0] | null, string][] = [
+  type Key = Parameters<Texts["ui"]>[0];
+  const all: [string, number | undefined, Key, Key | null, string][] = [
     ["calories", n.calories, "factsCalories", null, kcal],
     ["protein", n.protein, "factsProtein", "shortProtein", g],
     ["carbohydrates", n.carbohydrates, "factsCarbohydrates", "shortCarbs", g],
     ["fat", n.fat, "factsFat", "shortFat", g],
+    ["fibre", n.fibre, "factsFibre", "shortFibre", g],
+    ["sugar", n.sugar, "factsSugar", "shortSugar", g],
   ];
   return all
     .filter(([, v]) => v !== undefined)
     .map(([key, v, label, short, unit]) => ({ key, label: t.ui(label), short: short ? t.ui(short) : "", value: (v as number).toLocaleString("en"), unit }));
 }
 
-/** The card's short nutrition line */
+/** The card's short nutrition line; an approved estimate says so */
 export function nutritionLine(n: Nutrition | undefined, t: Texts) {
-  return nutritionFacts(n, t).map((f) => [f.value, f.unit, f.short].filter(Boolean).join(" ")).join(" · ");
+  const line = nutritionFacts(n, t).map((f) => [f.value, f.unit, f.short].filter(Boolean).join(" ")).join(" · ");
+  return line && n?.basis === "estimated" ? `${line} · ${t.ui("estimatedShort")}` : line;
 }
 
 /**
  * A product on the menu page. Its details open in place: a coloured layer rises over the photo from
  * the bottom edge, uncovering the product's information as it goes, and sinks back down to close.
  * The photo stays where it is underneath, and the card never changes size. Below the photo: name and
- * confirmed nutrition; price and Customize; View Details and Add (or the quantity).
+ * its nutrition; price and Customize; View Details and Add (or the quantity).
  */
 function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, onClosed, qty, inOrder, onQty, onCustomise }: Props) {
   const panel = useRef<HTMLDivElement>(null);
@@ -147,10 +152,13 @@ function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, o
                 {/* Name, then what matters most at a wellness café: nutrition and ingredients, then the rest */}
                 {facts.length > 0 && (
                   <div className="mc-sec mc-key">
-                    <h4>{t.ui("nutritionHeading")} <span>({t.ui("perServing")})</span></h4>
+                    <h4>{t.ui("nutritionHeading")} <span>({t.ui("perServing")}{p.size ? ` · ${p.size}` : ""})</span></h4>
+                    {p.nutrition?.basis === "estimated" && <p className="mc-est">{t.ui("estimatedNutrition")}</p>}
                     <dl className="mc-facts">
                       {facts.map((f) => <div key={f.key}><dt>{f.label}</dt><dd><b className="num">{f.value}</b> {f.unit}</dd></div>)}
                     </dl>
+                    {/* A drink made to order: these are for the standard recipe */}
+                    {opts.length > 0 && <p className="mc-note">{t.ui("nutritionBaseNote")}</p>}
                   </div>
                 )}
                 {tx.ingredients?.length ? <div className="mc-sec mc-key"><h4>{t.ui("whatsInside")}</h4><p>{tx.ingredients.join(", ")}</p></div> : null}

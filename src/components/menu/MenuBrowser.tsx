@@ -301,10 +301,22 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   useEffect(() => {
     const el = bar.current, lst = list.current;
     if (!el || !lst) return;
-    const size = () => el.style.setProperty("--mb-h", `${el.offsetHeight}px`);
+    // The cart and the language button, stacked beside the zero while the bar is away, share one width:
+    // the wider one's own (its content, not its stretched box, so it can shrink again)
+    const tools = [...el.querySelectorAll<HTMLElement>(".mb-tools > button")];
+    const own = (b: HTMLElement) => {
+      const cs = getComputedStyle(b), kids = [...b.children].map((c) => c.getBoundingClientRect().width).filter((w) => w > 0);
+      return kids.reduce((a, w) => a + w, 0) + (kids.length - 1) * (parseFloat(cs.columnGap) || 0)
+        + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    };
+    const size = () => {
+      el.style.setProperty("--mb-h", `${el.offsetHeight}px`);
+      el.style.setProperty("--tool-w", `${Math.ceil(Math.max(...tools.map(own)))}px`);
+    };
     size();
     const ro = new ResizeObserver(size);
     ro.observe(el);
+    for (const b of tools) for (const c of b.children) ro.observe(c);
     let last = window.scrollY, acc = 0, raf = 0;
     const hide = (h: boolean) => el.toggleAttribute("data-hide", h);
     const tick = () => {
@@ -320,7 +332,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
         return;
       }
       if (dialogs.current) { acc = 0; return; }
-      const typing = document.activeElement === input.current || !!el.querySelector(":focus-visible:not(.mb-cart)");
+      const typing = document.activeElement === input.current || !!el.querySelector(":focus-visible:not(.mb-cart, .mb-lang)");
       if (typing || lst.getBoundingClientRect().top > 0) { acc = 0; hide(false); return; }
       if (!d) return;
       if (Math.sign(d) !== Math.sign(acc)) acc = 0;
@@ -457,6 +469,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
           <button type="button" className="mb-lang" aria-haspopup="dialog" aria-label={`${short} — ${t.ui("languageButtonAria")}: ${meta.nativeName}`} onClick={() => setLangOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z" /></svg>
             <span>{short}</span>
+            <svg className="mb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
           </button>
           <button type="button" className="mb-cart" aria-haspopup="dialog" aria-label={`${t.ui("cart")} ${counts.total} — ${t.ui("cartButtonAria", { n: counts.total })}`} onClick={() => setCartOpen(true)} data-count={counts.total}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.2 13H6.2L5 7Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg>
