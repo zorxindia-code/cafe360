@@ -60,8 +60,8 @@ export function nutritionLine(n: Nutrition | undefined, t: Texts) {
 /**
  * A product on the menu page. Its details open in place: a coloured layer rises over the photo from
  * the bottom edge, uncovering the product's information as it goes, and sinks back down to close.
- * The photo stays where it is underneath, and the card never changes size. Below the photo: name,
- * confirmed nutrition, price, and the order controls.
+ * The photo stays where it is underneath, and the card never changes size. Below the photo: name and
+ * confirmed nutrition; price and Customize; View Details and Add (or the quantity).
  */
 function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, onClosed, qty, inOrder, onQty, onCustomise }: Props) {
   const panel = useRef<HTMLDivElement>(null);
@@ -175,27 +175,36 @@ function MenuCard({ product: p, t, tile, tone, open, closing, onOpen, onClose, o
           </div>
         )}
       </div>
-      <h3 id={`${id}-title`} className="card-name">{tx.name}</h3>
-      {nutri && <p className="card-nutri">{nutri}</p>}
+      {/* Each row of the card is its own size container, so the card itself can share its row's lines (subgrid) */}
+      <div className="card-t"><h3 id={`${id}-title`} className="card-name">{tx.name}</h3></div>
+      {nutri && <div className="card-n"><p className="card-nutri">{nutri}</p></div>}
       <div className="card-buy">
         <span className="card-price num">{cur} {p.price}</span>
-        {qty > 0 ? (
-          <Stepper name={tx.name} qty={qty} onChange={(q) => onQty(p, q)} t={t} />
-        ) : (
-          <button type="button" className="add-b" aria-label={t.ui("addAria", { name: tx.name })} onClick={() => onQty(p, 1)}>
-            <Plus /><span>{t.ui("addToCart")}</span>
-          </button>
-        )}
+        {/* Every product: its options and a note, or a note alone, in the same dialog */}
+        <button
+          type="button" className="card-opt" aria-haspopup="dialog" aria-describedby={`${id}-title`} onClick={() => onCustomise(p)}
+          onPointerDown={(e) => { if (e.pointerType !== "mouse") e.currentTarget.setAttribute("data-tap", ""); }}
+          onAnimationEnd={(e) => e.currentTarget.removeAttribute("data-tap")}
+        >
+          {t.ui("customize")}
+        </button>
       </div>
-      <div className="card-links">
+      <div className="card-act">
         {/* Both labels share one cell, so the button is as wide as the longer and never shifts when it flips */}
         <button ref={toggle} type="button" className="card-more card-dt" aria-expanded={open} aria-controls={shown ? id : undefined} aria-describedby={`${id}-title`} onClick={() => (open ? close() : onOpen(p.id))}>
           <span aria-hidden={open || undefined}>{t.ui("viewDetails")}</span>
           <span aria-hidden={!open || undefined}>{t.ui("closeDetails")}</span>
         </button>
-        <button type="button" className="card-more card-opt" aria-haspopup="dialog" aria-describedby={`${id}-title`} onClick={() => onCustomise(p)}>
-          {opts.length ? t.ui("customize") : t.ui("comment")}
-        </button>
+        {/* Add, or − qty +, in a slot as wide as the stepper: changing one for the other moves nothing */}
+        <div className="card-qty">
+          {qty > 0 ? (
+            <Stepper name={tx.name} qty={qty} onChange={(q) => onQty(p, q)} t={t} />
+          ) : (
+            <button type="button" className="add-b" aria-label={t.ui("addAria", { name: tx.name })} onClick={() => onQty(p, 1)}>
+              <Plus /><span>{t.ui("addToCart")}</span>
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

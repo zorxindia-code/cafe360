@@ -128,8 +128,8 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   const subnav = useRef<HTMLUListElement>(null);
   const cats = useRef<HTMLDivElement>(null);
   const urlTimer = useRef(0);
-  // The bar stays out while the page glides to a choice made in it, until about this time
-  const held = useRef({ until: 0, last: 0 });
+  // The bar stays out while the page glides to a choice made in it: until it arrives, or this time at the latest
+  const held = useRef<{ until: number; to: number | null }>({ until: 0, to: null });
   const dialogs = useRef(false);
   const lines = useOrder();
 
@@ -191,9 +191,8 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   useEffect(() => () => window.clearTimeout(urlTimer.current), []);
 
   // Out with the bar, and kept out while the page moves for something chosen in it
-  const holdBar = useCallback((ms: number) => {
-    const now = performance.now();
-    held.current = { until: now + ms, last: now + ms + 1200 };
+  const holdBar = useCallback((ms: number, to: number | null = null) => {
+    held.current = { until: performance.now() + ms, to };
     bar.current?.removeAttribute("data-hide");
   }, []);
 
@@ -202,7 +201,8 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     const d = Math.abs(y - window.scrollY);
     if (d < 2) return;
     const s = instant ? 0.01 : Math.min(1.1, 0.45 + d / 5000);
-    holdBar(s * 1000 + 300);
+    // Released on arrival; the time limit only covers a glide that never gets there
+    holdBar(s * 1000 + 1500, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
     scrollToY(y, s);
   }, [holdBar]);
 
@@ -254,7 +254,18 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     spy();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+    // The bar also moves without the page scrolling (the site's bar folding or opening above it, or
+    // it coming back): measure again once it has settled
+    const el = bar.current;
+    el?.addEventListener("transitionend", on);
+    const brand = document.querySelector<HTMLElement>(".brand");
+    const mo = new MutationObserver(on);
+    if (brand) mo.observe(brand, { attributes: true, attributeFilter: ["data-nav"] });
+    return () => {
+      cancelAnimationFrame(raf); mo.disconnect();
+      window.removeEventListener("scroll", on); window.removeEventListener("resize", on);
+      el?.removeEventListener("transitionend", on);
+    };
   }, [groups]);
   useEffect(() => {
     const nav = subnav.current;
@@ -302,9 +313,12 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
       const y = Math.max(0, Math.min(window.scrollY, max)); // not the rubber band at either end
       const d = y - last;
       last = y;
-      const now = performance.now(), h = held.current;
-      // A glide keeps the bar while it lasts; still moving at its planned end, a little longer
-      if (now < h.until) { if (d) h.until = Math.min(h.last, Math.max(h.until, now + 180)); acc = 0; hide(false); return; }
+      const h = held.current;
+      if (performance.now() < h.until) {
+        if (h.to === null || Math.abs(y - h.to) > 2) { acc = 0; hide(false); return; }
+        h.until = 0; // arrived: from here the visitor's own scrolling counts
+        return;
+      }
       if (dialogs.current) { acc = 0; return; }
       const typing = document.activeElement === input.current || !!el.querySelector(":focus-visible:not(.mb-cart)");
       if (typing || lst.getBoundingClientRect().top > 0) { acc = 0; hide(false); return; }
@@ -369,6 +383,8 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   };
   const choose = (slug: string) => {
     holdBar(900); // the glide to the category starts after it renders
+    // Done typing: let go of the search box (touch screens leave it focused), so browsing can tuck the bar away again
+    if (document.activeElement === input.current) input.current?.blur();
     if (slug === cat) { if (list.current) glide(list.current); return; }
     closeIfGone(searchProducts(menu, { q, category: slug }, extra));
     writeUrl({ category: slug, q, section: "" }, true);
@@ -421,6 +437,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
             <input
               ref={input} id="menu-q" type="search" value={q} maxLength={MAX_QUERY} placeholder={t.ui("searchPlaceholder")}
               autoComplete="off" spellCheck={false} enterKeyHint="search" onChange={(e) => search(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
             />
             {q && (
               <button type="button" className="search-clear" aria-label={t.ui("clearSearch")} onClick={() => { search(""); input.current?.focus(); }}>
