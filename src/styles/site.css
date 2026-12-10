@@ -239,7 +239,6 @@
   .card-qty .step-b { width: 44px; }
 }
 .card-dt > span { grid-area: 1 / 1; }
-.card-dt[aria-expanded="true"] > span:first-child, .card-dt:not([aria-expanded="true"]) > span:last-child { visibility: hidden; }
 .card-dt::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #fff; mix-blend-mode: difference; pointer-events: none; transform: scaleX(0); transform-origin: left center; transition: transform .34s cubic-bezier(.65, 0, .35, 1); }
 [dir="rtl"] .card-dt::before { transform-origin: right center; }
 .card-dt:active::before, .card-dt[aria-expanded="true"]::before { transform: none; }
@@ -260,23 +259,15 @@
 .step-lg { height: 44px; } .step-lg .step-b { width: 44px; }
 @media (hover: hover) { .step-b:not(:disabled):hover { background: var(--c-grey); } }
 @container (max-width: 205px) { .add-b { width: 36px; padding: 0; justify-content: center; } .add-b span { display: none; } .step-b { width: 30px; } }
-/* Menu page products (MenuCard): the details rise over the photo inside its own tile, so neither the
-   card nor its neighbours move. Sizes follow the card's width (cqi), so they suit any column count. */
+/* Menu page products (MenuCard): the photo, like View Details, opens the product in full (ProductDialog).
+   Sizes follow the card's width (cqi), so they suit any column count. */
 .mc .card-img { cursor: pointer; }
 /* A cropped glass taller than its tile shrinks to fit, still standing on the bottom edge, instead of losing its rim */
 .mc .cutout.is-rise { max-height: 94%; object-fit: contain; object-position: 50% 100%; }
-.mc-photo { position: absolute; inset: 0; }
+.mc-photo { position: absolute; inset: 0; cursor: pointer; }
 @media (hover: hover) { .mc-photo:hover .cutout { transform: scale(1.06); } }
 .mc-badge { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 1; padding: 3px 8px; background: #000; color: #fff; font-size: 12px; font-weight: var(--w-bold); pointer-events: none; }
 /* 1px past the tile's top and bottom (which crops it), so no part-pixel row of photo shows at the edges */
-.mc-panel { --pad: clamp(10px, 4.4cqi, 22px); --x: clamp(28px, 8cqi, 36px); position: absolute; inset: -1px 0; z-index: 2; color: #000; cursor: auto; clip-path: inset(100% 0 0 0); visibility: hidden; }
-.mc-body { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--pad); font-size: clamp(12px, 3.3cqi, 15px); line-height: 1.4; scrollbar-width: thin; }
-.mc-body:focus-visible { outline-offset: -4px; }
-.mc-body[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); }
-.mc-cat { font-size: .8em; text-transform: uppercase; letter-spacing: .04em; padding-inline-end: calc(var(--x) + 6px); }
-.mc-name { font-family: var(--font); font-weight: var(--w-black); text-transform: uppercase; line-height: .92; letter-spacing: -.02em; font-size: clamp(16px, 6.4cqi, 32px); margin: .3em 0 .35em; padding-inline-end: calc(var(--x) + 6px); text-wrap: balance; }
-.mc-price { font-weight: var(--w-bold); } .mc-price span { font-weight: var(--w-text); }
-.mc-price { margin-top: .3em; }
 .mc-sec { border-top: 1px solid #000; margin-top: .75em; padding-top: .5em; }
 .mc-sec h4 { font-size: .78em; font-weight: var(--w-bold); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25em; }
 .mc-sec h4 span { font-weight: var(--w-text); text-transform: none; letter-spacing: 0; }
@@ -299,10 +290,6 @@
   .mc-facts > div:last-child { border-bottom: 0; }
   .mc-facts dd b { font-size: 1.3em; }
 }
-.mc-x { position: absolute; top: 8px; inset-inline-end: 8px; width: var(--x); height: var(--x); display: grid; place-items: center; background: #000; color: #fff; cursor: pointer; }
-.mc-x::after { content: ""; position: absolute; inset: -8px; }
-.mc-x svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2.4; }
-.mc-x:focus-visible { outline-offset: 2px; }
 
 /* WE ARE (WeAre): held in place while the word changes in its mask, the icon changes and the
    description follows; WE ARE and FRIENDLY stay put. The composition is centred both ways in the area
@@ -509,7 +496,7 @@ html:has(.brand:is([data-nav="collapsed"], [data-nav="footer"])) [dir="rtl"] .me
 .menu-sec-h:focus:not(:focus-visible) { outline: none; }
 .menu-sec-cat { font-size: 13px; line-height: 1.2; letter-spacing: .05em; font-weight: var(--w-bold); }
 /* Scripts that join their letters, or stack marks above and below, keep normal spacing and line height */
-.menu-app:is(:lang(ar), :lang(hi), :lang(ml)) :is(.display, .menu-sec-h, .mc-name, .sheet-name, .cart-title) { letter-spacing: 0; line-height: 1.25; }
+.menu-app:is(:lang(ar), :lang(hi), :lang(ml)) :is(.display, .menu-sec-h, .sheet-name, .cart-title) { letter-spacing: 0; line-height: 1.25; }
 .menu-app:is(:lang(ar), :lang(hi), :lang(ml)) .menu-sec-cat { letter-spacing: 0; }
 /* Dialogs: options and note (ItemDialog), the order (CartDrawer), languages (LanguageDialog) */
 .sheet, .cart-d { padding: 0; border: 2px solid #000; background: #fff; color: #000; }
@@ -804,7 +791,6 @@ html:has(main.page-menu:not([style*="display: none"])) .skip { background: #fff;
 .page-menu .card-nutri { color: var(--dim); }
 .page-menu .card-dt { background: #000; color: #fff; border-color: #fff; }
 /* Over a pastel photo tile the details keep black type and a black focus ring */
-html:has(main.page-menu:not([style*="display: none"])) .page .mc-panel :focus-visible { outline-color: #000; }
 .page-menu .step { background: #000; border-color: #fff; }
 /* Options, note, cart, languages */
 .page-menu :is(.opt-i span, .lang-list button) { border-color: #fff; }
@@ -817,4 +803,51 @@ html:has(main.page-menu:not([style*="display: none"])) .page .mc-panel :focus-vi
   .page-menu :is(.step-b:not(:disabled), .search-clear, .mb-lang):hover { background: #fff; color: #000; }
   .page-menu .search-clear:hover svg { stroke: #000; }
   .page-menu .opt-i input:not(:checked):hover + span, .page-menu .lang-list button:not([aria-current]):hover { background: #000; box-shadow: inset 0 0 0 2px #fff; }
+}
+
+/* Menu, rounded (after the PRESS'D reference): cards and dialogs softly rounded, the photo's tile a
+   little less, every control a pill. Colours, type and layout as they were. */
+.page-menu { --r-card: 18px; --r-tile: 12px; --r-dlg: 22px; }
+.page-menu .mc { border-radius: var(--r-card); }
+.page-menu .card-img { border-radius: var(--r-tile); }
+.page-menu :is(.search input, .chips button, .mb-lang, .mb-cart, .card-dt, .add-b, .step, .btn, .opt-i span) { border-radius: 999px; }
+.page-menu :is(.card-dt, .step, .chips.chips-fill button) { overflow: hidden; }
+/* The fills that wipe across View Details and the category buttons, and their rings, take the pill's
+   own shape, and stay inside it at every point of the wipe, either way */
+.page-menu :is(.card-dt, .chips.chips-fill button)::before, .page-menu :is(.card-dt, .chips.chips-fill button)::after { border-radius: inherit; }
+.page-menu .sheet-x { border-radius: 50%; }
+.page-menu .lang-list button { border-radius: 14px; }
+.page-menu .mc-facts > div, .page-menu .mc-est { border-radius: 8px; }
+.page-menu .sheet { border-radius: var(--r-dlg); overflow: hidden; }
+.page-menu .cart-d { border-start-start-radius: var(--r-dlg); border-end-start-radius: var(--r-dlg); }
+.page-menu .sheet textarea { border-radius: 12px; }
+
+/* View More: the product in full. Photo on its tile on one side, the information on the other,
+   Customize and Add to Order at the foot; stacked on narrow screens with the information scrolling. */
+.pd { width: min(1080px, calc(100vw - 32px)); max-height: min(90svh, 760px); }
+.pd-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: min(90svh, 760px); }
+.pd-img { position: relative; min-height: 0; }
+.pd .sheet-x { z-index: 3; } /* first in the dialog for the focus, but above the photo */
+.pd-img .cutout { max-width: 82%; max-height: 82%; }
+.pd-info { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.pd-body { container-type: inline-size; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(20px, 3vw, 36px); padding-inline-end: 72px; font-size: 15px; line-height: 1.45; }
+.pd-title { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-top: 4px; }
+.pd .sheet-name { margin-top: 0; font-size: clamp(26px, 3.2vw, 40px); }
+.pd-price { font-weight: var(--w-black); font-size: 20px; white-space: nowrap; } .pd-price span { font-weight: var(--w-text); font-size: .75em; }
+.pd-desc { margin-top: 10px; color: var(--dim, #bdbdbd); }
+.pd .mc-sec { border-top-color: rgb(255 255 255 / .22); margin-top: 18px; padding-top: 14px; }
+.pd .mc-facts > div { border-color: rgb(255 255 255 / .3); }
+.pd-list { list-style: disc; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; margin: 4px 0 0; padding-inline-start: 1.1em; font-weight: var(--w-bold); }
+.pd-foot { flex: none; display: flex; gap: 10px; padding: 14px clamp(20px, 3vw, 36px) 18px; border-top: 1px solid rgb(255 255 255 / .22); }
+.pd-foot .btn { min-height: 48px; padding: 0 18px; white-space: nowrap; }
+.pd .mc-facts { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.pd-opt { flex: none; background: #000 !important; color: #fff !important; }
+.pd-add { flex: 1; gap: 8px; } .pd-add svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+@media (hover: hover) { .pd-opt:hover { background: #fff !important; color: #000 !important; } }
+@media (max-width: 760px) {
+  .pd { max-height: 92svh; }
+  .pd-in { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: auto; max-height: 92svh; }
+  .pd-img { aspect-ratio: 4 / 3; max-height: 34svh; width: 100%; }
+  .pd-body { padding-inline-end: clamp(20px, 3vw, 36px); }
+  .pd-list { grid-template-columns: 1fr; }
 }

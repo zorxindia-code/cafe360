@@ -16,6 +16,7 @@ import { order, useOrder } from "@/lib/order/store";
 import MenuCard from "./MenuCard";
 import CartDrawer from "./CartDrawer";
 import ItemDialog, { type ItemTarget } from "./ItemDialog";
+import ProductDialog, { type MoreTarget } from "./ProductDialog";
 import LanguageDialog from "./LanguageDialog";
 import { useEdges } from "./useEdges";
 
@@ -112,8 +113,6 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   // A search in the address arrives just after hydration
   const [asked, setAsked] = useState(url.q);
   if (asked !== url.q) { setAsked(url.q); if (url.q) setQ(url.q); }
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [closing, setClosing] = useState<readonly string[]>([]);
   const [server, setServer] = useState<{ key: string; list: Product[] } | null>(null);
   const [failed, setFailed] = useState("");
   const [active, setActive] = useState("");
@@ -122,6 +121,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   const [cartOpen, setCartOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [item, setItem] = useState<ItemTarget | null>(null);
+  const [more, setMore] = useState<MoreTarget | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -181,7 +181,6 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
           const unique = [...new Map(data.products.map((x) => [x.id, x])).values()];
           const next = unique.map((x) => known.get(x.id)).filter((p): p is Product => !!p);
           setServer({ key: `${cat}|${query}|${code}`, list: next });
-          setOpenId((id) => (id && !next.some((p) => p.id === id) ? null : id));
         })
         .catch(() => { if (!ask.signal.aborted) setFailed(`${cat}|${query}|${code}`); });
     }, WAIT);
@@ -297,7 +296,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
    * the keyboard is in it, or while a dialog is open; nor before the products reach the top, so it
    * never leaves a gap. It slides (a transform): nothing below it moves.
    */
-  useEffect(() => { dialogs.current = cartOpen || langOpen || !!item; });
+  useEffect(() => { dialogs.current = cartOpen || langOpen || !!item || !!more; });
   useEffect(() => {
     const el = bar.current, lst = list.current;
     if (!el || !lst) return;
@@ -353,18 +352,6 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     };
   }, []);
 
-  // Escape closes the open details, wherever the focus is (the cards handle it from inside)
-  useEffect(() => {
-    if (!openId) return;
-    const press = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || e.target instanceof HTMLInputElement || document.documentElement.hasAttribute("data-menu") || document.querySelector("dialog[open]")) return;
-      setClosing((c) => [...c.filter((x) => x !== openId), openId]);
-      setOpenId(null);
-    };
-    document.addEventListener("keydown", press);
-    return () => document.removeEventListener("keydown", press);
-  }, [openId]);
-
   // Products that join the list (another search, another category) rise in gently
   const ids = found.map((p) => p.id).join(" ");
   const shownBefore = useRef<string | null>(null);
@@ -378,13 +365,8 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     if (fresh.length) gsap.fromTo(fresh.slice(0, 12), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out", stagger: 0.035, clearProps: "opacity,visibility,transform" });
   }, [ids]);
 
-  // A product that leaves the list takes its open details with it
-  const closeIfGone = (next: readonly Product[]) => {
-    if (openId && !next.some((p) => p.id === openId)) setOpenId(null);
-  };
   const search = (value: string) => {
     setQ(value);
-    closeIfGone(searchProducts(menu, { q: value, category: cat }, extra));
     window.clearTimeout(urlTimer.current);
     urlTimer.current = window.setTimeout(() => writeUrl({ q: value, section: "" }), WAIT);
     // Typing further down the page brings the results' start back under the bar
@@ -398,7 +380,6 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     // Done typing: let go of the search box (touch screens leave it focused), so browsing can tuck the bar away again
     if (document.activeElement === input.current) input.current?.blur();
     if (slug === cat) { if (list.current) glide(list.current); return; }
-    closeIfGone(searchProducts(menu, { q, category: slug }, extra));
     writeUrl({ category: slug, q, section: "" }, true);
   };
   const goSection = (id: string) => {
@@ -411,23 +392,15 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
     el.querySelector<HTMLElement>(".menu-sec-h")?.focus({ preventScroll: true });
   };
 
-  const openRef = useRef(openId);
-  useEffect(() => { openRef.current = openId; });
-  const openCard = useCallback((id: string) => {
-    const was = openRef.current;
-    if (id === was) return;
-    setClosing((c) => (was ? [...c.filter((x) => x !== was && x !== id), was] : c.filter((x) => x !== id)));
-    setOpenId(id);
-  }, []);
-  const closeCard = useCallback((id: string) => {
-    if (id !== openRef.current) return;
-    setClosing((c) => [...c.filter((x) => x !== id), id]);
-    setOpenId(null);
-  }, []);
-  const closed = useCallback((id: string) => setClosing((c) => c.filter((x) => x !== id)), []);
   const setPlain = useCallback((p: Product, n: number) => order.setPlain(p.id, n), []);
   const customise = useCallback((p: Product) => setItem({ product: p }), []);
   const closeItem = useCallback(() => setItem(null), []);
+  const openMore = useCallback((p: Product, tile: string) => setMore({ product: p, tile }), []);
+  const closeMore = useCallback(() => setMore(null), []);
+  // Add to Order in the dialog: one more of the standard product, exactly as the card's Add does
+  const plainRef = useRef(counts.plain);
+  useEffect(() => { plainRef.current = counts.plain; });
+  const addOne = useCallback((p: Product) => order.setPlain(p.id, (plainRef.current.get(p.id) ?? 0) + 1), []);
   const closeCart = useCallback(() => setCartOpen(false), []);
   const closeLang = useCallback(() => setLangOpen(false), []);
 
@@ -503,14 +476,11 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
               </h2>
               <div className="cards">
                 {g.products.map((p) => {
-                  // The details take the category's colour, or white where the tile already has it
                   const tile = `--c-${tileTone(index++)}`;
-                  const own = paletteVar(colourOf(p.categorySlug));
                   return (
                     <MenuCard
-                      key={p.id} product={p} t={t} tile={`var(${tile})`} tone={own === tile ? "var(--c-white)" : `var(${own})`}
-                      open={p.id === openId} closing={closing.includes(p.id)} onOpen={openCard} onClose={closeCard} onClosed={closed}
-                      qty={counts.plain.get(p.id) ?? 0} inOrder={counts.all.get(p.id) ?? 0} onQty={setPlain} onCustomise={customise}
+                      key={p.id} product={p} t={t} tile={`var(${tile})`}
+                      qty={counts.plain.get(p.id) ?? 0} inOrder={counts.all.get(p.id) ?? 0} onQty={setPlain} onCustomise={customise} onMore={openMore}
                     />
                   );
                 })}
@@ -530,6 +500,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
       </div>
 
       <ItemDialog target={item} onClose={closeItem} />
+      <ProductDialog target={more} onClose={closeMore} onCustomise={customise} onAdd={addOne} />
       <CartDrawer open={cartOpen} onClose={closeCart} onEdit={setItem} />
       <LanguageDialog open={langOpen} onClose={closeLang} />
     </div>
