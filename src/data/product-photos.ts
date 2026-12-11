@@ -771,5 +771,497 @@ export const productPhotos: Record<string, ProductPhoto> = {
   "h": 638,
   "rise": false,
   "smallW": 440
+ },
+ "/images/menu/ai/ginger-tisane-tea.webp": {
+  "w": 795,
+  "h": 599,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/ginger-iced-tea.webp": {
+  "w": 661,
+  "h": 527,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/passion-fruit-iced-tea.webp": {
+  "w": 663,
+  "h": 529,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/peach-iced-tea.webp": {
+  "w": 660,
+  "h": 527,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/blue-lagoon-mojito.webp": {
+  "w": 474,
+  "h": 563,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/blueberry-mojito.webp": {
+  "w": 472,
+  "h": 567,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/strawberry-mojito.webp": {
+  "w": 472,
+  "h": 568,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/classic-mojito.webp": {
+  "w": 472,
+  "h": 564,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/fresh-mint-lemonade.webp": {
+  "w": 490,
+  "h": 459,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/immunity-booster.webp": {
+  "w": 481,
+  "h": 464,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/incredible-hulk.webp": {
+  "w": 485,
+  "h": 465,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/the-shield.webp": {
+  "w": 486,
+  "h": 464,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/piccolo.webp": {
+  "w": 318,
+  "h": 401,
+  "rise": false,
+  "smallW": 318
+ },
+ "/images/menu/ai/v60.webp": {
+  "w": 523,
+  "h": 430,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/expresso.webp": {
+  "w": 512,
+  "h": 404,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/hot-matcha-latte.webp": {
+  "w": 500,
+  "h": 402,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/macchiato.webp": {
+  "w": 502,
+  "h": 391,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/mochaccino.webp": {
+  "w": 499,
+  "h": 403,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/iced-americano.webp": {
+  "w": 489,
+  "h": 478,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/raspberry-cano.webp": {
+  "w": 485,
+  "h": 482,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/ice-latte.webp": {
+  "w": 489,
+  "h": 468,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/iced-matcha-latte.webp": {
+  "w": 491,
+  "h": 482,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/carrot.webp": {
+  "w": 474,
+  "h": 429,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/green-apple.webp": {
+  "w": 473,
+  "h": 431,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/orange.webp": {
+  "w": 473,
+  "h": 431,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/watermelon.webp": {
+  "w": 473,
+  "h": 431,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/perrier-sparkling-water-with-lemon.webp": {
+  "w": 841,
+  "h": 900,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/americano.webp": {
+  "w": 503,
+  "h": 401,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/cappuccino.webp": {
+  "w": 503,
+  "h": 407,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/cafe-latte.webp": {
+  "w": 504,
+  "h": 405,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/spanish-latte.webp": {
+  "w": 504,
+  "h": 409,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/passion-fruit-mojito.webp": {
+  "w": 741,
+  "h": 900,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/caramel-frappe.webp": {
+  "w": 498,
+  "h": 481,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/matcha-frappe.webp": {
+  "w": 498,
+  "h": 483,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/mocha-frappe.webp": {
+  "w": 498,
+  "h": 508,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/press-d-frappe.webp": {
+  "w": 496,
+  "h": 505,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/rubby-antioxidant-blend.webp": {
+  "w": 592,
+  "h": 565,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/strawberry-fusion.webp": {
+  "w": 597,
+  "h": 549,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/smoothies-build-your-own.webp": {
+  "w": 596,
+  "h": 558,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/power-protein.webp": {
+  "w": 608,
+  "h": 585,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/ice-and-shake.webp": {
+  "w": 607,
+  "h": 585,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/build-your-own.webp": {
+  "w": 602,
+  "h": 588,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/energy-booster.webp": {
+  "w": 497,
+  "h": 485,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/green-machine.webp": {
+  "w": 479,
+  "h": 484,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/mango-mania.webp": {
+  "w": 479,
+  "h": 484,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/pina-colada.webp": {
+  "w": 480,
+  "h": 485,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/cookies-cream.webp": {
+  "w": 484,
+  "h": 498,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/dates-me.webp": {
+  "w": 485,
+  "h": 498,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/pb-j.webp": {
+  "w": 485,
+  "h": 498,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/rumble-in-the-jungle.webp": {
+  "w": 484,
+  "h": 498,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/iced-spanish-latte.webp": {
+  "w": 618,
+  "h": 566,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/cold-drip-coffee.webp": {
+  "w": 497,
+  "h": 585,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/iced-v60.webp": {
+  "w": 697,
+  "h": 546,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/perrier-sparkling-water.webp": {
+  "w": 313,
+  "h": 900,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/detox-me-later-glow-bowl.webp": {
+  "w": 574,
+  "h": 585,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/tropical-glow-bowl.webp": {
+  "w": 589,
+  "h": 581,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/watermelon-feta.webp": {
+  "w": 582,
+  "h": 575,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/c4-energy-drink.webp": {
+  "w": 900,
+  "h": 591,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/acai-bowl.webp": {
+  "w": 484,
+  "h": 449,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/blue-crash-bowl.webp": {
+  "w": 484,
+  "h": 451,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/mystic-matcha-bowl.webp": {
+  "w": 485,
+  "h": 454,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/green-dream-bowl.webp": {
+  "w": 493,
+  "h": 456,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/blood-sugar-level.webp": {
+  "w": 476,
+  "h": 460,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/chicken-ceasar.webp": {
+  "w": 484,
+  "h": 465,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/colon-cleaning.webp": {
+  "w": 479,
+  "h": 465,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/flat-stomach.webp": {
+  "w": 484,
+  "h": 465,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/banana-bread.webp": {
+  "w": 505,
+  "h": 412,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/blueberry-muffin.webp": {
+  "w": 502,
+  "h": 450,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/brownies.webp": {
+  "w": 504,
+  "h": 411,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/chocolate-muffin.webp": {
+  "w": 504,
+  "h": 469,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/nutella-pancake.webp": {
+  "w": 495,
+  "h": 488,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/berries-pancake.webp": {
+  "w": 500,
+  "h": 490,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/classic-pancake.webp": {
+  "w": 499,
+  "h": 489,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/french-toast.webp": {
+  "w": 500,
+  "h": 490,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/tabbouloleh-salad.webp": {
+  "w": 697,
+  "h": 675,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/triple-berries-salad.webp": {
+  "w": 698,
+  "h": 675,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/pistachio-pancake.webp": {
+  "w": 900,
+  "h": 749,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/evian-water.webp": {
+  "w": 306,
+  "h": 900,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/avacado-toast-with-poached-eggs.webp": {
+  "w": 620,
+  "h": 534,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/avacado-toast-with-salmon.webp": {
+  "w": 637,
+  "h": 543,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/avacado-toast-with-green-olives.webp": {
+  "w": 635,
+  "h": 541,
+  "rise": false,
+  "smallW": 440
+ },
+ "/images/menu/ai/vitamin-well-upgrade.webp": {
+  "w": 284,
+  "h": 900,
+  "rise": false,
+  "smallW": 430
  }
 };

@@ -23,7 +23,7 @@ export const products: Product[] = [
     "description": "Creamy avocado toast topped with poached eggs and served with a fresh garden salad",
     "price": 41,
     "currency": "AED",
-    "image": "/images/menu/avacado-toast-poached-eggs-f2-black.webp",
+    "image": "/images/menu/ai/avacado-toast-with-poached-eggs.webp",
     "ingredients": [
       "Sourdough bread",
       "2 eggs",
@@ -54,7 +54,7 @@ export const products: Product[] = [
     "description": "Creamy avocado toast topped with salmon and served with a fresh garden salad",
     "price": 49,
     "currency": "AED",
-    "image": "/images/menu/avacado-toast-salmon-f1-black.webp",
+    "image": "/images/menu/ai/avacado-toast-with-salmon.webp",
     "ingredients": [
       "Sourdough bread",
       "Smoked salmon",
@@ -86,7 +86,7 @@ export const products: Product[] = [
     "description": "Avocado toast with green olives, served with a fresh garden salad",
     "price": 41,
     "currency": "AED",
-    "image": "/images/menu/avacado-toasted-poached-egg-f3-black.webp",
+    "image": "/images/menu/ai/avacado-toast-with-green-olives.webp",
     "ingredients": [
       "Sourdough bread",
       "Green olives",
@@ -117,7 +117,7 @@ export const products: Product[] = [
     "description": "Açaí topped with banana, berries, granola and peanut butter",
     "price": 46,
     "currency": "AED",
-    "image": "/images/menu/bowl-acai-new-black.webp",
+    "image": "/images/menu/ai/acai-bowl.webp",
     "ingredients": [
       "Acai puree",
       "Banana",
@@ -142,7 +142,7 @@ export const products: Product[] = [
     "description": "A vibrant blue smoothie bowl with mango, banana, berries and granola",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-blue-crash-black.webp",
+    "image": "/images/menu/ai/blue-crash-bowl.webp",
     "ingredients": [
       "Greek yogurt",
       "Blue spirulina",
@@ -168,7 +168,7 @@ export const products: Product[] = [
     "description": "A berry smoothie bowl with avocado, banana, cucumber and granola",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-mystic-matcha-new-black.webp",
+    "image": "/images/menu/ai/mystic-matcha-bowl.webp",
     "ingredients": [
       "Greek yogurt",
       "Blue spirulina",
@@ -198,7 +198,7 @@ export const products: Product[] = [
     "description": "A colourful wellness bowl with fruit, vegetables, nuts and granola",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-green-dream-new-black.webp",
+    "image": "/images/menu/ai/green-dream-bowl.webp",
     "ingredients": [
       "Greek yogurt",
       "Moringa",
@@ -231,7 +231,7 @@ export const products: Product[] = [
     "description": "A pink smoothie bowl topped with tropical fruit, berries and pomegranate",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-detox-glow-new.webp",
+    "image": "/images/menu/ai/detox-me-later-glow-bowl.webp",
     "ingredients": [
       "Greek yogurt",
       "Pink matcha",
@@ -261,7 +261,7 @@ export const products: Product[] = [
     "description": "A tropical green bowl with avocado, mango, pineapple and berries",
     "price": 44,
     "currency": "AED",
-    "image": "/images/menu/bowl-tropical-glow-new-black.webp",
+    "image": "/images/menu/ai/tropical-glow-bowl.webp",
     "ingredients": [
       "Greek yogurt",
       "Avocado",
@@ -291,7 +291,7 @@ export const products: Product[] = [
     "description": "Fresh watermelon, feta, chia seeds and mint",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/bowl-watermelon-feta-new.webp",
+    "image": "/images/menu/ai/watermelon-feta.webp",
     "ingredients": [
       "Watermelon",
       "Feta cheese",
@@ -317,7 +317,7 @@ export const products: Product[] = [
     "description": "Chickpeas, avocado, cucumber, tomatoes, radish and olives",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/salad-blood-sugar-level.webp",
+    "image": "/images/menu/ai/blood-sugar-level.webp",
     "ingredients": [
       "Chickpeas",
       "Cucumber",
@@ -351,7 +351,7 @@ export const products: Product[] = [
     "description": "Grilled chicken, avocado, baby gem, parmesan and croutons",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/salad-chicken-ceasar.webp",
+    "image": "/images/menu/ai/chicken-ceasar.webp",
     "ingredients": [
       "Lettuce",
       "Grilled chicken",
@@ -379,7 +379,7 @@ export const products: Product[] = [
     "description": "Beetroot, carrot and cabbage in a bright citrus dressing",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/salad-colon-cleaning.webp",
+    "image": "/images/menu/ai/colon-cleaning.webp",
     "ingredients": [
       "Carrot",
       "Beetroot",
@@ -407,7 +407,7 @@ export const products: Product[] = [
     "description": "Green peas, cucumber and red cabbage with fresh herbs",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/salad-flat-stomach.webp",
+    "image": "/images/menu/ai/flat-stomach.webp",
     "ingredients": [
       "Red cabbage",
       "Green peas",
@@ -437,7 +437,7 @@ export const products: Product[] = [
     "description": "Couscous, cucumber, tomato, herbs and red onion",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/salad-tabbouloleh.webp",
+    "image": "/images/menu/ai/tabbouloleh-salad.webp",
     "ingredients": [
       "Bulgur wheat",
       "Cherry tomatoes",
@@ -465,7 +465,7 @@ export const products: Product[] = [
     "description": "Spinach, strawberries, blueberries, blackberries and feta",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/salad-triple-berries-black.webp",
+    "image": "/images/menu/ai/triple-berries-salad.webp",
     "ingredients": [
       "Baby spinach",
       "Homemade granola",
@@ -491,7 +491,7 @@ export const products: Product[] = [
     "description": "Fluffy pancakes layered with Nutella and finished with fresh berries",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/pancake-nutella-black.webp",
+    "image": "/images/menu/ai/nutella-pancake.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -514,7 +514,7 @@ export const products: Product[] = [
     "description": "Fluffy pancakes topped with strawberries, blueberries, raspberries and blackberries",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/pancake-berries-black.webp",
+    "image": "/images/menu/ai/berries-pancake.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -537,7 +537,7 @@ export const products: Product[] = [
     "description": "Classic fluffy pancakes finished with cream, berries and a touch of syrup",
     "price": 27,
     "currency": "AED",
-    "image": "/images/menu/pancake-classic.webp",
+    "image": "/images/menu/ai/classic-pancake.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -560,7 +560,7 @@ export const products: Product[] = [
     "description": "Golden French toast served with banana, cream and fresh berries",
     "price": 46,
     "currency": "AED",
-    "image": "/images/menu/pancake-french-toast-black.webp",
+    "image": "/images/menu/ai/french-toast.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -583,7 +583,7 @@ export const products: Product[] = [
     "description": "Fluffy pancakes topped with pistachio cream, crushed pistachios and fresh fruit",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/pancake-pistachio-black.webp",
+    "image": "/images/menu/ai/pistachio-pancake.webp",
     "ingredients": [
       "Greek yogurt cream"
     ],
@@ -606,7 +606,7 @@ export const products: Product[] = [
     "description": "A soft, moist slice of classic banana bread",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-banana-cake-black.webp",
+    "image": "/images/menu/ai/banana-bread.webp",
     "nutrition": {
       "calories": 290,
       "protein": 4,
@@ -626,7 +626,7 @@ export const products: Product[] = [
     "description": "A tender muffin baked with juicy blueberries",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-blueberry-muffin-black.webp",
+    "image": "/images/menu/ai/blueberry-muffin.webp",
     "nutrition": {
       "calories": 370,
       "protein": 5,
@@ -646,7 +646,7 @@ export const products: Product[] = [
     "description": "A rich, fudgy chocolate brownie",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-brownies-black.webp",
+    "image": "/images/menu/ai/brownies.webp",
     "nutrition": {
       "calories": 355,
       "protein": 4,
@@ -666,7 +666,7 @@ export const products: Product[] = [
     "description": "A soft chocolate muffin with a deeply cocoa-rich finish",
     "price": 16,
     "currency": "AED",
-    "image": "/images/menu/pastry-chocolate-muffin-black.webp",
+    "image": "/images/menu/ai/chocolate-muffin.webp",
     "nutrition": {
       "calories": 425,
       "protein": 6,
@@ -686,7 +686,7 @@ export const products: Product[] = [
     "description": "Espresso lengthened with hot water for a smooth, bold cup",
     "price": 19,
     "currency": "AED",
-    "image": "/images/menu/hot-americano-black.webp",
+    "image": "/images/menu/ai/americano.webp",
     "nutrition": {
       "calories": 5,
       "protein": 0,
@@ -706,7 +706,7 @@ export const products: Product[] = [
     "description": "Espresso with silky steamed milk and a smooth foam finish",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-cappuccino-flat-white-black.webp",
+    "image": "/images/menu/ai/cappuccino.webp",
     "nutrition": {
       "calories": 115,
       "protein": 6,
@@ -726,7 +726,7 @@ export const products: Product[] = [
     "description": "Espresso marked with silky milk and a smooth foam finish",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-cappuccino-macchiato-black.webp",
+    "image": "/images/menu/ai/cafe-latte.webp",
     "nutrition": {
       "calories": 170,
       "protein": 9,
@@ -746,7 +746,7 @@ export const products: Product[] = [
     "description": "Espresso balanced with warm, lightly textured milk",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/hot-cappuccino-cortado-black.webp",
+    "image": "/images/menu/ai/spanish-latte.webp",
     "nutrition": {
       "calories": 245,
       "protein": 9,
@@ -766,7 +766,7 @@ export const products: Product[] = [
     "description": "A rich, full-bodied single shot",
     "price": 17,
     "currency": "AED",
-    "image": "/images/menu/hot-expresso.webp",
+    "image": "/images/menu/ai/expresso.webp",
     "nutrition": {
       "calories": 3,
       "protein": 0.1,
@@ -786,7 +786,7 @@ export const products: Product[] = [
     "description": "Matcha whisked with smooth steamed milk",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/hot-matcha-latte-black.webp",
+    "image": "/images/menu/ai/hot-matcha-latte.webp",
     "ingredients": [
       "Matcha green tea",
       "Steamed milk and froth"
@@ -810,7 +810,7 @@ export const products: Product[] = [
     "description": "A shot of espresso marked with a spoonful of milk foam",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-macchiato-black.webp",
+    "image": "/images/menu/ai/macchiato.webp",
     "nutrition": {
       "calories": 15,
       "protein": 1,
@@ -830,7 +830,7 @@ export const products: Product[] = [
     "description": "Espresso, chocolate and silky steamed milk",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/hot-mochaccino-black.webp",
+    "image": "/images/menu/ai/mochaccino.webp",
     "ingredients": [
       "Single shot espresso",
       "Chocolate",
@@ -896,7 +896,7 @@ export const products: Product[] = [
     "description": "A short espresso softened with smooth steamed milk",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-piccolo-glass.webp",
+    "image": "/images/menu/ai/piccolo.webp",
     "nutrition": {
       "calories": 40,
       "protein": 2,
@@ -916,7 +916,7 @@ export const products: Product[] = [
     "description": "Hand-poured filter coffee with a clean, aromatic finish",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/hot-v60.webp",
+    "image": "/images/menu/ai/v60.webp",
     "ingredients": [
       "Coffee origin"
     ],
@@ -967,7 +967,7 @@ export const products: Product[] = [
     "description": "A soothing caffeine-free herbal infusion",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/hot-tisane-tea.webp",
+    "image": "/images/menu/ai/ginger-tisane-tea.webp",
     "ingredients": [
       "Ginger",
       "Lemon juice",
@@ -992,7 +992,7 @@ export const products: Product[] = [
     "description": "Double espresso poured over ice",
     "price": 19,
     "currency": "AED",
-    "image": "/images/menu/cold-iced-americano.webp",
+    "image": "/images/menu/ai/iced-americano.webp",
     "ingredients": [
       "Double shots of espresso",
       "Ice cubes and water"
@@ -1017,7 +1017,7 @@ export const products: Product[] = [
     "description": "A refreshing raspberry-infused iced Americano",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/cold-raspberry-cano.webp",
+    "image": "/images/menu/ai/raspberry-cano.webp",
     "ingredients": [
       "Double shots of espresso",
       "Raspberry syrup",
@@ -1043,7 +1043,7 @@ export const products: Product[] = [
     "description": "Espresso layered with chilled milk and served over ice",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/cold-iced-latte-black.webp",
+    "image": "/images/menu/ai/ice-latte.webp",
     "ingredients": [
       "Espresso",
       "Chilled milk",
@@ -1069,7 +1069,7 @@ export const products: Product[] = [
     "description": "Matcha shaken with chilled milk and ice",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/cold-iced-matcha-latte.webp",
+    "image": "/images/menu/ai/iced-matcha-latte.webp",
     "ingredients": [
       "Matcha green tea",
       "Ice cubes and milk"
@@ -1094,7 +1094,7 @@ export const products: Product[] = [
     "description": "Espresso, chilled milk and gentle sweetness",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/cold-iced-spanish-latte.webp",
+    "image": "/images/menu/ai/iced-spanish-latte.webp",
     "ingredients": [
       "Double shot of espresso",
       "Sweet condensed milk",
@@ -1120,7 +1120,7 @@ export const products: Product[] = [
     "description": "Slow-dripped cold coffee with a smooth, bold finish",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/cold-drip-coffee.webp",
+    "image": "/images/menu/ai/cold-drip-coffee.webp",
     "ingredients": [
       "Slow-dripped cold coffee"
     ],
@@ -1143,7 +1143,7 @@ export const products: Product[] = [
     "description": "Hand-brewed filter coffee served over ice",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/hot-iced-v60.webp",
+    "image": "/images/menu/ai/iced-v60.webp",
     "ingredients": [
       "Coffee origin",
       "Ice cubes"
@@ -1168,7 +1168,7 @@ export const products: Product[] = [
     "description": "Espresso, caramel and chilled milk blended until smooth",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/frappe-caramel.webp",
+    "image": "/images/menu/ai/caramel-frappe.webp",
     "ingredients": [
       "Double shots of espresso",
       "Caramel syrup",
@@ -1194,7 +1194,7 @@ export const products: Product[] = [
     "description": "Matcha and chilled milk blended to a creamy finish",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/frappe-matcha.webp",
+    "image": "/images/menu/ai/matcha-frappe.webp",
     "ingredients": [
       "Matcha green tea",
       "Vanilla ice cream"
@@ -1219,7 +1219,7 @@ export const products: Product[] = [
     "description": "Espresso, dark chocolate and chilled milk blended until smooth",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/frappe-mocha.webp",
+    "image": "/images/menu/ai/mocha-frappe.webp",
     "ingredients": [
       "Single shot of espresso",
       "Chocolate",
@@ -1245,7 +1245,7 @@ export const products: Product[] = [
     "description": "Our signature creamy coffee frappe",
     "price": 29,
     "currency": "AED",
-    "image": "/images/menu/frappe-classic.webp",
+    "image": "/images/menu/ai/press-d-frappe.webp",
     "ingredients": [
       "Double shots of espresso",
       "Vanilla ice cream"
@@ -1270,7 +1270,7 @@ export const products: Product[] = [
     "description": "Cookies-and-cream protein blended with chilled milk",
     "price": 38,
     "currency": "AED",
-    "image": "/images/menu/protein-shake-cookies-cream.webp",
+    "image": "/images/menu/ai/cookies-cream.webp",
     "ingredients": [
       "Chocolate",
       "Banana",
@@ -1296,7 +1296,7 @@ export const products: Product[] = [
     "description": "Dates, banana and protein blended into a naturally sweet shake",
     "price": 38,
     "currency": "AED",
-    "image": "/images/menu/protein-shake-date-me.webp",
+    "image": "/images/menu/ai/dates-me.webp",
     "ingredients": [
       "Dates fruits",
       "Banana",
@@ -1320,7 +1320,7 @@ export const products: Product[] = [
     "description": "Peanut butter, berries and protein blended until smooth",
     "price": 38,
     "currency": "AED",
-    "image": "/images/menu/protein-shake-pb-j.webp",
+    "image": "/images/menu/ai/pb-j.webp",
     "ingredients": [
       "Strawberry",
       "Raspberry",
@@ -1347,7 +1347,7 @@ export const products: Product[] = [
     "description": "A green protein blend with banana and leafy greens",
     "price": 38,
     "currency": "AED",
-    "image": "/images/menu/protein-shake-rumble-jungle.webp",
+    "image": "/images/menu/ai/rumble-in-the-jungle.webp",
     "ingredients": [
       "Avocado",
       "Broccoli",
@@ -1373,7 +1373,7 @@ export const products: Product[] = [
     "description": "A smooth, creamy protein shake made to fuel your day",
     "price": 38,
     "currency": "AED",
-    "image": "/images/menu/protein-shake-power-protein-new.webp",
+    "image": "/images/menu/ai/power-protein.webp",
     "ingredients": [
       "Acai puree",
       "Blueberries",
@@ -1398,7 +1398,7 @@ export const products: Product[] = [
     "description": "A chilled, creamy protein shake blended smooth over ice",
     "price": 26,
     "currency": "AED",
-    "image": "/images/menu/protein-shake-ice-and-shake.webp",
+    "image": "/images/menu/ai/ice-and-shake.webp",
     "customization": "milk-only"
   },
   {
@@ -1410,7 +1410,7 @@ export const products: Product[] = [
     "description": "Choose your preferred ingredients and create your own protein shake",
     "price": 38,
     "currency": "AED",
-    "image": "/images/menu/protein-shake-build-your-own.webp",
+    "image": "/images/menu/ai/build-your-own.webp",
     "ingredients": [
       "Type in the comment area your choice of three selected fruits, protein powder, and milk"
     ],
@@ -1530,7 +1530,7 @@ export const products: Product[] = [
     "description": "Mixed berries, banana and a naturally energising fruit blend",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/smoothie-energy-booster.webp",
+    "image": "/images/menu/ai/energy-booster.webp",
     "ingredients": [
       "Acai puree",
       "Banana",
@@ -1554,7 +1554,7 @@ export const products: Product[] = [
     "description": "Leafy greens, apple, banana and a fresh tropical blend",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/smoothie-green-machine.webp",
+    "image": "/images/menu/ai/green-machine.webp",
     "ingredients": [
       "Kale",
       "Broccoli",
@@ -1580,7 +1580,7 @@ export const products: Product[] = [
     "description": "Mango, banana and tropical fruit blended until smooth",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/smoothie-mango-mania.webp",
+    "image": "/images/menu/ai/mango-mania.webp",
     "ingredients": [
       "Mango",
       "Pineapple",
@@ -1603,7 +1603,7 @@ export const products: Product[] = [
     "description": "Pineapple and coconut blended into a creamy tropical smoothie",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/smoothie-pina-colada.webp",
+    "image": "/images/menu/ai/pina-colada.webp",
     "ingredients": [
       "Pineapple",
       "Coconut",
@@ -1626,7 +1626,7 @@ export const products: Product[] = [
     "description": "A deep ruby blend of antioxidant-rich fruits and berries",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/smoothie-ruby-antioxydont-blind.webp",
+    "image": "/images/menu/ai/rubby-antioxidant-blend.webp",
     "ingredients": [
       "Prunes",
       "Activated charcoal",
@@ -1648,7 +1648,7 @@ export const products: Product[] = [
     "description": "Strawberries and banana blended into a bright fruit smoothie",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/smoothie-srawberry-fusin.webp",
+    "image": "/images/menu/ai/strawberry-fusion.webp",
     "ingredients": [
       "Strawberry",
       "Mango",
@@ -1673,7 +1673,7 @@ export const products: Product[] = [
     "description": "Choose your preferred ingredients and create your own smoothie",
     "price": 32,
     "currency": "AED",
-    "image": "/images/menu/smoothie-build-your-own.webp",
+    "image": "/images/menu/ai/smoothies-build-your-own.webp",
     "ingredients": [
       "Type in the comment area your choice of three selected fruits"
     ],
@@ -1688,7 +1688,7 @@ export const products: Product[] = [
     "description": "Freshly pressed carrot juice served chilled",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/juice-carrot.webp",
+    "image": "/images/menu/ai/carrot.webp",
     "ingredients": [
       "Fresh carrot juice"
     ],
@@ -1708,7 +1708,7 @@ export const products: Product[] = [
     "description": "Crisp green apples pressed fresh to order",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/juice-green-apple.webp",
+    "image": "/images/menu/ai/green-apple.webp",
     "ingredients": [
       "Fresh green apple juice"
     ],
@@ -1728,7 +1728,7 @@ export const products: Product[] = [
     "description": "Freshly pressed orange juice served chilled",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/juice-orange.webp",
+    "image": "/images/menu/ai/orange.webp",
     "ingredients": [
       "Fresh orange juice"
     ],
@@ -1748,7 +1748,7 @@ export const products: Product[] = [
     "description": "Fresh watermelon juice served over ice",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/juice-watermelon.webp",
+    "image": "/images/menu/ai/watermelon.webp",
     "ingredients": [
       "Fresh watermelon juice"
     ],
@@ -1763,7 +1763,7 @@ export const products: Product[] = [
     "description": "Fresh lemon and mint blended into a bright, cooling drink",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/mocktail-fresh-mint-lemonade.webp",
+    "image": "/images/menu/ai/fresh-mint-lemonade.webp",
     "ingredients": [
       "Mint",
       "Lemon",
@@ -1785,7 +1785,7 @@ export const products: Product[] = [
     "description": "A vibrant citrus blend made for a refreshing lift",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/mocktail-immunity-booster.webp",
+    "image": "/images/menu/ai/immunity-booster.webp",
     "ingredients": [
       "Carrot",
       "Ginger",
@@ -1807,7 +1807,7 @@ export const products: Product[] = [
     "description": "A bold green wellness blend served chilled",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/mocktail-incredible-hulk.webp",
+    "image": "/images/menu/ai/incredible-hulk.webp",
     "ingredients": [
       "Green apple",
       "Ginger",
@@ -1831,7 +1831,7 @@ export const products: Product[] = [
     "description": "A smooth, refreshing signature wellness blend",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/mocktail-the-shield.webp",
+    "image": "/images/menu/ai/the-shield.webp",
     "ingredients": [
       "Green apple",
       "Ginger",
@@ -1855,7 +1855,7 @@ export const products: Product[] = [
     "description": "Chilled tea infused with bright, warming ginger",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/cold-ginger-ice-tea.webp",
+    "image": "/images/menu/ai/ginger-iced-tea.webp",
     "ingredients": [
       "Pre-made fruit tea",
       "Fresh ginger and lemon",
@@ -1881,7 +1881,7 @@ export const products: Product[] = [
     "description": "Chilled tea brightened with tropical passion fruit",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/cold-passion-fruit-ice-tea.webp",
+    "image": "/images/menu/ai/passion-fruit-iced-tea.webp",
     "ingredients": [
       "Pre-made fruit tea",
       "Passion syrup",
@@ -1907,7 +1907,7 @@ export const products: Product[] = [
     "description": "Smooth chilled tea with ripe peach flavour",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/cold-peach-ice-tea.webp",
+    "image": "/images/menu/ai/peach-iced-tea.webp",
     "ingredients": [
       "Pre-made fruit tea and lemon",
       "Peach syrup and ice cubes"
@@ -1932,7 +1932,7 @@ export const products: Product[] = [
     "description": "A bright citrus-mint cooler with sparkling blue lagoon flavour",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/cold-blue-lagoon-mojito.webp",
+    "image": "/images/menu/ai/blue-lagoon-mojito.webp",
     "ingredients": [
       "Fresh mint & lemon",
       "Blue Lagoon syrup"
@@ -1957,7 +1957,7 @@ export const products: Product[] = [
     "description": "Blueberry, fresh mint, citrus and sparkling soda",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/cold-blueberry-mojito.webp",
+    "image": "/images/menu/ai/blueberry-mojito.webp",
     "ingredients": [
       "Fresh mint, lemon & blueberry",
       "Blueberry syrup"
@@ -1982,7 +1982,7 @@ export const products: Product[] = [
     "description": "Strawberry, fresh mint, lime and sparkling soda",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/cold-strawberry-mojito.webp",
+    "image": "/images/menu/ai/strawberry-mojito.webp",
     "nutrition": {
       "calories": 135,
       "protein": 0,
@@ -2002,7 +2002,7 @@ export const products: Product[] = [
     "description": "Fresh lime, mint and sparkling soda",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/cold-classic-mojito.webp",
+    "image": "/images/menu/ai/classic-mojito.webp",
     "ingredients": [
       "Fresh mint and lemon",
       "Mint mojito syrup"
@@ -2027,7 +2027,7 @@ export const products: Product[] = [
     "description": "Passion fruit, fresh mint, lime and sparkling soda",
     "price": 25,
     "currency": "AED",
-    "image": "/images/menu/cold-passion-fruit-mojito.webp",
+    "image": "/images/menu/ai/passion-fruit-mojito.webp",
     "ingredients": [
       "Fresh mint, lemon & passion fruit",
       "Passion syrup"
@@ -2052,7 +2052,7 @@ export const products: Product[] = [
     "description": "Natural mineral water from the French Alps",
     "price": 12,
     "currency": "AED",
-    "image": "/images/menu/cold-evian-water.webp",
+    "image": "/images/menu/ai/evian-water.webp",
     "nutrition": {
       "calories": 0,
       "protein": 0,
@@ -2072,7 +2072,7 @@ export const products: Product[] = [
     "description": "Lemon-cactus vitamin drink with magnesium and zinc",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/cold-vitamin-well-upgrade.webp",
+    "image": "/images/menu/ai/vitamin-well-upgrade.webp",
     "customization": "none"
   },
   {
@@ -2084,7 +2084,7 @@ export const products: Product[] = [
     "description": "Zero-sugar performance energy drink",
     "price": 20,
     "currency": "AED",
-    "image": "/images/menu/cold-c4-energy-drink.webp",
+    "image": "/images/menu/ai/c4-energy-drink.webp",
     "customization": "none"
   },
   {
@@ -2096,7 +2096,7 @@ export const products: Product[] = [
     "description": "Classic Perrier natural sparkling mineral water",
     "price": 12,
     "currency": "AED",
-    "image": "/images/menu/cold-perrier-bottle.webp",
+    "image": "/images/menu/ai/perrier-sparkling-water.webp",
     "nutrition": {
       "calories": 0,
       "protein": 0,
@@ -2116,7 +2116,7 @@ export const products: Product[] = [
     "description": "Perrier sparkling water served over ice with lemon",
     "price": 12,
     "currency": "AED",
-    "image": "/images/menu/cold-perrier-glass.webp",
+    "image": "/images/menu/ai/perrier-sparkling-water-with-lemon.webp",
     "nutrition": {
       "calories": 0,
       "protein": 0,
