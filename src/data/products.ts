@@ -856,7 +856,7 @@ export const products: Product[] = [
     "description": "A short espresso softened with textured milk",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-piccolo-black.webp",
+    "image": "/images/menu/ai/cortado.webp",
     "nutrition": {
       "calories": 60,
       "protein": 3,
@@ -876,7 +876,7 @@ export const products: Product[] = [
     "description": "Velvety espresso with smooth steamed milk and a fine microfoam finish",
     "price": 24,
     "currency": "AED",
-    "image": "/images/menu/hot-piccolo-black.webp",
+    "image": "/images/menu/ai/flat-white.webp",
     "nutrition": {
       "calories": 130,
       "protein": 7,

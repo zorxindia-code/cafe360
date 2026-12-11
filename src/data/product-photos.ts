@@ -845,40 +845,40 @@ export const productPhotos: Record<string, ProductPhoto> = {
   "smallW": 440
  },
  "/images/menu/ai/piccolo.webp": {
-  "w": 318,
-  "h": 401,
+  "w": 236,
+  "h": 298,
   "rise": false,
-  "smallW": 318
+  "smallW": 236
  },
  "/images/menu/ai/v60.webp": {
-  "w": 523,
-  "h": 430,
+  "w": 388,
+  "h": 318,
   "rise": false,
-  "smallW": 440
+  "smallW": 388
  },
  "/images/menu/ai/expresso.webp": {
-  "w": 512,
-  "h": 404,
+  "w": 379,
+  "h": 302,
   "rise": false,
-  "smallW": 440
+  "smallW": 379
  },
  "/images/menu/ai/hot-matcha-latte.webp": {
-  "w": 500,
-  "h": 402,
+  "w": 368,
+  "h": 302,
   "rise": false,
-  "smallW": 440
+  "smallW": 368
  },
  "/images/menu/ai/macchiato.webp": {
-  "w": 502,
-  "h": 391,
+  "w": 374,
+  "h": 296,
   "rise": false,
-  "smallW": 440
+  "smallW": 374
  },
  "/images/menu/ai/mochaccino.webp": {
-  "w": 499,
-  "h": 403,
+  "w": 373,
+  "h": 303,
   "rise": false,
-  "smallW": 440
+  "smallW": 373
  },
  "/images/menu/ai/iced-americano.webp": {
   "w": 489,
@@ -1263,5 +1263,17 @@ export const productPhotos: Record<string, ProductPhoto> = {
   "h": 900,
   "rise": false,
   "smallW": 430
+ },
+ "/images/menu/ai/cortado.webp": {
+  "w": 356,
+  "h": 288,
+  "rise": false,
+  "smallW": 356
+ },
+ "/images/menu/ai/flat-white.webp": {
+  "w": 360,
+  "h": 288,
+  "rise": false,
+  "smallW": 360
  }
 };
