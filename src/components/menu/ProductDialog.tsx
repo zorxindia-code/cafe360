@@ -34,7 +34,7 @@ export default function ProductDialog({ target, onClose, onCustomise, onAdd }: {
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" /></svg>
           </button>
           <div className="pd-img" style={{ background: target.tile }}>
-            <Cutout product={p} sizes="(max-width: 760px) 92vw, 480px" alt={tx.name} />
+            <Cutout product={p} sizes="(max-width: 599px) 92vw, 480px" alt={tx.name} />
           </div>
           <div className="pd-info">
             <div className="pd-body">

@@ -78,6 +78,7 @@ export function textsFor(dict: Dict) {
     ui,
     category: (slug: string, fallback = "") => dict.categories[slug] ?? english.categories[slug] ?? fallback,
     subcategory: (id: string, fallback = "") => dict.subcategories[id] ?? english.subcategories[id] ?? fallback,
+    tagline: (slug: string) => dict.categoryTaglines?.[slug] ?? english.categoryTaglines?.[slug] ?? "",
     option: (group: string, name: string) => dict.customization[group]?.[optionSlug(name)] ?? name,
     product: <P extends { id: string; name: string; description: string; ingredients?: string[] }>(p: P) => {
       const t = dict.products[p.id];

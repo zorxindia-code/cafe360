@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "सभी",
   "categoriesAriaLabel": "मेन्यू श्रेणियाँ",
+  "menuLabel": "मेन्यू",
+  "categoryPrevAria": "पिछली मेन्यू श्रेणियाँ दिखाएं",
+  "categoryNextAria": "और मेन्यू श्रेणियाँ दिखाएं",
   "detailsAria": "{name} का विवरण देखें",
   "customize": "कस्टमाइज़ करें",
   "comment": "कमेंट",

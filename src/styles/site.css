@@ -821,6 +821,14 @@ html:has(main.page-menu:not([style*="display: none"])) .skip { background: #fff;
 .page-menu .sheet { border-radius: var(--r-dlg); overflow: hidden; }
 .page-menu .cart-d { border-start-start-radius: var(--r-dlg); border-end-start-radius: var(--r-dlg); }
 .page-menu .sheet textarea { border-radius: 12px; }
+/* Thin strokes: every outlined control, card and dialog on the menu takes a 1px line */
+.page-menu :is(.mc, .search input, .chips button, .mb-lang, .mb-cart, .card-dt, .add-b, .step, .btn, .opt-i span, .lang-list button, .note textarea, .sheet) { border-width: 1px; }
+.page-menu .cart-d { border-inline-start-width: 1px; }
+/* The category rows scroll sideways: each button keeps its full name at its own width
+   (overflow: hidden, which clips the wipe, would otherwise let the row squeeze them) */
+.menu-bar .mb-cats button, .mb-subs li { flex-shrink: 0; }
+.menu-bar .mb-cats button { padding-inline: 14px; }
+.mb-cats { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 
 /* View More: the product in full. Photo on its tile on one side, the information on the other,
    Customize and Add to Order at the foot; stacked on narrow screens with the information scrolling. */
@@ -844,10 +852,106 @@ html:has(main.page-menu:not([style*="display: none"])) .skip { background: #fff;
 .pd-opt { flex: none; background: #000 !important; color: #fff !important; }
 .pd-add { flex: 1; gap: 8px; } .pd-add svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; }
 @media (hover: hover) { .pd-opt:hover { background: #fff !important; color: #000 !important; } }
-@media (max-width: 760px) {
+/* Stacked only where two columns cannot fit: phones. Tablets, upright too, keep photo and details side by side */
+@media (max-width: 599px) {
   .pd { max-height: 92svh; }
   .pd-in { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: auto; max-height: 92svh; }
   .pd-img { aspect-ratio: 4 / 3; max-height: 34svh; width: 100%; }
   .pd-body { padding-inline-end: clamp(20px, 3vw, 36px); }
   .pd-list { grid-template-columns: 1fr; }
+}
+
+/* Menu cards and details, filled (after the PRESS'D reference): no outlines, one warm paper tone for
+   every card, its photo tile a shade deeper and the same for every product, black type and controls.
+   The page around them stays black. */
+.page-menu { --menu-card: #FBF8F3; --menu-tile: #F5F0E7; --menu-ink: #000; --menu-soft: #5c5750; --menu-line: rgb(0 0 0 / .12); }
+.page-menu .mc { --cp: clamp(12px, 1.3vw, 18px); padding: 0 0 var(--cp); border: 0; background: var(--menu-card); color: var(--menu-ink); }
+.page-menu .mc > :not(.card-img) { padding-inline: var(--cp); }
+.page-menu .card-img { border-radius: var(--r-card) var(--r-card) 0 0; margin-bottom: 12px; }
+html:has(main.page-menu) .page-menu .mc :focus-visible { outline-color: #000; } /* as specific as the page's white rings */
+.page-menu .mc .card-nutri { color: var(--menu-soft); }
+/* View Details: a thin black ring; its wipe fills it black (white over the paper, by difference) */
+.page-menu .mc .card-dt { background: var(--menu-card); color: #000; border-color: #000; }
+.page-menu .mc .add-b { background: #000; color: #fff; border-color: #000; }
+.page-menu .mc .step { background: transparent; border-color: #000; color: #000; }
+.page-menu .mc .step-b { color: #000; }
+@media (hover: hover) {
+  .page-menu .mc .add-b:hover { background: var(--menu-card); color: #000; }
+  .page-menu .mc .step-b:not(:disabled):hover { background: #000; color: #fff; }
+}
+/* The details: a floating paper card, photo left (about 45%), everything else right */
+.page-menu .pd { width: min(1040px, calc(100vw - 40px)); max-height: min(92svh, 780px); background: var(--menu-card); color: var(--menu-ink); border: 0; box-shadow: 0 30px 80px rgb(0 0 0 / .5); }
+.page-menu .pd-in { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); height: auto; }
+.page-menu .pd-img { min-height: min(460px, 64svh); }
+.page-menu .pd-img .cutout { max-width: 86%; max-height: 84%; }
+.page-menu .pd-info { max-height: min(92svh, 780px); }
+.page-menu .pd-body { padding: clamp(22px, 3vw, 34px); padding-inline-end: 64px; }
+.page-menu .pd-desc { color: var(--menu-soft); }
+.page-menu .pd .mc-sec { border-top-color: var(--menu-line); }
+.page-menu .pd .mc-facts > div { border-color: var(--menu-line); background: rgb(255 255 255 / .55); }
+.page-menu .pd .card-nutri, .page-menu .pd .mc-note { color: var(--menu-soft); }
+.page-menu .pd .sheet-x { background: #000; color: #fff; border-color: #000; }
+html:has(main.page-menu) .page-menu .pd :focus-visible { outline-color: #000; }
+.page-menu .pd-foot { border-top-color: var(--menu-line); }
+.page-menu .pd .pd-opt { background: transparent !important; color: #000 !important; border-color: #000; }
+.page-menu .pd .pd-add { background: #000; color: #fff; border-color: #000; }
+@media (hover: hover) {
+  .page-menu .pd .pd-opt:hover { background: #000 !important; color: #fff !important; }
+  .page-menu .pd .pd-add:hover { background: #2a2724; color: #fff; }
+}
+/* Tablets upright and other narrower two-column widths: the list in one column, a little less padding */
+@media (min-width: 600px) and (max-width: 900px) {
+  .page-menu .pd { width: calc(100vw - 32px); }
+  .page-menu .pd-img { min-height: min(400px, 56svh); }
+  .page-menu .pd-body { padding: 22px; padding-inline-end: 60px; }
+  .page-menu .pd .mc-facts { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
+@media (max-width: 599px) {
+  .page-menu .pd { width: calc(100vw - 24px); }
+  .page-menu .pd-in { grid-template-columns: 1fr; }
+  .page-menu .pd-img { min-height: 0; }
+  .page-menu .pd-info { max-height: none; min-height: 0; }
+  .page-menu .pd-body { padding-inline-end: 22px; }
+}
+
+/* Menu structure (after the PRESS'D menu, in CAFE360 black and white): the categories in one rounded
+   rail with arrows while it overflows; the bar's sections only those of the category in view, numbered;
+   each category opened by its own header, and each section by a numbered heading over a thin line */
+.menu-bar .mb-catbox { grid-area: cats; position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 4px; border: 1px solid rgb(255 255 255 / .28); border-radius: 999px; }
+.menu-bar .mb-catbox .mb-cats { flex: 1; min-width: 0; margin: 0; padding: 0; gap: 2px; }
+.page-menu .mb-catbox .chips.chips-fill button[aria-pressed] { border-color: transparent; min-height: 38px; }
+/* Over the row's faded ends, not beside it: showing or hiding one never changes the row's width */
+.mb-arrow { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); display: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #000; color: #fff; border: 1px solid rgb(255 255 255 / .28); cursor: pointer; }
+.mb-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+[dir="rtl"] .mb-arrow svg { transform: scaleX(-1); }
+.mb-arrow-prev { inset-inline-start: 6px; } .mb-arrow-next { inset-inline-end: 6px; }
+.mb-catbox:has(> .mb-cats:is([data-more="start"], [data-more="both"])) .mb-arrow-prev,
+.mb-catbox:has(> .mb-cats:is([data-more="end"], [data-more="both"])) .mb-arrow-next { display: grid; }
+@media (hover: hover) { .mb-arrow:hover { background: #fff; color: #000; } }
+.page-menu .mb-subs { margin-inline: 0; margin-top: 2px; }
+.page-menu :is(.mb-subs, .menu-cat-subs) ul { list-style: none; margin: 0; display: flex; gap: 4px; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid rgb(255 255 255 / .2); border-radius: 999px; width: max-content; max-width: 100%; }
+.menu-cat-subs ul::-webkit-scrollbar { display: none; }
+.page-menu :is(.mb-subs, .menu-cat-subs) li { flex-shrink: 0; }
+.page-menu :is(.mb-subs, .menu-cat-subs) button { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 5px; border: 0; border-radius: 999px; background: transparent; color: var(--dim); font-size: 13px; font-weight: var(--w-bold); white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; transition: background .2s, color .2s; }
+.page-menu :is(.mb-subs, .menu-cat-subs) button[aria-current="true"] { background: #fff; color: #000; }
+.sub-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid currentColor; font-size: 11px; letter-spacing: 0; }
+.page-menu :is(.mb-subs, .menu-cat-subs) button[aria-current="true"] .sub-n { background: #000; color: #fff; border-color: #000; }
+@media (hover: hover) { .page-menu :is(.mb-subs, .menu-cat-subs) button:not([aria-current="true"]):hover { color: #fff; background: rgb(255 255 255 / .08); } }
+.menu-cat { padding-top: clamp(56px, 8vw, 120px); }
+.menu-list > .count + .menu-cat { padding-top: clamp(14px, 2vw, 28px); }
+.menu-cat-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 32px; }
+.menu-cat-n { margin-bottom: 10px; font-size: 12px; font-weight: var(--w-bold); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.menu-cat-h { font-family: var(--font); font-weight: var(--w-black); text-transform: uppercase; font-size: clamp(38px, 6.6vw, 104px); line-height: .9; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.menu-cat-tag { flex: none; max-width: 24ch; padding-bottom: .35em; font-style: italic; font-size: clamp(15px, 1.7vw, 24px); line-height: 1.3; text-align: end; color: var(--dim); }
+.page-menu .menu-cat-subs ul { margin-top: clamp(20px, 2.4vw, 32px); }
+/* With All chosen, the category in view is shown by a soft fill rather than a bar beneath */
+.page-menu .mb-catbox .chips.chips-fill button[aria-current="true"] { box-shadow: none; background: rgb(255 255 255 / .16); }
+.menu-app:is(:lang(ar), :lang(hi), :lang(ml)) .menu-cat-h { letter-spacing: 0; line-height: 1.2; }
+.menu-app:is(:lang(ar), :lang(hi), :lang(ml), :lang(ja), :lang(ko), :lang(zh-CN)) :is(.menu-cat-n, .page-menu .mb-subs button, .menu-cat-subs button) { letter-spacing: 0; }
+.menu-sec-h { flex-direction: row; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgb(255 255 255 / .18); }
+.sec-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid currentColor; font-size: 13px; letter-spacing: 0; line-height: 1; }
+@media (max-width: 599px) {
+  .menu-cat-top { flex-direction: column; align-items: flex-start; }
+  .menu-cat-tag { max-width: none; text-align: start; padding-bottom: 0; }
+  .sec-n { width: 28px; height: 28px; font-size: 11px; }
 }

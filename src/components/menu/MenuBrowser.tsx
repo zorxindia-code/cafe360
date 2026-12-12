@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { gsap } from "@/lib/gsap";
 import { appReady } from "@/lib/reveal";
@@ -7,7 +7,7 @@ import { paletteVar, type PaletteName } from "@/lib/palette";
 import { MAX_QUERY, normalizeQuery, searchProducts } from "@/lib/menu-search";
 import type { PublicProduct } from "@/lib/catalogue";
 import { allColour, colourOf } from "@/data/category-colours";
-import { menu, menuCategories, tileTone } from "@/data/menu";
+import { menu, menuCategories } from "@/data/menu";
 import type { Product } from "@/data/products";
 import { scrollToY } from "@/components/layout/SmoothScroll";
 import { useMenuLanguage } from "@/lib/i18n/menu-language";
@@ -149,7 +149,7 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
       if (l) l.push(p); else by.set(p.subcategoryId, [p]);
     }
     return (cat ? menuCategories.filter((c) => c.slug === cat) : menuCategories).flatMap((c) =>
-      c.subcategories.filter((s) => by.has(s.id)).map((s, i) => ({ cat: c, sub: s, first: i === 0, products: by.get(s.id)! })));
+      c.subcategories.filter((s) => by.has(s.id)).map((s, i) => ({ cat: c, sub: s, first: i === 0, n: String(i + 1).padStart(2, "0"), products: by.get(s.id)! })));
   }, [found, cat]);
 
   // How many of each product the order holds: the standard one (the card's stepper), and in all
@@ -280,12 +280,21 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   const curCat = cat || catOfSub.get(active) || "";
   useEffect(() => {
     const row = cats.current;
-    const chip = row?.querySelector<HTMLElement>(`[data-slug="${curCat}"]`);
-    if (!row || !chip) return;
-    const n = row.getBoundingClientRect(), b = chip.getBoundingClientRect();
-    if (b.left >= n.left + 24 && b.right <= n.right - 24) return;
-    const by = b.left + b.width / 2 - (n.left + n.width / 2);
-    row.scrollBy({ left: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!row) return;
+    const keep = (smooth: boolean) => {
+      const chip = row.querySelector<HTMLElement>(`[data-slug="${curCat}"]`);
+      if (!chip) return;
+      const n = row.getBoundingClientRect(), b = chip.getBoundingClientRect();
+      if (b.left >= n.left + 24 && b.right <= n.right - 24) return;
+      const by = b.left + b.width / 2 - (n.left + n.width / 2);
+      row.scrollBy({ left: by, behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+    };
+    keep(true);
+    // The row narrows and widens as the bar tucks away and returns: keep the category in view then too
+    let w = row.clientWidth;
+    const ro = new ResizeObserver(() => { if (row.clientWidth !== w) { w = row.clientWidth; keep(false); } });
+    ro.observe(row);
+    return () => ro.disconnect();
   }, [curCat, code]);
 
   /*
@@ -404,10 +413,19 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
   const closeCart = useCallback(() => setCartOpen(false), []);
   const closeLang = useCallback(() => setLangOpen(false), []);
 
+  // The bar's sections: those of the category in view only, numbered as in the list
+  const navCat = curCat || groups[0]?.cat.slug || "";
+  const navSubs = groups.filter((g) => g.cat.slug === navCat);
   useEdges(cats, [code]);
-  useEdges(subnav, [code, groups]);
+  useEdges(subnav, [code, groups, navCat]);
+  // The category row's arrows, shown only while it has more to that side
+  const nudge = (k: 1 | -1) => {
+    const r = cats.current;
+    if (!r) return;
+    const rtl = getComputedStyle(r).direction === "rtl";
+    r.scrollBy({ left: k * (rtl ? -1 : 1) * r.clientWidth * 0.7, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
 
-  let index = 0;
   const short = code === "zh-CN" ? "中文" : code.split("-")[0].toUpperCase();
   return (
     <div className="menu-app" lang={code} dir={meta.dir}>
@@ -431,12 +449,16 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
             )}
           </div>
         </div>
+        <div className="mb-catbox">
+        <button type="button" className="mb-arrow mb-arrow-prev" tabIndex={-1} aria-label={t.ui("categoryPrevAria")} onClick={() => nudge(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg></button>
         <div ref={cats} className="mb-cats chips chips-fill" role="group" aria-label={t.ui("categoriesAriaLabel")}>
           {[{ slug: "", name: t.ui("categoriesAll") }, ...menuCategories.map((c) => ({ slug: c.slug, name: t.category(c.slug, c.name) }))].map((c) => (
             <button key={c.slug} type="button" data-slug={c.slug} aria-pressed={cat === c.slug} aria-current={!cat && c.slug && c.slug === curCat ? "true" : undefined} style={{ "--fill": colour(c.slug ? colourOf(c.slug) : allColour) } as CSSProperties} onClick={() => choose(c.slug)}>
               {c.name}
             </button>
           ))}
+        </div>
+        <button type="button" className="mb-arrow mb-arrow-next" tabIndex={-1} aria-label={t.ui("categoryNextAria")} onClick={() => nudge(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg></button>
         </div>
         <div className="mb-tools">
           <button type="button" className="mb-lang" aria-haspopup="dialog" aria-label={`${short} — ${t.ui("languageButtonAria")}: ${meta.nativeName}`} onClick={() => setLangOpen(true)}>
@@ -452,10 +474,10 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
         </div>
         <nav className="mb-subs" aria-label={t.ui("sectionsAria")}>
           <ul ref={subnav}>
-            {groups.map((g) => (
+            {navSubs.map((g) => (
               <li key={g.sub.id}>
                 <button type="button" data-sub={g.sub.id} aria-current={active === g.sub.id ? "true" : undefined} onClick={() => goSection(g.sub.id)}>
-                  {t.subcategory(g.sub.id, g.sub.name)}
+                  <span className="sub-n num" aria-hidden="true">{g.n}</span>{t.subcategory(g.sub.id, g.sub.name)}
                 </button>
               </li>
             ))}
@@ -464,28 +486,55 @@ export function MenuBrowser({ url, heading, sub }: { url: FromUrl; heading: stri
       </div>
 
       <div ref={list} className="menu-list" data-source={source}>
-        <p className="count" role="status">{t.count(found.length)}</p>
+        <p className="count sr-only" role="status">{t.count(found.length)}</p>
         {groups.length ? groups.map((g) => {
           const subName = t.subcategory(g.sub.id, g.sub.name);
           const catName = t.category(g.cat.slug, g.cat.name);
+          const own = g.first ? groups.filter((x) => x.cat.slug === g.cat.slug) : [];
           return (
-            <section key={g.sub.id} id={`s-${g.sub.id}`} data-sub={g.sub.id} className="menu-sec" aria-labelledby={`h-${g.sub.id}`}>
-              <h2 id={`h-${g.sub.id}`} className="menu-sec-h" tabIndex={-1}>
-                {g.first && !cat && catName !== subName ? <span className="menu-sec-cat">{catName}</span> : null}
-                {subName}
-              </h2>
+            <Fragment key={g.sub.id}>
+            {/* Each category opens with its own header: number, name, its line, and its sections */}
+            {g.first && (
+              <header className="menu-cat" data-cat={g.cat.slug}>
+                <div className="menu-cat-top">
+                  <div>
+                    <p className="menu-cat-n"><span className="num">{String(menuCategories.indexOf(g.cat) + 1).padStart(2, "0")}</span> · {t.ui("menuLabel")}</p>
+                    <h2 className="menu-cat-h">{catName}</h2>
+                  </div>
+                  {t.tagline(g.cat.slug) && <p className="menu-cat-tag">{t.tagline(g.cat.slug)}</p>}
+                </div>
+                {own.length > 1 && (
+                  <nav className="menu-cat-subs" aria-label={catName}>
+                    <ul>
+                      {own.map((x) => (
+                        <li key={x.sub.id}>
+                          <button type="button" aria-current={active === x.sub.id ? "true" : undefined} onClick={() => goSection(x.sub.id)}>
+                            <span className="sub-n num" aria-hidden="true">{x.n}</span>{t.subcategory(x.sub.id, x.sub.name)}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                )}
+              </header>
+            )}
+            <section id={`s-${g.sub.id}`} data-sub={g.sub.id} className="menu-sec" aria-labelledby={`h-${g.sub.id}`}>
+              <h3 id={`h-${g.sub.id}`} className="menu-sec-h" tabIndex={-1}>
+                <span className="sec-n num" aria-hidden="true">{g.n}</span><span className="sec-name">{subName}</span>
+              </h3>
               <div className="cards">
                 {g.products.map((p) => {
-                  const tile = `--c-${tileTone(index++)}`;
+                  // One warm tile for every photo, here and in the details
                   return (
                     <MenuCard
-                      key={p.id} product={p} t={t} tile={`var(${tile})`}
+                      key={p.id} product={p} t={t} tile="var(--menu-tile)"
                       qty={counts.plain.get(p.id) ?? 0} inOrder={counts.all.get(p.id) ?? 0} onQty={setPlain} onCustomise={customise} onMore={openMore}
                     />
                   );
                 })}
               </div>
             </section>
+            </Fragment>
           );
         }) : (
           <div className="none">

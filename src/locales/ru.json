@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "Все",
   "categoriesAriaLabel": "Категории меню",
+  "menuLabel": "МЕНЮ",
+  "categoryPrevAria": "Показать предыдущие категории меню",
+  "categoryNextAria": "Показать больше категорий меню",
   "detailsAria": "Посмотреть подробности о {name}",
   "customize": "Настроить",
   "comment": "Комментарий",

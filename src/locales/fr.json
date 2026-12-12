@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "Tout",
   "categoriesAriaLabel": "Catégories du menu",
+  "menuLabel": "MENU",
+  "categoryPrevAria": "Afficher les catégories précédentes",
+  "categoryNextAria": "Afficher plus de catégories",
   "detailsAria": "Voir les détails de {name}",
   "customize": "Personnaliser",
   "comment": "Commentaire",

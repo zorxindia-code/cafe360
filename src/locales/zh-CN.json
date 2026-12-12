@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "全部",
   "categoriesAriaLabel": "菜单分类",
+  "menuLabel": "菜单",
+  "categoryPrevAria": "显示上一组菜单分类",
+  "categoryNextAria": "显示更多菜单分类",
   "detailsAria": "查看{name}的详情",
   "customize": "定制",
   "comment": "留言",

@@ -95,7 +95,7 @@ function MenuCard({ product: p, t, tile, qty, inOrder, onQty, onCustomise, onMor
         {inOrder > 0 && <span className="mc-badge">{t.ui("inCartCount", { n: inOrder })}</span>}
       </div>
       {/* Each row of the card is its own size container, so the card itself can share its row's lines (subgrid) */}
-      <div className="card-t"><h3 id={`${id}-title`} className="card-name">{tx.name}</h3></div>
+      <div className="card-t"><h4 id={`${id}-title`} className="card-name">{tx.name}</h4></div>
       {nutri && <div className="card-n"><p className="card-nutri">{nutri}</p></div>}
       <div className="card-buy">
         <span className="card-price num">{cur} {p.price}</span>

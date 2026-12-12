@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "すべて",
   "categoriesAriaLabel": "メニューカテゴリー",
+  "menuLabel": "メニュー",
+  "categoryPrevAria": "前のメニューカテゴリーを表示",
+  "categoryNextAria": "次のメニューカテゴリーを表示",
   "detailsAria": "{name}の詳細を見る",
   "customize": "カスタマイズ",
   "comment": "コメント",

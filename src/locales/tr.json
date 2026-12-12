@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "Tümü",
   "categoriesAriaLabel": "Menü kategorileri",
+  "menuLabel": "MENÜ",
+  "categoryPrevAria": "Önceki menü kategorilerini göster",
+  "categoryNextAria": "Daha fazla menü kategorisi göster",
   "detailsAria": "{name} için detayları görüntüle",
   "customize": "Özelleştir",
   "comment": "Yorum",

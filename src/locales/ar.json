@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "الكل",
   "categoriesAriaLabel": "أقسام القائمة",
+  "menuLabel": "القائمة",
+  "categoryPrevAria": "عرض أقسام القائمة السابقة",
+  "categoryNextAria": "عرض المزيد من أقسام القائمة",
   "detailsAria": "عرض تفاصيل {name}",
   "customize": "تخصيص",
   "comment": "تعليق",

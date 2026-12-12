@@ -939,6 +939,9 @@
  "ui": {
   "categoriesAll": "എല്ലാം",
   "categoriesAriaLabel": "മെനു വിഭാഗങ്ങൾ",
+  "menuLabel": "മെനു",
+  "categoryPrevAria": "മുൻപത്തെ മെനു വിഭാഗങ്ങൾ കാണിക്കുക",
+  "categoryNextAria": "കൂടുതൽ മെനു വിഭാഗങ്ങൾ കാണിക്കുക",
   "detailsAria": "{name}-ന്റെ വിശദാംശങ്ങൾ കാണുക",
   "customize": "കസ്റ്റമൈസ്",
   "comment": "കമന്റ്",
