@@ -32,7 +32,9 @@ article title. The body is the article itself.
 | `seo` | SEO Specialist | Everything an editor can, plus publish, update live articles, unpublish, archive and restore, page SEO, local SEO and redirects |
 | `admin` | Administrator | Everything, plus delete articles (not while published) and unused images, and the activity log |
 
-`publisher`, the earlier role name, still works and means `seo`. Every action checks the role on the
+`publisher`, the earlier role name, still works and means `seo`. To make the owner an Administrator,
+set their entry in `JOURNAL_ADMIN_USERS` in Vercel to `owner@…:admin:<hash>` (the same hash) and
+redeploy; nothing else changes. Every action checks the role on the
 server; the screens only hide what the server would refuse anyway.
 
 ## SEO Studio dashboard
@@ -48,11 +50,29 @@ free hosting, so publishing is always immediate.
 | Journal | Search and filter articles (status, category, tag, featured), duplicate, open the editor |
 | Editor | Title, excerpt and body (headings, lists, quotes, links, images, tables, call-to-action buttons); cover and alt text; category, tags, author, date, featured; focus and secondary keywords; SEO and social title and description; canonical; social image; noindex; search and social previews; live SEO checks grouped as issues, warnings and passed; version history; autosave after 5 seconds; a warning before leaving with unsaved changes |
 | Media library | Drag-and-drop upload of several images, search, alt text and title per image, size and dimensions, where each image is used. An image in use cannot be deleted. Thumbnails and the site use resized WebP versions (Next.js image optimisation) |
+| Keywords | A keyword plan: primary, secondary or internal-label keywords, each with a target page or article (or a new article to write), a group, a status (planned, in progress, optimized) and notes. Shows where each keyword is actually used and warns when one primary keyword targets two pages. Planned keywords are suggested in the editor's focus keyword field. No search volumes or rankings: those need an authorised source such as Search Console |
 | Page SEO | Title, description, social title, description and image, noindex for Home, Menu, Our Story, Journal and Visit Us. Empty fields keep the defaults. Addresses and content are not editable here |
 | Local SEO | Description, address, street address, phone, email, hours and social profiles used by the footer, Visit Us, Our Story and the structured data. The name, map pin and Google Maps link are fixed: the link stays on the client-approved listing until it is officially rebranded, and the Google Business Profile is never changed from the studio |
-| Technical SEO | Indexing state (the staging noindex can only change through the deployment), robots.txt, the sitemap's addresses, all checks, per-article results, and the redirect manager |
+| Technical SEO | A live crawl of the site's own pages (HTTP status, redirects, titles, descriptions, canonicals, H1 and heading order, image alt attributes, broken internal links, duplicates, noindex), the indexing state (the staging noindex can only change through the deployment), robots.txt, the sitemap's addresses, all checks, per-article results, and the redirect manager |
 | Analytics | Search Console and Google Analytics are not connected; the screen says what connecting them needs. No traffic figures are shown until then |
 | Activity log | Every studio action in the last 90 days (administrators) |
+
+### Live crawl
+
+The crawl requests only the site's own address (`NEXT_PUBLIC_SITE_URL`, or the Vercel production
+address): there is no address field, redirects are followed by hand and never off the site, and the
+studio, uploaded files and the API are skipped. Limits: 60 pages, 3 requests at a time, 8 seconds per
+request, 1.5 MB per page, 40 seconds in all, and 3 scans per person in 10 minutes. The latest report
+is kept in `studio_settings` (document `crawl`). robots.txt is read and reported, not obeyed, because
+the staging robots.txt blocks everything.
+
+### Images
+
+Images inserted in an article keep their width and height (articles written earlier get them from
+the media library when read). The Journal shows every image (covers, cards and article images) through
+Next.js image optimisation: resized WebP versions in several widths, with the original ratio and alt
+text. An image cannot be deleted while any article, published version, saved version in the history
+or page SEO setting uses it.
 
 ### Version history
 

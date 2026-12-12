@@ -67,7 +67,7 @@ export default function RichEditor({ value, onChange }: { value: RichNode; onCha
         open={picker} onClose={() => setPicker(false)} title="Insert an image"
         onPick={(m) => {
           const alt = window.prompt("Describe the image (alt text): what should someone who cannot see it know?", m.alt ?? "") ?? "";
-          editor.chain().focus().setImage({ src: m.src, alt: alt.trim() }).run();
+          editor.chain().focus().setImage({ src: m.src, alt: alt.trim(), width: m.width, height: m.height }).run();
         }}
       />
     </div>

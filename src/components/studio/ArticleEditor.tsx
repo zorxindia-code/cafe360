@@ -23,7 +23,7 @@ const toDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-CA",
 const fromDate = (d: string) => (d ? new Date(`${d}T09:00:00+04:00`).toISOString() : "");
 const AUTOSAVE_MS = 5000;
 
-type Ctx = Omit<AnalyzeContext, "knownPaths"> & { knownPaths: string[] };
+type Ctx = Omit<AnalyzeContext, "knownPaths"> & { knownPaths: string[]; planned?: string[] };
 type Tab = "article" | "seo" | "history";
 
 /** A comma-separated list (tags, keywords) that keeps what is typed while it is typed. */
@@ -244,7 +244,8 @@ export default function ArticleEditor({ initial, role, siteOrigin, ctx }: { init
 
               <section className="sd-panel">
                 <h2>Keywords</h2>
-                <label className="sd-field"><span>Focus keyword <em>what someone would search</em></span><input value={f.focusKeyword} maxLength={60} placeholder="e.g. specialty coffee dubai" onChange={(e) => set("focusKeyword", e.target.value)} /></label>
+                <label className="sd-field"><span>Focus keyword <em>what someone would search</em></span><input list="sd-planned-kw" value={f.focusKeyword} maxLength={60} placeholder="e.g. specialty coffee dubai" onChange={(e) => set("focusKeyword", e.target.value)} /></label>
+                <datalist id="sd-planned-kw">{(ctx.planned ?? []).map((k) => <option key={k} value={k} />)}</datalist>
                 <div className="sd-field"><label htmlFor="sd-kw2"><span>Secondary keywords <em>comma-separated, up to 8</em></span></label><ListInput id="sd-kw2" value={f.secondaryKeywords} max={500} onChange={(v) => set("secondaryKeywords", v)} /></div>
                 {err("secondaryKeywords")}
               </section>

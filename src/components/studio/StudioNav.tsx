@@ -7,6 +7,7 @@ const ITEMS: { href: string; label: string; min: Role }[] = [
   { href: "/studio", label: "Overview", min: "editor" },
   { href: "/studio/articles", label: "Journal", min: "editor" },
   { href: "/studio/media", label: "Media library", min: "editor" },
+  { href: "/studio/keywords", label: "Keywords", min: "editor" },
   { href: "/studio/pages", label: "Page SEO", min: "editor" },
   { href: "/studio/local", label: "Local SEO", min: "editor" },
   { href: "/studio/technical", label: "Technical SEO", min: "editor" },

@@ -6,6 +6,8 @@ import { journalConfigured, journalDb } from "@/lib/journal/db";
 import { ogImage as sharedOgImage, site } from "@/lib/site";
 import { mergeBusiness, telHref, type BusinessInfo, type BusinessOverrides } from "./business";
 import { effectivePageSeo, pageByKey, type PageKey, type PageSeoOverrides } from "./pages";
+import type { CrawlReport } from "./crawler";
+import type { Keyword } from "./keywords";
 import type { Redirect } from "./redirects";
 
 /**
@@ -15,10 +17,10 @@ import type { Redirect } from "./redirects";
  * it cannot be reached, the site uses its built-in defaults: nothing on the site depends on it.
  */
 export const SEO_TAG = "seo-settings";
-type Settings = { pages: PageSeoOverrides; business: BusinessOverrides; redirects: Redirect[] };
+type Settings = { pages: PageSeoOverrides; business: BusinessOverrides; redirects: Redirect[]; keywords: Keyword[]; crawl: CrawlReport | null };
 export type SettingKey = keyof Settings;
 
-const EMPTY: Settings = { pages: {}, business: {}, redirects: [] };
+const EMPTY: Settings = { pages: {}, business: {}, redirects: [], keywords: [], crawl: null };
 
 /** Studio reads: always current, errors surface. */
 export async function readSetting<K extends SettingKey>(key: K): Promise<Settings[K]> {

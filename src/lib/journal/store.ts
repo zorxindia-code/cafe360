@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { GridFSBucket, ObjectId } from "mongodb";
 import { site } from "@/lib/site";
 import { ArticleValidationError, emptyArticle, slugify, validateArticle, withDefaults, type ArticleFields, type ArticleStatus } from "./article";
-import { contentFacts } from "./content";
+import { contentFacts, withImageSizes } from "./content";
 import { journalDb, type ArticleDoc, type RevisionDoc } from "./db";
 import { MIME, checkUpload, type ImageKind } from "./media";
 
@@ -241,7 +241,16 @@ export async function deleteArticle(id: string): Promise<{ title: string }> {
 export async function previewArticle(id: string) {
   const { articles } = await journalDb();
   const d = await articles.findOne({ _id: oid(id) });
-  return d ? { id: d._id.toHexString(), fields: withDefaults(d.draft), status: d.status, savedAt: d.savedAt.toISOString() } : null;
+  if (!d) return null;
+  const fields = withDefaults(d.draft);
+  return { id: d._id.toHexString(), fields: { ...fields, content: withImageSizes(fields.content, await mediaSizes()) }, status: d.status, savedAt: d.savedAt.toISOString() };
+}
+
+/** Width and height of every uploaded image, by address. */
+export async function mediaSizes(): Promise<Map<string, { width: number; height: number }>> {
+  const { db } = await journalDb();
+  const files = await db.collection(`${BUCKET}.files`).find({}, { projection: { metadata: 1 } }).toArray();
+  return new Map(files.map((f) => { const m = f.metadata as MediaMeta; return [`/media/${f._id.toHexString()}.${m.kind}`, { width: m.width, height: m.height }]; }));
 }
 
 // ---------------------------------------------------------------- images (GridFS bucket "journal_media")
@@ -307,9 +316,12 @@ export async function updateMedia(id: string, details: { alt?: unknown; title?: 
   return toItem(f as never);
 }
 
-/** Where each image is used: article covers, social images and bodies (drafts and published versions) and page SEO. */
+/**
+ * Where each image is used: article covers, social images and bodies (drafts, published versions and
+ * saved versions in the history, so restoring one never brings back a missing image) and page SEO.
+ */
 export async function mediaUsage(extra: { src: string; where: string }[] = []): Promise<Map<string, string[]>> {
-  const { articles } = await journalDb();
+  const { articles, revisions } = await journalDb();
   const out = new Map<string, string[]>();
   const add = (src: string, where: string) => {
     if (!src) return;
@@ -325,6 +337,13 @@ export async function mediaUsage(extra: { src: string; where: string }[] = []): 
       add(f.ogImage, name);
       for (const img of contentFacts(f.content).images) add(img.src, name);
     }
+  }
+  const titles = new Map((await articles.find({}, { projection: { "draft.title": 1 } }).toArray()).map((d) => [d._id.toHexString(), d.draft?.title || "Untitled"]));
+  for (const r of await revisions.find({}, { projection: { articleId: 1, "fields.coverImage": 1, "fields.ogImage": 1, "fields.content": 1 } }).toArray()) {
+    const name = `Version history of “${titles.get(r.articleId.toHexString()) ?? "a deleted article"}”`;
+    add(r.fields.coverImage, name);
+    add(r.fields.ogImage, name);
+    for (const img of contentFacts(r.fields.content).images) add(img.src, name);
   }
   for (const e of extra) add(e.src, e.where);
   return out;

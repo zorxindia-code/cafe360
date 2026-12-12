@@ -5,7 +5,7 @@ const LABEL: Record<string, string> = {
   "sign-in": "Signed in", create: "Created", save: "Saved", autosave: "Autosaved", publish: "Published", unpublish: "Unpublished",
   archive: "Archived", restore: "Restored from archive", delete: "Deleted", "restore-version": "Restored a version", upload: "Uploaded an image",
   "media-details": "Edited image details", "media-delete": "Deleted an image", "page-seo": "Edited page SEO", "local-seo": "Edited business details",
-  redirect: "Saved a redirect", "redirect-delete": "Removed a redirect",
+  redirect: "Saved a redirect", crawl: "Ran a live crawl", keywords: "Edited keywords", "redirect-delete": "Removed a redirect",
 };
 
 export default function ActivityList({ items }: { items: LogEntry[] }) {

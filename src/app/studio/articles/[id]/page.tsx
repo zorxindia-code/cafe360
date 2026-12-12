@@ -14,7 +14,7 @@ export default async function Page({ params }: PageProps<"/studio/articles/[id]"
   const { id } = await params;
   const a = isId(id) ? await getArticle(id) : null;
   if (!a) notFound();
-  const [all, redirects] = await Promise.all([listArticles(), readSetting("redirects")]);
+  const [all, redirects, keywords] = await Promise.all([listArticles(), readSetting("redirects"), readSetting("keywords")]);
   const ctx = analyzeContext(all, redirects.map((r) => r.from), a.id);
-  return <ArticleEditor key={a.id} initial={a} role={u.role} siteOrigin={site.url} ctx={{ ...ctx, knownPaths: [...ctx.knownPaths!] }} />;
+  return <ArticleEditor key={a.id} initial={a} role={u.role} siteOrigin={site.url} ctx={{ ...ctx, knownPaths: [...ctx.knownPaths!], planned: [...new Set(keywords.filter((k) => k.type !== "label" && (k.target === `article:${a.id}` || k.target === "new-article" || !k.target)).map((k) => k.keyword))] }} />;
 }

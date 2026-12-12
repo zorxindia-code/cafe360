@@ -3,6 +3,7 @@
 // is React text (escaped) and links are checked again.
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { headingId, isAllowedImageSrc, safeHref, type RichMark, type RichNode } from "@/lib/journal/content";
 
 function withMarks(text: string, marks: RichMark[] | undefined, key: string, siteHost: string): ReactNode {
@@ -69,8 +70,8 @@ function block(n: RichNode, key: string, ctx: { siteHost: string; ids: Map<strin
       const caption = n.attrs?.title ? String(n.attrs.title) : null;
       return (
         <figure key={key}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- checked upload or site photo, lazy-loaded */}
-          <img src={src} alt={String(n.attrs?.alt ?? "")} loading="lazy" decoding="async" />
+          {/* Resized WebP versions in several widths (Next.js image optimisation); the original ratio is kept */}
+          <Image src={src} alt={String(n.attrs?.alt ?? "")} width={Number(n.attrs?.width) || 1600} height={Number(n.attrs?.height) || 1000} sizes="(max-width: 760px) 95vw, 68ch" quality={75} loading="lazy" />
           {caption ? <figcaption>{caption}</figcaption> : null}
         </figure>
       );

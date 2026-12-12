@@ -91,7 +91,9 @@ const BLOCKS: Record<string, Rule> = {
     children: "none",
     attrs: (a) => {
       if (!isAllowedImageSrc(a.src)) throw new ContentValidationError("Images must be uploaded in the studio or be one of the site's photos");
-      return { src: a.src as string, alt: shortText(a.alt, 250, "Image alt text") ?? "", title: shortText(a.title, 300, "Image caption") };
+      const dim = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n > 0 && n <= 20_000 ? n : null; };
+      const width = dim(a.width), height = dim(a.height);
+      return { src: a.src as string, alt: shortText(a.alt, 250, "Image alt text") ?? "", title: shortText(a.title, 300, "Image caption"), ...(width && height ? { width, height } : {}) };
     },
   },
 };
@@ -230,6 +232,18 @@ export function contentFacts(doc: RichNode | null | undefined): ContentFacts {
   f.text = parts.join("").replace(/\s+/g, " ").trim();
   f.words = f.text ? f.text.split(" ").length : 0;
   return f;
+}
+
+/** Fills in the stored dimensions of uploaded images that lack them (articles written before they were kept). */
+export function withImageSizes(doc: RichNode, sizes: Map<string, { width: number; height: number }>): RichNode {
+  const walk = (n: RichNode): RichNode => {
+    if (n.type === "image" && !n.attrs?.width) {
+      const s = sizes.get(String(n.attrs?.src ?? ""));
+      return s ? { ...n, attrs: { ...n.attrs, width: s.width, height: s.height } } : n;
+    }
+    return n.content ? { ...n, content: n.content.map(walk) } : n;
+  };
+  return walk(doc);
 }
 
 /** Minutes at about 200 words a minute (at least 1). */

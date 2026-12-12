@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
+import CrawlPanel from "@/components/studio/CrawlPanel";
 import RedirectManager from "@/components/studio/RedirectManager";
 import SetupNote from "@/components/studio/SetupNote";
 import { requireUser } from "@/lib/journal/auth";
 import { journalConfigured } from "@/lib/journal/db";
 import { atLeast } from "@/lib/journal/roles";
 import { siteAudit } from "@/lib/seo/audit";
+import { readSetting } from "@/lib/seo/settings";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Technical SEO" };
@@ -15,7 +17,7 @@ export const metadata: Metadata = { title: "Technical SEO" };
 export default async function Page() {
   const u = await requireUser("editor");
   if (!journalConfigured()) return <SetupNote />;
-  const [a, map] = await Promise.all([siteAudit(), sitemap()]);
+  const [a, map, crawl] = await Promise.all([siteAudit(), sitemap(), readSetting("crawl")]);
   const r = robots();
   const rules = Array.isArray(r.rules) ? r.rules : [r.rules];
   return (
@@ -46,8 +48,14 @@ export default async function Page() {
         <ul className="sd-list sd-cols-list">{map.map((m) => <li key={m.url}>{m.url.replace(site.url, "") || "/"}</li>)}</ul>
       </section>
 
+      <section className="sd-panel" id="crawl">
+        <h2>Live crawl</h2>
+        <p className="sd-muted">Fetches the site&apos;s own pages (only {site.url}, never the studio or files) and checks HTTP status, redirects, titles, descriptions, canonicals, headings, image alt text, internal links and indexing. At most 60 pages, 3 at a time.</p>
+        <CrawlPanel report={crawl} canRun={atLeast(u.role, "seo")} />
+      </section>
+
       <section className="sd-panel">
-        <h2>Checks <span className="sd-muted">{a.findings.filter((f) => f.level === "issue").length} issues · {a.findings.filter((f) => f.level === "warn").length} suggestions</span></h2>
+        <h2>Checks from stored content <span className="sd-muted">{a.findings.filter((f) => f.level === "issue").length} issues · {a.findings.filter((f) => f.level === "warn").length} suggestions</span></h2>
         {a.findings.length === 0 ? <p className="sd-muted">No problems found.</p> : (
           <ul className="sd-findings">
             {a.findings.map((f, i) => <li key={i} className={`sd-f-${f.level}`}><span className="sd-f-area">{f.area}</span>{f.href ? <Link href={f.href}>{f.message}</Link> : <span>{f.message}</span>}</li>)}

@@ -1,6 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { withDefaults, type PublicArticle } from "./article";
+import { withImageSizes } from "./content";
+import { mediaSizes } from "./store";
 import { journalConfigured, journalDb } from "./db";
 
 /**
@@ -18,7 +20,8 @@ export async function publishedArticles(): Promise<PublicArticle[]> {
   try {
     const { articles } = await journalDb();
     const docs = await articles.find({ status: "published", live: { $ne: null } }, { projection: { live: 1, liveAt: 1 }, sort: { "live.publishedAt": -1 } }).toArray();
-    return docs.map((d) => ({ ...withDefaults(d.live), id: d._id.toHexString(), updatedAt: (d.liveAt ?? new Date()).toISOString() }));
+    const sizes = await mediaSizes();
+    return docs.map((d) => ({ ...withDefaults(d.live), content: withImageSizes(withDefaults(d.live).content, sizes), id: d._id.toHexString(), updatedAt: (d.liveAt ?? new Date()).toISOString() }));
   } catch (e) {
     // While building, an unreachable database leaves the Journal empty rather than failing the build;
     // at request time the error surfaces (and the last good page keeps being served).
