@@ -37,7 +37,8 @@ export function structuredData() {
         currenciesAccepted: "AED",
         menu: `${site.url}/menu`,
         // The confirmed address: plus code and street, community, city, country
-        address: { "@type": "PostalAddress", streetAddress: "47XV+XQ2, Muscat St, Nad Al Sheba 1", addressLocality: "Dubai", addressRegion: "Dubai", addressCountry: "AE" },
+        address: { "@type": "PostalAddress", streetAddress: "47XV+XQ2, Muscat St, Polo Residence, Meydan, Prime Fitness Gym building, Nad Al Sheba 1", addressLocality: "Dubai", addressRegion: "Dubai", addressCountry: "AE" },
+        geo: { "@type": "GeoCoordinates", latitude: 25.1497789, longitude: 55.2944217 },
         // Confirmed: 7:00 AM to 11:00 PM, every day
         openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "07:00", closes: "23:00" }],
       },

@@ -955,3 +955,24 @@ html:has(main.page-menu) .page-menu .pd :focus-visible { outline-color: #000; }
   .menu-cat-tag { max-width: none; text-align: start; padding-bottom: 0; }
   .sec-n { width: 28px; height: 28px; font-size: 11px; }
 }
+
+/* Customize and the cart, off-white like the cards and the details: black type and controls, soft grey
+   for what is secondary, the cart's photos on the shared tile. The language list stays black. */
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) { --dim: var(--menu-soft); background: var(--menu-card); color: var(--menu-ink); border-color: transparent; box-shadow: 0 30px 80px rgb(0 0 0 / .5); }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) :is(.sheet-head, .cart-head, .sheet-foot, .cart-foot, .cl) { border-color: var(--menu-line); }
+html:has(main.page-menu) .page-menu :is(.sheet:not(.sheet-lang), .cart-d) :focus-visible, .page-menu :is(.sheet:not(.sheet-lang), .cart-d) .opt-i input:focus-visible + span { outline-color: #000; }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) :is(.btn, .sheet-x) { background: #000; color: #fff; border-color: #000; }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .btn-line { background: transparent; color: #000; border-color: #000; }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .step { background: transparent; border-color: #000; color: #000; }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .opt-i span { border-color: rgb(0 0 0 / .35); color: #000; }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .opt-i input:checked + span { background: #000; color: #fff; border-color: #000; }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .note textarea { background: #fff; color: #000; border-color: rgb(0 0 0 / .25); }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .cart-note { color: var(--menu-soft); }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .cart-summary pre { background: #fff; color: #000; border-color: var(--menu-line); }
+.page-menu :is(.sheet:not(.sheet-lang), .cart-d) .cl-img { background: var(--menu-tile); border-radius: 12px; }
+@media (hover: hover) {
+  .page-menu :is(.sheet:not(.sheet-lang), .cart-d) .btn:hover { background: #2a2724; color: #fff; }
+  .page-menu :is(.sheet:not(.sheet-lang), .cart-d) .btn-line:hover { background: #000; color: #fff; }
+  .page-menu :is(.sheet:not(.sheet-lang), .cart-d) .step-b:not(:disabled):hover { background: #000; color: #fff; }
+  .page-menu :is(.sheet:not(.sheet-lang), .cart-d) .opt-i input:not(:checked):hover + span { background: transparent; box-shadow: inset 0 0 0 1px #000; }
+}
