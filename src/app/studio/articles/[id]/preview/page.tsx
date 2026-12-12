@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import ArticleView from "@/components/journal/ArticleView";
 import { STATUS_LABEL } from "@/lib/journal/article";
 import { requireUser } from "@/lib/journal/auth";
-import { previewArticle } from "@/lib/journal/store";
+import { isId, previewArticle } from "@/lib/journal/store";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Preview", robots: { index: false, follow: false, nocache: true } };
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Preview", robots: { index: false, fo
 export default async function Page({ params }: PageProps<"/studio/articles/[id]/preview">) {
   await requireUser("editor");
   const { id } = await params;
-  const a = /^[0-9a-f]{24}$/.test(id) ? await previewArticle(id) : null;
+  const a = isId(id) ? await previewArticle(id) : null;
   if (!a) notFound();
   return (
     <>

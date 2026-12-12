@@ -12,8 +12,9 @@ import { logo } from "@/lib/brand";
 import { heroProducts, heroSizes, heroSrcSet } from "@/data/hero-products";
 import { moods } from "@/data/featured";
 import { byId } from "@/data/menu";
+import { pageMetadata } from "@/lib/seo/settings";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("home");
 
 export default function Home() {
   preload(logo.src, { as: "image" });

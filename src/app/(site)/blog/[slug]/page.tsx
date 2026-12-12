@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import ArticleCard from "@/components/journal/ArticleCard";
 import ArticleView from "@/components/journal/ArticleView";
 import { journal, visit } from "@/data/navigation";
 import { articleJsonLd, articlePath, descriptionOf, safeJsonLd, seoTitleOf } from "@/lib/journal/article";
 import { articleBySlug, publishedArticles } from "@/lib/journal/public";
+import { findRedirect } from "@/lib/seo/redirects";
+import { publicRedirects } from "@/lib/seo/settings";
 import { site } from "@/lib/site";
 
 /**
@@ -32,18 +34,24 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
     description,
     alternates: { canonical: a.canonical || path },
     openGraph: {
-      type: "article", url: path, siteName: site.name, locale: "en_AE", title: seoTitleOf(a), description,
+      type: "article", url: path, siteName: site.name, locale: "en_AE", title: a.ogTitle || seoTitleOf(a), description: a.ogDescription || description,
       publishedTime: a.publishedAt, modifiedTime: a.updatedAt, section: a.category || undefined,
       images: image ? [{ url: image, alt: a.coverAlt }] : undefined,
     },
-    twitter: { card: "summary_large_image", title: seoTitleOf(a), description, images: image ? [image] : undefined },
+    twitter: { card: "summary_large_image", title: a.ogTitle || seoTitleOf(a), description: a.ogDescription || description, images: image ? [image] : undefined },
+    ...(a.noindex && site.indexable ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
 export default async function Page({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const a = await articleBySlug(slug);
-  if (!a) notFound();
+  if (!a) {
+    // An old address of a moved article, or one redirected in the studio
+    const r = findRedirect(await publicRedirects(), `/blog/${slug}`);
+    if (r) (r.permanent ? permanentRedirect : redirect)(r.to);
+    notFound();
+  }
   const all = await publishedArticles();
   // Up to three more: the same category first, then the newest
   const others = all.filter((x) => x.id !== a.id);

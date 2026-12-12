@@ -3,21 +3,19 @@ import Link from "next/link";
 import ArticleCard from "@/components/journal/ArticleCard";
 import { menu, story } from "@/data/navigation";
 import { publishedArticles } from "@/lib/journal/public";
-import { pageMeta } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo/settings";
 
-export const metadata: Metadata = pageMeta(
-  "Journal",
-  "Stories from CAFE360 in Nad Al Sheba 1, Dubai: café culture, specialty coffee, breakfast and brunch, and everyday moments.",
-  "/blog",
-);
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("journal");
 
 /**
  * The Journal. Only published articles, newest first: the first large, the rest in a grid. With
  * none yet it says so plainly, without placeholders.
  */
 export default async function Page() {
+  // A featured article leads (the newest featured one); the rest follow newest first
   const all = await publishedArticles();
-  const [first, ...rest] = all;
+  const lead = all.find((a) => a.featured) ?? all[0];
+  const [first, ...rest] = lead ? [lead, ...all.filter((a) => a !== lead)] : [];
   return (
     <main id="main" className="page journal">
       <header className="jr-head wrap">

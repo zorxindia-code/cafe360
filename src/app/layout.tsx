@@ -28,7 +28,7 @@ const tokens = Object.fromEntries(palette.map((p) => [paletteVar(p.name), p.hex]
 // The timer lifts the cover even if the rest of the scripts never run. The studio (/studio) has no loader.
 const boot = `(function(d,w){var h=d.documentElement;if(location.pathname.indexOf("/studio")!==0){h.dataset.loading="";setTimeout(function(){delete h.dataset.loading},8000)}try{var n=performance.getEntriesByType("navigation")[0],k="c360-intro";if(location.pathname==="/"&&(!sessionStorage.getItem(k)||(n&&n.type==="reload"))){h.dataset.intro="";sessionStorage.setItem(k,"1")}}catch(e){}var l=d.createElement("link");l.rel="stylesheet";l.media="print";l.href="${fontKit}";l.onload=function(){l.media="all";l.dataset.ready=""};l.onerror=function(){l.dataset.ready=""};d.head.appendChild(l)})(document,window)`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://p.typekit.net" />
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <noscript><link rel="stylesheet" href={fontKit} /></noscript>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(await structuredData()).replace(/</g, "\\u003c") }} />
       </head>
       <body style={tokens}>
         {children}

@@ -22,7 +22,12 @@ const nextConfig: NextConfig = {
   },
   // The café has one address, so its page is VISIT US. The old address keeps working.
   async redirects() {
-    return [{ source: "/locations", destination: "/visit-us", permanent: true }];
+    return [
+      { source: "/locations", destination: "/visit-us", permanent: true },
+      // The SEO Studio's dashboard lives at /studio (sign-in required there)
+      { source: "/seo-studio", destination: "/studio", permanent: false },
+      { source: "/seo-studio/:path*", destination: "/studio/:path*", permanent: false },
+    ];
   },
   async headers() {
     return [

@@ -55,7 +55,7 @@ export function isInternalHref(href: string, siteHost: string): boolean {
   }
 }
 
-type Children = "block" | "inline" | "listItem" | "none";
+type Children = "block" | "inline" | "listItem" | "row" | "cell" | "none";
 type Rule = { children: Children; attrs: (a: Record<string, unknown>) => Record<string, string | number | null> | undefined };
 
 const shortText = (v: unknown, max: number, field: string) => {
@@ -95,7 +95,30 @@ const BLOCKS: Record<string, Rule> = {
     },
   },
 };
+BLOCKS.table = { children: "row", attrs: () => undefined };
+BLOCKS.cta = {
+  children: "none",
+  attrs: (a) => {
+    const label = shortText(a.label, 60, "Button text");
+    if (!label) throw new ContentValidationError("A call-to-action button needs its text");
+    const href = safeHref(a.href);
+    if (!href) throw new ContentValidationError("A call-to-action button needs a link: https://, a /path on this site, mailto: or tel:");
+    return { label, href };
+  },
+};
 const LIST_ITEM: Rule = { children: "block", attrs: () => undefined };
+const ROW: Rule = { children: "cell", attrs: () => undefined };
+const span = (v: unknown) => { const n = Number(v ?? 1); return Number.isInteger(n) && n > 1 && n <= 20 ? n : null; };
+const CELL: Rule = {
+  children: "block",
+  attrs: (a) => {
+    const out: Record<string, number> = {};
+    const c = span(a.colspan), r = span(a.rowspan);
+    if (c) out.colspan = c;
+    if (r) out.rowspan = r;
+    return Object.keys(out).length ? out : undefined;
+  },
+};
 
 function cleanMarks(marks: unknown): RichMark[] | undefined {
   if (marks === undefined) return undefined;
@@ -132,7 +155,11 @@ function cleanNode(raw: unknown, allowed: Children, ctx: { count: number }, dept
     if (type === "hardBreak") return { type };
     throw new ContentValidationError(`"${type}" cannot appear inside a paragraph or heading`);
   }
-  const rule = allowed === "block" ? BLOCKS[type] : allowed === "listItem" && type === "listItem" ? LIST_ITEM : undefined;
+  const rule = allowed === "block" ? (Object.hasOwn(BLOCKS, type) ? BLOCKS[type] : undefined)
+    : allowed === "listItem" && type === "listItem" ? LIST_ITEM
+    : allowed === "row" && type === "tableRow" ? ROW
+    : allowed === "cell" && (type === "tableCell" || type === "tableHeader") ? CELL
+    : undefined;
   if (!rule) throw new ContentValidationError(`"${type}" is not allowed here`);
   const attrs = rule.attrs((n.attrs as Record<string, unknown> | undefined) ?? {});
   const out: RichNode = { type };
@@ -145,6 +172,8 @@ function cleanNode(raw: unknown, allowed: Children, ctx: { count: number }, dept
     else if (rule.children === "block") out.content = [{ type: "paragraph" }];
   }
   if ((type === "bulletList" || type === "orderedList") && !out.content?.length) throw new ContentValidationError("Empty list");
+  if (type === "table" && !out.content?.length) throw new ContentValidationError("Empty table");
+  if (type === "tableRow" && !out.content?.length) throw new ContentValidationError("Empty table row");
   return out;
 }
 
@@ -187,13 +216,14 @@ export function contentFacts(doc: RichNode | null | undefined): ContentFacts {
       const t = inlineText(n).trim();
       if (t) f.paragraphs.push(t);
     }
+    if (n.type === "cta" && n.attrs?.href) { f.links.push({ href: String(n.attrs.href), text: String(n.attrs.label ?? "") }); parts.push(` ${n.attrs.label ?? ""} `); }
     if (n.type === "image") f.images.push({ src: String(n.attrs?.src ?? ""), alt: String(n.attrs?.alt ?? "") });
     if (n.type === "text") {
       parts.push(n.text ?? "");
       const link = n.marks?.find((m) => m.type === "link");
       if (link?.attrs?.href) f.links.push({ href: link.attrs.href, text: n.text ?? "" });
     }
-    if (n.type === "paragraph" || n.type === "heading" || n.type === "listItem") parts.push(" ");
+    if (n.type === "paragraph" || n.type === "heading" || n.type === "listItem" || n.type === "tableCell" || n.type === "tableHeader") parts.push(" ");
     n.content?.forEach(walk);
   };
   if (doc) walk(doc);

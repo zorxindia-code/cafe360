@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import MenuFromUrl from "@/components/menu/MenuBrowser";
 import { content } from "@/data/content";
-import { pageMeta } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo/settings";
 
-export const metadata: Metadata = pageMeta("Menu", "Bowls, pancakes, sandwiches, coffee, juices and smoothies at CAFE360, with prices in AED.", "/menu");
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("menu");
 export default function Page() {
   return (
     <main id="main" className="page wrap page-menu">

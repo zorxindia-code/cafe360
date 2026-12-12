@@ -46,6 +46,23 @@ function block(n: RichNode, key: string, ctx: { siteHost: string; ids: Map<strin
     case "orderedList": return <ol key={key} start={typeof n.attrs?.start === "number" ? n.attrs.start : undefined}>{kids()}</ol>;
     case "listItem": return <li key={key}>{kids()}</li>;
     case "horizontalRule": return <hr key={key} />;
+    case "table": return <div key={key} className="jr-table"><table><tbody>{kids()}</tbody></table></div>;
+    case "tableRow": return <tr key={key}>{kids()}</tr>;
+    case "tableHeader":
+    case "tableCell": {
+      const Cell = n.type === "tableHeader" ? "th" : "td";
+      const colSpan = typeof n.attrs?.colspan === "number" ? n.attrs.colspan : undefined;
+      const rowSpan = typeof n.attrs?.rowspan === "number" ? n.attrs.rowspan : undefined;
+      return <Cell key={key} colSpan={colSpan} rowSpan={rowSpan} scope={Cell === "th" ? "col" : undefined}>{kids()}</Cell>;
+    }
+    case "cta": {
+      const href = safeHref(n.attrs?.href);
+      if (!href) return null;
+      const label = String(n.attrs?.label ?? "");
+      let external = false;
+      try { external = /^https?:/.test(href) && new URL(href).hostname.replace(/^www\./, "") !== ctx.siteHost.replace(/^www\./, ""); } catch { external = false; }
+      return <p key={key} className="jr-cta"><a className="btn" href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{label}</a></p>;
+    }
     case "image": {
       const src = n.attrs?.src;
       if (!isAllowedImageSrc(src)) return null;

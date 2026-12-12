@@ -713,6 +713,14 @@ html:has(.brand:is([data-nav="collapsed"], [data-nav="footer"])) [dir="rtl"] .me
 .jr-body blockquote { border-left: 4px solid #000; padding-left: 1em; font-size: 1.15em; font-weight: var(--w-light); font-style: italic; }
 .jr-body hr { border: 0; border-top: 2px solid #000; margin-block: 2em; }
 .jr-body figure { margin-block: 2em; } .jr-body figure img { width: 100%; height: auto; display: block; }
+/* Tables and call-to-action buttons written in the studio */
+.jr-table { overflow-x: auto; margin-block: 1.6em; }
+.jr-table table { width: 100%; border-collapse: collapse; font-size: .92em; line-height: 1.45; }
+.jr-table th, .jr-table td { border: 1px solid #000; padding: .55em .7em; text-align: start; vertical-align: top; }
+.jr-table th { font-weight: var(--w-bold); background: rgb(0 0 0 / .05); }
+.jr-table p + p { margin-top: .5em; }
+.jr-body .jr-cta { margin-block: 1.8em; }
+.jr-body .jr-cta a { text-decoration: none; }
 .jr-body figcaption { margin-top: 8px; font-size: 14px; }
 .jr-after { margin-top: clamp(56px, 6vw, 110px); }
 .jr-after-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; border-top: 2px solid #000; border-bottom: 2px solid #000; padding-block: clamp(20px, 2.4vw, 36px); }

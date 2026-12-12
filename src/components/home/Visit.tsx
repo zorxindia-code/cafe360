@@ -1,7 +1,9 @@
-import { branches, linkOf, shown } from "@/data/locations";
+import { linkOf, shown } from "@/data/locations";
+import { business } from "@/lib/seo/settings";
 
 /** Used on the home page and on /visit-us. Unconfirmed details never leave the server. */
-export default function Visit({ as: H = "h2" }: { as?: "h1" | "h2" }) {
+export default async function Visit({ as: H = "h2" }: { as?: "h1" | "h2" }) {
+  const branches = [(await business()).branch];
   const Sub = H === "h1" ? "h2" : "h3"; // each branch one level under the section's heading
   return (
     <section className="visit wrap" aria-labelledby="visit-h">

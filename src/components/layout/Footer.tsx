@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { logo } from "@/lib/brand";
 import { menuItems } from "@/data/navigation";
-import { branches, linkOf, shown, socials } from "@/data/locations";
+import { linkOf, shown } from "@/data/locations";
+import { business } from "@/lib/seo/settings";
 
-export default function Footer() {
-  const b = branches[0];
+export default async function Footer() {
+  const { branch: b, socials: social } = await business();
   const contact = [b.phone, b.email].flatMap((d) => { const v = shown(d); return v ? [{ v, href: linkOf(d) }] : []; });
-  const social = socials.flatMap((s) => { const url = shown(s.url); return url ? [{ label: s.label, url }] : []; });
   return (
     <footer className="footer">
       <div className="footer-top">

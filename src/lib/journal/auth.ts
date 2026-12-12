@@ -8,13 +8,14 @@ import { PASSWORD_HASH_RE, verifyPassword } from "./password";
 
 /**
  * Who may use the studio, from the environment (nothing about accounts is stored in the code):
- *   JOURNAL_ADMIN_USERS     email:role:hash, comma-separated. Roles: editor (write and save drafts)
- *                           and publisher (also publish, unpublish and delete).
+ *   JOURNAL_ADMIN_USERS     email:role:hash, comma-separated. Roles (lib/journal/roles.ts):
+ *                           editor, seo and admin. "publisher" (the earlier name) means seo.
  *   JOURNAL_SESSION_SECRET  at least 32 random characters; a different value per environment.
  * The session is an encrypted cookie (JWE) that lasts 8 hours. Every request checks it against the
  * current user list, so removing someone ends their access at the next deploy.
  */
-export type Role = "editor" | "publisher";
+import { ROLE_RANK, parseRole, type Role } from "./roles";
+export type { Role } from "./roles";
 export type User = { email: string; role: Role };
 
 export const SESSION_COOKIE = "c360_studio";
@@ -23,9 +24,10 @@ const MAX_AGE_S = 8 * 60 * 60;
 type Account = User & { hash: string };
 function accounts(): Account[] {
   return (process.env.JOURNAL_ADMIN_USERS ?? "").split(",").map((s) => s.trim()).filter(Boolean).flatMap((entry) => {
-    const [email, role, ...rest] = entry.split(":");
+    const [email, roleRaw, ...rest] = entry.split(":");
     const hash = rest.join(":");
-    if (!email || (role !== "editor" && role !== "publisher") || !PASSWORD_HASH_RE.test(hash)) return [];
+    const role = parseRole(roleRaw);
+    if (!email || !role || !PASSWORD_HASH_RE.test(hash)) return [];
     return [{ email: email.toLowerCase(), role, hash }];
   });
 }
@@ -58,11 +60,15 @@ export async function currentUser(): Promise<User | null> {
   }
 }
 
+export class ForbiddenError extends Error {
+  constructor() { super("Your role cannot do this"); }
+}
+
 /** For pages and actions: the signed-in user with at least this role, or off to the sign-in page. */
 export async function requireUser(role: Role = "editor"): Promise<User> {
   const u = await currentUser();
   if (!u) redirect("/studio/login");
-  if (role === "publisher" && u.role !== "publisher") throw new Error("Only a publisher can do this");
+  if (ROLE_RANK[u.role] < ROLE_RANK[role]) throw new ForbiddenError();
   return u;
 }
 

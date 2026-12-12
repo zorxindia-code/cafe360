@@ -24,6 +24,18 @@ export interface ArticleFields {
   canonical: string;
   /** Optional. Empty = the cover image. */
   ogImage: string;
+  /** Optional social title and description. Empty = the SEO title and meta description. */
+  ogTitle: string;
+  ogDescription: string;
+  /** Lowercase labels, at most 10. */
+  tags: string[];
+  /** Shown first on the Journal. */
+  featured: boolean;
+  /** For the studio's checks only; never shown on the site. */
+  focusKeyword: string;
+  secondaryKeywords: string[];
+  /** Keeps the published article out of search results and the sitemap. */
+  noindex: boolean;
 }
 
 /**
@@ -31,8 +43,8 @@ export interface ArticleFields {
  * published    the published version is on the Journal
  * unpublished  was published, now taken down (not public; can be published again)
  */
-export type ArticleStatus = "draft" | "published" | "unpublished";
-export const STATUS_LABEL: Record<ArticleStatus, string> = { draft: "Draft", published: "Published", unpublished: "Unpublished" };
+export type ArticleStatus = "draft" | "published" | "unpublished" | "archived";
+export const STATUS_LABEL: Record<ArticleStatus, string> = { draft: "Draft", published: "Published", unpublished: "Unpublished", archived: "Archived" };
 
 /** A published article as the public pages see it. */
 export interface PublicArticle extends ArticleFields {
@@ -45,8 +57,11 @@ export const DEFAULT_AUTHOR = "CAFE360";
 export const CATEGORY_SUGGESTIONS = ["Café culture", "Coffee", "Breakfast & brunch", "Wellness", "Nad Al Sheba"];
 
 export function emptyArticle(): ArticleFields {
-  return { title: "", slug: "", excerpt: "", content: emptyDoc(), coverImage: "", coverAlt: "", category: "", author: "", publishedAt: "", seoTitle: "", metaDescription: "", canonical: "", ogImage: "" };
+  return { title: "", slug: "", excerpt: "", content: emptyDoc(), coverImage: "", coverAlt: "", category: "", author: "", publishedAt: "", seoTitle: "", metaDescription: "", canonical: "", ogImage: "", ogTitle: "", ogDescription: "", tags: [], featured: false, focusKeyword: "", secondaryKeywords: [], noindex: false };
 }
+
+/** Articles saved before a field existed get its empty value. */
+export const withDefaults = (f: Partial<ArticleFields> | null | undefined): ArticleFields => ({ ...emptyArticle(), ...(f ?? {}) });
 
 export class ArticleValidationError extends Error {
   constructor(readonly field: string, message: string) {
@@ -70,6 +85,19 @@ function text(v: unknown, field: string, max: number, required = false): string 
   if (required && !s) throw new ArticleValidationError(field, "Required");
   if (s.length > max) throw new ArticleValidationError(field, `At most ${max} characters`);
   return s;
+}
+function list(v: unknown, field: string, maxItems: number, maxLen: number): string[] {
+  if (v === undefined || v === null || v === "") return [];
+  const raw = typeof v === "string" ? v.split(",") : v;
+  if (!Array.isArray(raw)) throw new ArticleValidationError(field, "Must be a list");
+  const out = [...new Set(raw.map((x) => text(x, field, maxLen).toLowerCase()).filter(Boolean))];
+  if (out.length > maxItems) throw new ArticleValidationError(field, `At most ${maxItems}`);
+  return out;
+}
+function bool(v: unknown, field: string): boolean {
+  if (v === undefined || v === null) return false;
+  if (typeof v !== "boolean") throw new ArticleValidationError(field, "Must be on or off");
+  return v;
 }
 function image(v: unknown, field: string): string {
   const s = text(v, field, 300);
@@ -135,6 +163,13 @@ export function validateArticle(input: Record<string, unknown>, site: URL, opts:
     metaDescription: text(input.metaDescription, "metaDescription", 170),
     canonical,
     ogImage: image(input.ogImage, "ogImage"),
+    ogTitle: text(input.ogTitle, "ogTitle", 90),
+    ogDescription: text(input.ogDescription, "ogDescription", 200),
+    tags: list(input.tags, "tags", 10, 30),
+    featured: bool(input.featured, "featured"),
+    focusKeyword: text(input.focusKeyword, "focusKeyword", 60).toLowerCase(),
+    secondaryKeywords: list(input.secondaryKeywords, "secondaryKeywords", 8, 60),
+    noindex: bool(input.noindex, "noindex"),
   };
 
   if (opts.forPublish) {
@@ -181,6 +216,7 @@ export function articleJsonLd(a: PublicArticle, siteUrl: string) {
       wordCount: contentFacts(a.content).words,
       ...(img ? { image: [`${siteUrl}${img}`] } : {}),
       ...(a.category ? { articleSection: a.category } : {}),
+      ...(a.tags?.length ? { keywords: a.tags.join(", ") } : {}),
     },
     {
       "@context": "https://schema.org",

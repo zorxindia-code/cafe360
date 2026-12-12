@@ -4,15 +4,11 @@ import BentoVideo from "@/components/home/BentoVideo";
 import StoryMotion from "@/components/story/StoryMotion";
 import ZeroIcon from "@/components/brand/ZeroIcon";
 import { content, valueIcons, valuePhotos } from "@/data/content";
-import { branches, shown } from "@/data/locations";
+import { shown } from "@/data/locations";
 import { menu, visit } from "@/data/navigation";
-import { pageMeta } from "@/lib/site";
+import { business, pageMetadata } from "@/lib/seo/settings";
 
-export const metadata: Metadata = pageMeta(
-  "Our Story",
-  "CAFE360 is a modern wellness café in Nad Al Sheba 1, Dubai: specialty coffee, breakfast and brunch, and a work-friendly, pet-friendly space for everyday moments.",
-  "/about",
-);
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("about");
 
 /** Lines of a heading, each in its own window so it can rise into view (StoryMotion). */
 const Lines = ({ lines, outline }: { lines: readonly string[]; outline?: number }) =>
@@ -28,10 +24,11 @@ const food = [
   { area: "sweet", label: "Sweet treats", cat: "fresh-start", img: { src: "/images/gallery/pancake-nutella.webp", small: "/images/gallery/pancake-nutella-640.webp", w: 1400, h: 1008, alt: "Nutella pancakes with berries" } },
 ] as const;
 
-export default function Page() {
+export default async function Page() {
   const s = content.story;
-  const address = shown(branches[0].address);
-  const directions = shown(branches[0].directionsUrl);
+  const { branch } = await business();
+  const address = shown(branch.address);
+  const directions = shown(branch.directionsUrl);
   return (
     <main id="main" className="page story">
       <StoryMotion>
