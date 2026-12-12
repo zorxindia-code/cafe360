@@ -119,20 +119,24 @@
 .bt-left { grid-template-columns: 304fr 318fr; grid-template-rows: 190fr 376fr; }
 .bt-mid { grid-template-rows: 395fr 170fr; }
 .bt-right { grid-template-rows: 268fr 298fr; }
-.b { position: relative; overflow: hidden; container-type: size; min-height: 0; }
+/* overflow-anchor: none: the photos move inside the tiles as the page scrolls, so the browser must not
+   anchor its scroll position to them (Chrome would then nudge the page to follow the photo) */
+.b { position: relative; overflow: hidden; container-type: size; min-height: 0; overflow-anchor: none; }
 .b-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .b-well { grid-column: 1 / -1; background: var(--c-yellow); display: grid; place-items: center; }
 .b-well .display { margin: 0; font-size: 11.2cqw; line-height: .8; white-space: nowrap; letter-spacing: -.01em; }
 /* The words' mask: padded past the tight line box so no glyph is cut at rest, with no change to layout */
 .b-well-mask { display: block; overflow: hidden; padding-block: .2em; margin-block: -.2em; }
 .b-well-txt { display: block; }
-/* After the entrance the photos drift slightly inside their tiles (--drift 0 to 1, set by BentoMotion).
-   These are the separate scale / translate properties, so they add to the entrance transform. */
-.b-woman .b-photo, .b-chef .b-photo, .b-bowl .b-photo { scale: calc(1 + var(--drift, 0) * .06); translate: 0 calc(var(--drift, 0) * -2.5%); }
+/* As each photo tile crosses the viewport it grows 1 to 1.08 and rises a little inside its frame
+   (--p 0 to 1 on the tile, set by BentoMotion). The rise (3%) stays inside the growth (4% a side), so no
+   edge shows. These are the separate scale / translate properties, so they add to the entrance transform. */
+.b-woman .b-photo, .b-video .b-photo, .b-chef .b-photo, .b-bowl .b-photo { scale: calc(1 + var(--p, 0) * .08); translate: 0 calc(var(--p, 0) * -3%); }
 .b-woman { background: var(--c-apricot); }
 .b-woman .b-photo { object-position: 50% 12%; }
 .b-video { background: #111; }
 .b-chef { background: var(--c-grey); }
+.b-chef .b-photo { object-position: 100% 50%; }
 /* 360: the supplied solid artwork (1000 x 423): "36" (0-654), then the zero (703-1000). The zero's
    detail layers are uncovered in turn by BentoMotion as the page scrolls; until then the first shows. */
 .b-360 { background: var(--c-red); display: grid; place-items: center; }

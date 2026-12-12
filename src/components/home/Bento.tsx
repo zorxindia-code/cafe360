@@ -23,9 +23,8 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 
 /**
  * The bento collage: seven tiles in three columns (about 52 / 21 / 27 per cent).
- * Left: WELLNESS CAFE over the acai-bowl portrait and the cafe film. Middle: the chef over 360.
+ * Left: WELLNESS CAFE over the smoothie portrait and the cafe film. Middle: the pet-friendly photo over 360.
  * Right: VIBE over the smoothie bowl. The 360's zero takes on the work, pet, diet and community friendly details in turn.
- * The chef picture is a stand-in taken from the design reference until the real photo is supplied.
  */
 export default function Bento() {
   const { wellness, vibe } = content.bento;
@@ -36,14 +35,14 @@ export default function Bento() {
         <div className="b b-well"><p className="display"><span className="b-well-mask"><span className="b-well-txt">{wellness}</span></span></p></div>
         <div className="b b-woman">
           {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP cutout */}
-          <img className="b-photo" src="/images/bento/acai-woman.webp" srcSet="/images/bento/acai-woman-640.webp 640w, /images/bento/acai-woman.webp 1086w" sizes="(max-width: 760px) 48vw, 26vw" width={1086} height={1448} alt="Smiling woman in red sportswear holding an acai bowl" loading="lazy" decoding="async" draggable={false} />
+          <img className="b-photo" src="/images/bento/smoothie-man.webp" srcSet="/images/bento/smoothie-man-640.webp 640w, /images/bento/smoothie-man.webp 1122w" sizes="(max-width: 760px) 48vw, 26vw" width={1122} height={1402} alt="Smiling man holding a CAFE360 berry smoothie, with an acai bowl on the table beside him" loading="lazy" decoding="async" draggable={false} />
         </div>
         <div className="b b-video"><BentoVideo label="Latte art being poured and French toast being plated" /></div>
       </div>
       <div className="bt-col bt-mid">
-        <div className="b b-chef" data-placeholder="">
-          {/* eslint-disable-next-line @next/next/no-img-element -- stand-in until the real photo arrives */}
-          <img className="b-photo" src="/images/bento/chef-reference.webp" width={254} height={394} alt="Chef preparing food in the kitchen" loading="lazy" decoding="async" draggable={false} />
+        <div className="b b-chef">
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
+          <img className="b-photo" src="/images/bento/pet-friendly.webp" srcSet="/images/bento/pet-friendly-640.webp 640w, /images/bento/pet-friendly.webp 1057w" sizes="(max-width: 760px) 48vw, 21vw" width={1057} height={1488} alt="Woman petting her dog on a black banquette in the pet-friendly CAFE360 lounge" loading="lazy" decoding="async" draggable={false} />
         </div>
         <div className="b b-360">
           <p className="b360-mark">

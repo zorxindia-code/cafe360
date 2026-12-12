@@ -16,8 +16,9 @@ const GATHER = { x: 0.085, y: 0.11 };
  * Entrance: one scrubbed timeline brings the seven tiles in as the section scrolls up and settles on
  * the exact resting frame once the grid reaches its viewing position (desktop: centred; phones: fully
  * in view). Among it, the same four VIBE letters travel from a square in the centre out to the corners.
- * Past that, the photos only drift a little, through the separate CSS `scale` / `translate` properties
- * (driven by --drift), so the entrance and the drift never fight over the same transform.
+ * Alongside it, each photo eases from scale 1 to 1.08 with a little parallax as its tile crosses the
+ * viewport, through the separate CSS `scale` / `translate` properties (driven by --p), so the entrance
+ * and this travel never fight over the same transform.
  *
  * 360: once the grid has settled, as the page scrolls on, its zero turns from work to pet to diet to community friendly. Each new
  * detail is uncovered from the top while the one before is cut away along the same line, so at any
@@ -115,16 +116,18 @@ export default function BentoMotion({ children, ...props }: React.ComponentProps
 
     tl.set({}, {}, 1); // the timeline always ends at 1, where every tile is at rest
 
-    // Afterwards, a little further on: a slight drift inside the tiles as the grid scrolls on
-    const drift = gsap.fromTo(root, { "--drift": 0 }, {
-      "--drift": 1, ease: "none",
-      scrollTrigger: { trigger: root, start: wide ? "center 42%" : "bottom 92%", end: "bottom top", scrub: 0.8 },
-    });
+    // Throughout the grid's passage: each photo tile follows its own way through the viewport (top
+    // entering at the bottom to bottom leaving at the top), so the four move slightly out of step.
+    // Scrubbed both ways; --p (0 to 1) drives the CSS scale / translate in site.css.
+    const PHOTO_TILES: [string, number][] = [[".b-woman", 0.7], [".b-video", 0.9], [".b-chef", 0.8], [".b-bowl", 1]];
+    const travel = PHOTO_TILES.map(([sel, scrub]) => gsap.fromTo(q(sel), { "--p": 0 }, {
+      "--p": 1, ease: "none",
+      scrollTrigger: { trigger: q(sel), start: "top bottom", end: "bottom top", scrub },
+    }));
 
     return () => {
       undoZero();
-      drift.scrollTrigger?.kill(); drift.kill();
-      root.style.removeProperty("--drift");
+      travel.forEach((t) => { t.scrollTrigger?.kill(); t.kill(); (t.targets()[0] as HTMLElement).style.removeProperty("--p"); });
     };
   });
   return <section ref={ref} {...props}>{children}</section>;
