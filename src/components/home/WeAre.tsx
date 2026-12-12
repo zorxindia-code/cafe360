@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { gsap, useMotion } from "@/lib/gsap";
+import { gsap, screenHeight, useMotion } from "@/lib/gsap";
 import { content, valueIcons } from "@/data/content";
 import { zeroHover } from "@/lib/zero-hover";
 import { ICON_H, ICON_W, ZeroPhoto } from "@/components/brand/ZeroIcon";
@@ -110,7 +110,7 @@ export default function WeAre() {
     const state = { p: 0 };
     const tl = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${window.innerHeight * (wide ? 1.6 : 1.1) * span}`, pin: root.querySelector(".weare-stage"), scrub: reduced ? true : 0.6, anticipatePin: 1, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${screenHeight() * (wide ? 1.6 : 1.1) * span}`, pin: root.querySelector(".weare-stage"), scrub: reduced ? true : 0.6, anticipatePin: 1, invalidateOnRefresh: true },
       onUpdate: () => render(state.p),
     });
     tl.to(state, { p: 0, duration: 0.3 });

@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import type Lenis from "lenis";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger, isTouchScreen } from "@/lib/gsap";
 
 let lenis: Lenis | null = null;
 let held = false;
@@ -36,20 +36,29 @@ export default function SmoothScroll() {
     gsap.ticker.add(tick);
     reduced.addEventListener("change", start);
 
-    // Filters, fonts and images can change the page height, so positions are measured again
-    let height = 0, timer = 0;
+    // Filters, fonts and images can change the page height, so positions are measured again. On
+    // touch screens only once the page has stopped moving: a refresh during a swipe would interrupt
+    // its momentum and could move the page under the finger.
+    let height = 0, timer = 0, lastScroll = 0;
+    const onScroll = () => { lastScroll = performance.now(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const refreshWhenStill = () => {
+      clearTimeout(timer);
+      const wait = isTouchScreen() ? 300 - (performance.now() - lastScroll) : 0;
+      timer = window.setTimeout(() => (wait > 0 ? refreshWhenStill() : ScrollTrigger.refresh()), Math.max(200, wait));
+    };
     const ro = new ResizeObserver(() => {
       const h = document.body.offsetHeight;
       if (Math.abs(h - height) < 2) return;
       height = h;
-      clearTimeout(timer);
-      timer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+      refreshWhenStill();
     });
     ro.observe(document.body);
     document.fonts.ready.then(() => ScrollTrigger.refresh());
     return () => {
       dead = true;
       ro.disconnect(); clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
       reduced.removeEventListener("change", start);
       gsap.ticker.remove(tick);
       lenis?.destroy(); lenis = null;

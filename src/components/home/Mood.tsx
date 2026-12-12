@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { gsap, ScrollTrigger, useMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, screenHeight, useMotion } from "@/lib/gsap";
 import { scrollToY } from "@/components/layout/SmoothScroll";
 import { content } from "@/data/content";
 import { foodSizes, moods, plate, plateSizes } from "@/data/featured";
@@ -198,7 +198,7 @@ export default function Mood({ names }: { names: string[] }) {
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       onUpdate: place,
-      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${window.innerHeight * length}`, pin: stage, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, onRefresh: () => { measure(); render(); } },
+      scrollTrigger: { trigger: root, start: "top top", end: () => `+=${screenHeight() * length}`, pin: stage, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, onRefresh: () => { measure(); render(); } },
     });
     const at: number[] = []; // the middle of each mood's rest, in timeline time
     at.push(HOLD / 2);
