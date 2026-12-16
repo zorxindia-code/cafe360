@@ -11,6 +11,7 @@ import { attachNav, resetNav, setNavMenu } from "@/lib/nav";
 import { titleFor } from "@/data/sections";
 import { holdScroll } from "./SmoothScroll";
 import Zero from "./Zero";
+import HomeLink from "./HomeLink";
 
 /**
  * The top bar: on the left, the name of the page or home page section in outlined capitals;
@@ -103,9 +104,9 @@ export default function BrandBar() {
         <div className="brand-mark">
           {/* The same file twice: CAFE36 (which folds away) and the last zero (which always stays) */}
           {/* eslint-disable @next/next/no-img-element -- exact brand file, no re-encoding */}
-          <Link className="brand-logo" href="/" aria-label="CAFE360 home" onClick={() => setMenu(false)}>
+          <HomeLink className="brand-logo" aria-label="CAFE360 home">
             <span className="brand-word"><img src={logo.src} width={logo.width} height={logo.height} alt="" draggable={false} /></span>
-          </Link>
+          </HomeLink>
           <span className="brand-zero" aria-hidden><img src={logo.src} width={logo.width} height={logo.height} alt="" draggable={false} /></span>
           {/* eslint-enable @next/next/no-img-element */}
           <Zero as="button" className="brand-menu" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setMenu(!open)} />

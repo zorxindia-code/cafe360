@@ -3,6 +3,7 @@ import { logo } from "@/lib/brand";
 import { menuItems } from "@/data/navigation";
 import { linkOf, shown } from "@/data/locations";
 import { business } from "@/lib/seo/settings";
+import HomeLink from "./HomeLink";
 
 export default async function Footer() {
   const { branch: b, socials: social } = await business();
@@ -15,8 +16,10 @@ export default async function Footer() {
         {social.length > 0 && <ul>{social.map((s) => <li key={s.label}><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>}
         <p>© 2026 CAFE360</p>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- exact brand file, no re-encoding */}
-      <img className="footer-logo" src={logo.src} width={logo.width} height={logo.height} alt="CAFE360" loading="lazy" />
+      <HomeLink className="footer-home" aria-label="CAFE360 home">
+        {/* eslint-disable-next-line @next/next/no-img-element -- exact brand file, no re-encoding */}
+        <img className="footer-logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" draggable={false} />
+      </HomeLink>
     </footer>
   );
 }

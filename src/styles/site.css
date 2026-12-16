@@ -432,7 +432,8 @@
 .footer { border-top: 2px solid #000; padding: 28px 2.5vw max(2.5vw, env(safe-area-inset-bottom)); }
 .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; align-items: center; font-weight: var(--w-bold); font-size: 14px; margin-bottom: 4vw; } .footer-top address { display: flex; flex-wrap: wrap; gap: 0 26px; font-style: normal; }
 .footer-top ul { display: flex; flex-wrap: wrap; gap: 0 26px; } .footer-top a { min-height: 44px; display: inline-flex; align-items: center; } .footer-top a:hover { text-decoration: underline; text-underline-offset: 5px; }
-.footer-logo { width: 100%; height: auto; }
+.footer-home { display: block; cursor: pointer; }
+.footer-logo { display: block; width: 100%; height: auto; }
 
 /* Inner pages */
 .page { padding-block: calc(var(--bar) + clamp(40px, 5vw, 90px)) clamp(60px, 7vw, 120px); min-height: 80svh; }
