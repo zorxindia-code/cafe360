@@ -213,7 +213,7 @@ export const nutritionRecords: Record<string, NutritionRecord> = {
     "workbookPrice": 38
   },
   "chickado": {
-    "calories": 1971,
+    "calories": 971,
     "protein": 53,
     "carbohydrates": 143,
     "source": "Client workbook, sheet \"Nutrition Data Available\": Client printed menu (PDF)",
@@ -229,7 +229,7 @@ export const nutritionRecords: Record<string, NutritionRecord> = {
     "workbookPrice": 38
   },
   "halloumi-pesto": {
-    "calories": 1756,
+    "calories": 756,
     "protein": 43,
     "carbohydrates": 121,
     "source": "Client workbook, sheet \"Nutrition Data Available\": Client printed menu (PDF)",

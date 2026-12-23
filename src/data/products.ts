@@ -2170,7 +2170,7 @@ export const products: Product[] = [
       "Bread"
     ],
     "nutrition": {
-      "calories": 1971,
+      "calories": 971,
       "protein": 53,
       "carbohydrates": 143
     },
@@ -2218,7 +2218,7 @@ export const products: Product[] = [
       "Bread"
     ],
     "nutrition": {
-      "calories": 1756,
+      "calories": 756,
       "protein": 43,
       "carbohydrates": 121
     },
