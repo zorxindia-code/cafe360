@@ -1,30 +1,31 @@
 /**
  * The site's public address and whether search engines may index it. See docs/seo/launch.md.
  *
- * Address: NEXT_PUBLIC_SITE_URL when set (the verified production domain). Otherwise on Vercel the
- * project's production domain, else the deployment's own address; locally, http://localhost:3360.
+ * Address: NEXT_PUBLIC_SITE_URL when set. Otherwise Vercel's production build uses the live domain,
+ * https://www.cafe360.ae; other Vercel builds their own address; locally, http://localhost:3360.
  *
- * Indexing is off unless ALL of these hold, so a preview or a half-configured build can never be
- * opened to search engines by accident:
- *   - SITE_INDEXABLE=true (set only for the approved launch),
- *   - NEXT_PUBLIC_SITE_URL is set to a public https address,
- *   - the build is Vercel's production environment (or not on Vercel at all).
- * Asking for indexing without a proper address stops the build rather than publish wrong URLs.
+ * Indexing:
+ *   - Vercel production: open to search engines, unless SITE_INDEXABLE=false (an off switch).
+ *   - Vercel preview and development: always closed, whatever the variables say.
+ *   - Builds not on Vercel: closed unless SITE_INDEXABLE=true.
+ * Either way the address must be a public https one, and asking for indexing without one stops the
+ * build rather than publish wrong URLs.
  */
+const vercelEnv = process.env.VERCEL_ENV; // "production" | "preview" | "development" | undefined (not on Vercel)
+const production = vercelEnv === "production";
 const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
 const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
-const url = explicit || (vercel ? `https://${vercel}` : "http://localhost:3360");
+const url = explicit || (production ? "https://www.cafe360.ae" : vercel ? `https://${vercel}` : "http://localhost:3360");
 
 const wantsIndex = process.env.SITE_INDEXABLE === "true";
-const publicAddress = !!explicit && /^https:\/\/(?!localhost|127\.|0\.0\.0\.0)[^/]+$/i.test(explicit);
-const productionBuild = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
+const publicAddress = /^https:\/\/(?!localhost|127\.|0\.0\.0\.0)[^/]+$/i.test(url);
 if (wantsIndex && !publicAddress)
   throw new Error(`SITE_INDEXABLE=true needs NEXT_PUBLIC_SITE_URL set to the public https domain (got "${explicit ?? ""}").`);
 
 export const site = {
   url,
-  /** Search engines are kept out until the approved launch (see above). */
-  indexable: wantsIndex && publicAddress && productionBuild,
+  /** Open on Vercel production (unless switched off), closed on previews (see above). */
+  indexable: publicAddress && (production ? process.env.SITE_INDEXABLE !== "false" : !vercelEnv && wantsIndex),
   name: "CAFE360",
 };
 /** Shared preview image for links in chats and social posts. */
