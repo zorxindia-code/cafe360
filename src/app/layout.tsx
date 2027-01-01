@@ -25,8 +25,8 @@ const tokens = Object.fromEntries(palette.map((p) => [paletteVar(p.name), p.hex]
 // Runs before the first paint: covers the page, picks the loader (intro on the first homepage
 // entry of the session or a homepage refresh, standard otherwise), then fetches the fonts.
 // media="print" keeps the stylesheet from holding back scripts (Safari waits for pending sheets).
-// The timer lifts the cover even if the rest of the scripts never run. The studio (/studio) has no loader.
-const boot = `(function(d,w){var h=d.documentElement;if(location.pathname.indexOf("/studio")!==0){h.dataset.loading="";setTimeout(function(){delete h.dataset.loading},8000)}try{var n=performance.getEntriesByType("navigation")[0],k="c360-intro";if(location.pathname==="/"&&(!sessionStorage.getItem(k)||(n&&n.type==="reload"))){h.dataset.intro="";sessionStorage.setItem(k,"1")}}catch(e){}var l=d.createElement("link");l.rel="stylesheet";l.media="print";l.href="${fontKit}";l.onload=function(){l.media="all";l.dataset.ready=""};l.onerror=function(){l.dataset.ready=""};d.head.appendChild(l)})(document,window)`;
+// The timer lifts the cover even if the rest of the scripts never run. The studio (/studio) and the CRMS (/crms) have no loader.
+const boot = `(function(d,w){var h=d.documentElement;var p=location.pathname;if(p.indexOf("/studio")!==0&&p.indexOf("/crms")!==0){h.dataset.loading="";setTimeout(function(){delete h.dataset.loading},8000)}try{var n=performance.getEntriesByType("navigation")[0],k="c360-intro";if(location.pathname==="/"&&(!sessionStorage.getItem(k)||(n&&n.type==="reload"))){h.dataset.intro="";sessionStorage.setItem(k,"1")}}catch(e){}var l=d.createElement("link");l.rel="stylesheet";l.media="print";l.href="${fontKit}";l.onload=function(){l.media="all";l.dataset.ready=""};l.onerror=function(){l.dataset.ready=""};d.head.appendChild(l)})(document,window)`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (

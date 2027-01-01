@@ -44,5 +44,6 @@ next-env.d.ts
 /source-assets/
 /docs/screenshots/
 /docs/business-details-to-confirm.md
-/scripts/
+/scripts/*
+!/scripts/crms-seed-admin.mjs
 /docs/audit/

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "journal:hash-password": "node scripts/journal-hash-password.mjs"
+    "journal:hash-password": "node scripts/journal-hash-password.mjs",
+    "crms:seed-admin": "node scripts/crms-seed-admin.mjs"
   },
   "dependencies": {
     "@tiptap/extension-image": "^3.32.2",
