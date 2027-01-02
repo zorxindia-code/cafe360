@@ -159,7 +159,7 @@ export async function checkIn(u: UserDoc, reading: unknown): Promise<PunchResult
     if (dup(e)) return { ok: false, message: "You have already checked in today.", distance: c.distance };
     throw e;
   }
-  return { ok: true, message: `Checked in at ${timeLabel(now)}, ${c.distance} m from the office.`, distance: c.distance };
+  return { ok: true, message: `Checked in at ${timeLabel(now)}.`, distance: c.distance };
 }
 
 export async function checkOut(u: UserDoc, reading: unknown): Promise<PunchResult> {
@@ -176,7 +176,7 @@ export async function checkOut(u: UserDoc, reading: unknown): Promise<PunchResul
   // Only the open record changes, once: a second tap finds nothing to close
   const r = await attendance.updateOne({ _id: open._id, open: true }, { $set: { open: false, checkOut: punch(now, c), durationMin } });
   if (!r.modifiedCount) return { ok: false, message: "You have already checked out.", distance: c.distance };
-  return { ok: true, message: `Checked out at ${timeLabel(now)}, ${c.distance} m from the office.`, distance: c.distance };
+  return { ok: true, message: `Checked out at ${timeLabel(now)}.`, distance: c.distance };
 }
 
 /** The Super Admin's manual correction. A check-out earlier than the check-in is on the next day. */

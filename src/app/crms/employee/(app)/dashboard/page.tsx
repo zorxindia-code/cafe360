@@ -7,7 +7,7 @@ import Flash from "@/components/crms/Flash";
 import Punch from "@/components/crms/Punch";
 import { LeaveTag, StatusTag } from "@/components/crms/Tag";
 import { requireUser } from "@/lib/crms/auth";
-import { LEAVE_STATUS, LEAVE_TYPES, getOffice, leaveList, monthFor, todayFor } from "@/lib/crms/store";
+import { LEAVE_STATUS, LEAVE_TYPES, leaveList, monthFor, todayFor } from "@/lib/crms/store";
 import { durationLabel, isMonth, minutesBetween, shortDate, stampLabel, timeLabel } from "@/lib/crms/time";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
   const now = new Date();
   const t = await todayFor(u, now);
   const ym = isMonth(sp.month) ? sp.month : t.today.slice(0, 7);
-  const [office, month, leaves] = await Promise.all([getOffice(), monthFor(u, ym, now), leaveList({ userId: u._id, limit: 5 })]);
+  const [month, leaves] = await Promise.all([monthFor(u, ym, now), leaveList({ userId: u._id, limit: 5 })]);
   const r = t.record;
   const status = t.open ? "checked-in" : t.day.status;
   const canIn = !t.open && !t.day.record && t.day.status !== "leave" && t.day.status !== "none";
@@ -39,10 +39,10 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
             <dt>Check in</dt><dd>{r ? `${timeLabel(r.checkIn.at)}${r.date !== t.today ? ` (${shortDate(r.date)})` : ""}` : "—"}</dd>
             <dt>Check out</dt><dd>{r?.checkOut ? timeLabel(r.checkOut.at) : "—"}</dd>
             <dt>Worked</dt><dd>{r?.durationMin != null ? durationLabel(r.durationMin) : r ? `${durationLabel(minutesBetween(r.checkIn.at, now))} so far` : "—"}</dd>
-            <dt>Location</dt><dd>{last?.distance != null ? <span className="cr-tag cr-tag-ok">Verified · {last.distance} m from office</span> : "Not checked yet today"}</dd>
+            <dt>Location</dt><dd>{last?.distance != null ? <span className="cr-tag cr-tag-ok">Verified at the office</span> : "Not checked yet today"}</dd>
           </dl>
           <Punch canIn={canIn} canOut={!!t.open} />
-          <p className="cr-muted">Allowed within {office.radius} m of the office. Shift {u.shiftStart}–{u.shiftEnd}.</p>
+          <p className="cr-muted">Shift {u.shiftStart}–{u.shiftEnd}.</p>
         </section>
         <section className="cr-card">
           <h2>This month</h2>

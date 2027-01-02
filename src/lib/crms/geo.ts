@@ -39,7 +39,7 @@ export function checkReading(raw: unknown, office: Office): Checked {
   const age = (sentAt - takenAt) / 1000;
   if (!(age >= -5 && age <= MAX_READING_AGE_S)) return { ok: false, message: "The location reading is out of date. Try again." };
   const distance = Math.round(distanceM(lat, lng, office.lat, office.lng));
-  if (accuracy > office.maxAccuracy) return { ok: false, distance, message: `The location is not precise enough (±${Math.round(accuracy)} m; ±${office.maxAccuracy} m or better is needed). Turn on precise location or move near a window, then try again.` };
-  if (distance > office.radius) return { ok: false, distance, message: `You are ${distance.toLocaleString("en")} m from the office. Check in and out only work within ${office.radius} m.` };
+  if (accuracy > office.maxAccuracy) return { ok: false, distance, message: "We could not confirm your location. Please turn on precise location and try again." };
+  if (distance > office.radius) return { ok: false, distance, message: "You are not at the workplace. Please visit the office to check in or out." };
   return { ok: true, lat, lng, accuracy: Math.round(accuracy), distance };
 }
