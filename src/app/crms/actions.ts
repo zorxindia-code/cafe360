@@ -63,6 +63,12 @@ export async function punchAction(kind: "in" | "out", reading: unknown): Promise
   const ip = await clientIp();
   return kind === "in" ? store.checkIn(u, reading, ip) : store.checkOut(u, reading, ip);
 }
+/** The Super Admin's own check in or out; no location is asked for. */
+export async function adminPunchAction(kind: "in" | "out"): Promise<store.PunchResult> {
+  const u = await requireUser("admin");
+  const ip = await clientIp();
+  return kind === "in" ? store.adminCheckIn(u, ip) : store.adminCheckOut(u, ip);
+}
 export async function requestLeaveAction(form: FormData) {
   const u = await requireUser("employee");
   const to = back(form, "/crms/employee/leave");

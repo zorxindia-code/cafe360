@@ -24,7 +24,7 @@ export const isWorkDay = (date: string, s: Pick<Schedule, "workDays">) => s.work
 /** Never absent in the future or before that day's shift has ended. */
 export function dayStatus(date: string, s: Schedule, c: { record?: { open: boolean } | null; onLeave: boolean; holiday: boolean; now: Date }): DayStatus {
   if (c.record) return c.record.open ? "checked-in" : "present";
-  if (date < s.joiningDate) return "none";
+  if (date < s.joiningDate || !s.workDays.length) return "none";
   if (c.holiday) return "holiday";
   if (!isWorkDay(date, s)) return "off";
   if (c.onLeave) return "leave";

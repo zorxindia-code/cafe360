@@ -130,7 +130,10 @@ export async function setActive(admin: UserDoc, id: string, active: boolean) {
 
 // ---------------------------------------------------------------- attendance
 
-const punch = (at: Date, c: { lat: number; lng: number; accuracy: number; distance: number }, ip: string): Punch => ({ at, lat: c.lat, lng: c.lng, accuracy: c.accuracy, distance: c.distance, ip });
+type Place = { lat: number; lng: number; accuracy: number; distance: number } | null;
+/** A place of null is the Super Admin's own check in or out, which asks for no location. */
+const punch = (at: Date, c: Place, ip: string): Punch =>
+  c ? { at, lat: c.lat, lng: c.lng, accuracy: c.accuracy, distance: c.distance, ip } : { at, lat: null, lng: null, accuracy: null, distance: null, ip, noLocation: true };
 export type PunchResult = { ok: boolean; message: string; distance?: number };
 
 async function approvedLeaveOn(userId: ObjectId, date: string) {
@@ -147,36 +150,46 @@ export async function openRecord(userId: ObjectId) {
 export async function checkIn(u: UserDoc, reading: unknown, ip: string): Promise<PunchResult> {
   const c = checkReading(reading, await getOffice());
   if (!c.ok) return c.distance == null ? { ok: false, message: c.message } : { ok: false, message: c.message, distance: c.distance };
-  const now = new Date(), date = dateKey(now);
-  const { attendance } = await crmsDb();
-  const open = await openRecord(u._id);
-  if (open) return { ok: false, message: `You are already checked in (since ${timeLabel(open.checkIn.at)}). Check out first.`, distance: c.distance };
-  if (date < u.joiningDate) return { ok: false, message: "Your joining date has not come yet.", distance: c.distance };
-  if (await approvedLeaveOn(u._id, date)) return { ok: false, message: "You are on approved leave today.", distance: c.distance };
-  try {
-    await attendance.insertOne({ _id: new ObjectId(), userId: u._id, date, checkIn: punch(now, c, ip), checkOut: null, open: true, durationMin: null, corrections: [], createdAt: now });
-  } catch (e) {
-    if (dup(e)) return { ok: false, message: "You have already checked in today.", distance: c.distance };
-    throw e;
-  }
-  return { ok: true, message: `Checked in at ${timeLabel(now)}.`, distance: c.distance };
+  return punchIn(u, c, ip);
 }
-
 export async function checkOut(u: UserDoc, reading: unknown, ip: string): Promise<PunchResult> {
   const c = checkReading(reading, await getOffice());
   if (!c.ok) return c.distance == null ? { ok: false, message: c.message } : { ok: false, message: c.message, distance: c.distance };
+  return punchOut(u, c, ip);
+}
+/** The Super Admin's own attendance: the same rules and server time, without a location. */
+export const adminCheckIn = (u: UserDoc, ip: string) => punchIn(u, null, ip);
+export const adminCheckOut = (u: UserDoc, ip: string) => punchOut(u, null, ip);
+
+async function punchIn(u: UserDoc, c: Place, ip: string): Promise<PunchResult> {
+  const now = new Date(), date = dateKey(now);
+  const { attendance } = await crmsDb();
+  const open = await openRecord(u._id);
+  if (open) return { ok: false, message: `You are already checked in (since ${timeLabel(open.checkIn.at)}). Check out first.`, distance: c?.distance };
+  if (date < u.joiningDate) return { ok: false, message: "Your joining date has not come yet.", distance: c?.distance };
+  if (await approvedLeaveOn(u._id, date)) return { ok: false, message: "You are on approved leave today.", distance: c?.distance };
+  try {
+    await attendance.insertOne({ _id: new ObjectId(), userId: u._id, date, checkIn: punch(now, c, ip), checkOut: null, open: true, durationMin: null, corrections: [], createdAt: now });
+  } catch (e) {
+    if (dup(e)) return { ok: false, message: "You have already checked in today.", distance: c?.distance };
+    throw e;
+  }
+  return { ok: true, message: `Checked in at ${timeLabel(now)}.`, distance: c?.distance };
+}
+
+async function punchOut(u: UserDoc, c: Place, ip: string): Promise<PunchResult> {
   const now = new Date();
   const { attendance } = await crmsDb();
   const open = await openRecord(u._id);
   if (!open) {
     const today = await attendance.findOne({ userId: u._id, date: dateKey(now) });
-    return { ok: false, message: today ? "You have already checked out today." : "You have not checked in yet.", distance: c.distance };
+    return { ok: false, message: today ? "You have already checked out today." : "You have not checked in yet.", distance: c?.distance };
   }
   const durationMin = minutesBetween(open.checkIn.at, now);
   // Only the open record changes, once: a second tap finds nothing to close
   const r = await attendance.updateOne({ _id: open._id, open: true }, { $set: { open: false, checkOut: punch(now, c, ip), durationMin } });
-  if (!r.modifiedCount) return { ok: false, message: "You have already checked out.", distance: c.distance };
-  return { ok: true, message: `Checked out at ${timeLabel(now)}.`, distance: c.distance };
+  if (!r.modifiedCount) return { ok: false, message: "You have already checked out.", distance: c?.distance };
+  return { ok: true, message: `Checked out at ${timeLabel(now)}.`, distance: c?.distance };
 }
 
 /** The Super Admin's manual correction. A check-out earlier than the check-in is on the next day. */

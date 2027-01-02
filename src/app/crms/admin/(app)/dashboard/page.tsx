@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Flash from "@/components/crms/Flash";
+import MyToday from "@/components/crms/MyToday";
 import { StatusTag } from "@/components/crms/Tag";
 import { requireUser } from "@/lib/crms/auth";
 import { dayOverview } from "@/lib/crms/store";
@@ -9,7 +10,7 @@ import { dateKey, durationLabel, isDate, longDate, minutesBetween, timeLabel } f
 export const metadata: Metadata = { title: "Admin dashboard" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireUser("admin");
+  const u = await requireUser("admin");
   const sp = await searchParams;
   const now = new Date();
   const date = isDate(sp.date) ? sp.date : dateKey(now);
@@ -27,6 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <button className="cr-btn cr-btn-line" type="submit">Show</button>
         </form>
       </div>
+      <MyToday u={u} now={now} link />
       <section className="cr-cards" aria-label="Summary">
         {card(cards.active, "Active employees", "/crms/admin/employees")}
         {card(cards.scheduled, "Scheduled")}

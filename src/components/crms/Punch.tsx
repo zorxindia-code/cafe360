@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { punchAction } from "@/app/crms/actions";
+import { adminPunchAction, punchAction } from "@/app/crms/actions";
 
 type State = { tone: "ok" | "err" | "warn"; text: string } | null;
 
@@ -10,7 +10,7 @@ type State = { tone: "ok" | "err" | "warn"; text: string } | null;
  * reading, sent once. The server measures the distance and sets the time. Browser location can be
  * faked with special tools, so this is a reasonable check, not proof.
  */
-export default function Punch({ canIn, canOut }: { canIn: boolean; canOut: boolean }) {
+export default function Punch({ canIn, canOut, admin = false }: { canIn: boolean; canOut: boolean; admin?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"in" | "out" | null>(null);
   const [msg, setMsg] = useState<State>(null);
@@ -27,8 +27,15 @@ export default function Punch({ canIn, canOut }: { canIn: boolean; canOut: boole
 
   async function go(kind: "in" | "out") {
     setBusy(kind);
-    setMsg({ tone: "warn", text: "Getting your location…" });
     try {
+      if (admin) {
+        // The Super Admin's own check in and out ask for no location
+        const r = await adminPunchAction(kind);
+        setMsg({ tone: r.ok ? "ok" : "err", text: r.message });
+        if (r.ok) router.refresh();
+        return;
+      }
+      setMsg({ tone: "warn", text: "Getting your location…" });
       const p = await locate();
       const r = await punchAction(kind, { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, takenAt: p.timestamp, sentAt: Date.now() });
       setMsg({ tone: r.ok ? "ok" : "err", text: `${r.ok ? "Location verified. " : ""}${r.message}` });
@@ -43,11 +50,11 @@ export default function Punch({ canIn, canOut }: { canIn: boolean; canOut: boole
   return (
     <div>
       <div className="cr-punch">
-        <button className="cr-btn cr-btn-big" type="button" disabled={!canIn || !!busy} onClick={() => go("in")}>{busy === "in" ? "Checking…" : "Check In"}</button>
-        <button className="cr-btn cr-btn-big cr-btn-line" type="button" disabled={!canOut || !!busy} onClick={() => go("out")}>{busy === "out" ? "Checking…" : "Check Out"}</button>
+        <button className="cr-btn cr-btn-big" type="button" disabled={!canIn || !!busy} onClick={() => go("in")}>{busy === "in" ? (admin ? "Saving…" : "Checking…") : "Check In"}</button>
+        <button className="cr-btn cr-btn-big cr-btn-line" type="button" disabled={!canOut || !!busy} onClick={() => go("out")}>{busy === "out" ? (admin ? "Saving…" : "Checking…") : "Check Out"}</button>
       </div>
       <p className={msg ? `cr-msg cr-msg-${msg.tone}` : "cr-muted"} role="status" aria-live="polite">
-        {msg ? msg.text : "Your location is checked only when you press Check In or Check Out."}
+        {msg ? msg.text : admin ? "No location is needed for your own check in and out." : "Your location is checked only when you press Check In or Check Out."}
       </p>
     </div>
   );

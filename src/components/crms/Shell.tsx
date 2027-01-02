@@ -2,7 +2,7 @@ import Nav from "./Nav";
 import type { UserDoc } from "@/lib/crms/db";
 import { signOutAction } from "@/app/crms/actions";
 
-const ADMIN: [string, string][] = [["/crms/admin/dashboard", "Dashboard"], ["/crms/admin/attendance", "Attendance"], ["/crms/admin/employees", "Employees"], ["/crms/admin/leave", "Leave"], ["/crms/admin/settings", "Settings"], ["/crms/admin/audit", "Audit log"], ["/crms/admin/password", "Change password"]];
+const ADMIN: [string, string][] = [["/crms/admin/dashboard", "Dashboard"], ["/crms/admin/my-attendance", "My attendance"], ["/crms/admin/attendance", "Attendance"], ["/crms/admin/employees", "Employees"], ["/crms/admin/leave", "Leave"], ["/crms/admin/settings", "Settings"], ["/crms/admin/audit", "Audit log"], ["/crms/admin/password", "Change password"]];
 const EMPLOYEE: [string, string][] = [["/crms/employee/dashboard", "Dashboard"], ["/crms/employee/leave", "Leave"], ["/crms/employee/password", "Change password"]];
 
 export default function Shell({ u, children }: { u: UserDoc; children: React.ReactNode }) {
