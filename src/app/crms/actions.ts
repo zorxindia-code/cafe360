@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { changePassword, home, requireUser, signIn, signOut } from "@/lib/crms/auth";
+import { changePassword, home, loginPath, requireUser, signIn, signOut } from "@/lib/crms/auth";
 import type { Role } from "@/lib/crms/db";
 import * as store from "@/lib/crms/store";
 
@@ -35,19 +35,23 @@ const s = (form: FormData, k: string, max = 500) => String(form.get(k) ?? "").tr
 
 // ---------------------------------------------------------------- sign-in
 
-export async function signInAction(role: Role, _prev: string | null, form: FormData): Promise<string | null> {
-  const err = await signIn(role === "admin" ? "admin" : "employee", s(form, "email", 200), String(form.get("password") ?? ""));
+const asRole = (role: unknown): Role => (role === "admin" ? "admin" : "employee");
+
+export async function signInAction(roleRaw: Role, _prev: string | null, form: FormData): Promise<string | null> {
+  const role = asRole(roleRaw);
+  const err = await signIn(role, s(form, "email", 200), String(form.get("password") ?? ""));
   if (err) return err;
   redirect(home(role));
 }
-export async function signOutAction() {
-  const u = await requireUser(undefined, { allowTemporary: true }).catch(() => null);
-  await signOut();
-  redirect(u?.role === "admin" ? "/crms/admin/login" : "/crms/employee/login");
+/** Signs out this role only; a session of the other role on the same browser stays. */
+export async function signOutAction(roleRaw: Role) {
+  const role = asRole(roleRaw);
+  await signOut(role);
+  redirect(loginPath(role));
 }
 /** On success the form loads the dashboard afresh: a client-side redirect could replay the browser's remembered "change your password first" redirect. */
-export async function changePasswordAction(_prev: { error?: string; to?: string } | null, form: FormData): Promise<{ error?: string; to?: string }> {
-  const u = await requireUser(undefined, { allowTemporary: true });
+export async function changePasswordAction(roleRaw: Role, _prev: { error?: string; to?: string } | null, form: FormData): Promise<{ error?: string; to?: string }> {
+  const u = await requireUser(asRole(roleRaw), { allowTemporary: true });
   const err = await changePassword(u, String(form.get("current") ?? ""), String(form.get("next") ?? ""), String(form.get("confirm") ?? ""));
   return err ? { error: err } : { to: `${home(u.role)}?ok=${encodeURIComponent("Password changed.")}` };
 }

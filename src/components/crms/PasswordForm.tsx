@@ -2,14 +2,14 @@
 import { useState } from "react";
 import { changePasswordAction } from "@/app/crms/actions";
 
-export default function PasswordForm({ min }: { min: number }) {
+export default function PasswordForm({ role, min }: { role: "admin" | "employee"; min: number }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   // Awaited here rather than through form state: the page re-renders (and this form remounts) once
   // the new session cookie is set, and the dashboard must then load afresh (see changePasswordAction).
   async function submit(form: FormData) {
     setPending(true);
-    const r = await changePasswordAction(null, form);
+    const r = await changePasswordAction(role, null, form);
     if (r.to) return window.location.assign(r.to);
     setError(r.error ?? null);
     setPending(false);

@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { currentUser, home, setupMissing } from "@/lib/crms/auth";
+import { currentUser, home, passwordPath, setupMissing } from "@/lib/crms/auth";
 import LoginForm from "./LoginForm";
 
 export default async function LoginPage({ role }: { role: "admin" | "employee" }) {
-  const u = await currentUser();
-  if (u) redirect(u.mustChangePassword ? "/crms/password" : home(u.role));
+  const u = await currentUser(role);
+  if (u) redirect(u.mustChangePassword ? passwordPath(role) : home(role));
   const missing = setupMissing();
   return (
     <main className="cr-center">

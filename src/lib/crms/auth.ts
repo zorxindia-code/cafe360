@@ -8,12 +8,17 @@ import { crmsConfigured, crmsDb, type Role, type UserDoc } from "./db";
 import { NEW_MIN, hashPassword, verifyPassword } from "./password";
 
 /**
- * CRMS sign-in, separate from the SEO Studio's: its own cookie, secret and accounts (in the CRMS
+ * CRMS sign-in, separate from the SEO Studio's: its own cookies, secret and accounts (in the CRMS
  * database). The session is an encrypted, HTTP-only cookie that lasts 12 hours. Every request
  * checks it against the account, so a deactivated account or a changed or reset password ends
  * the session at once.
+ *
+ * Each role has its own cookie, sent only to its own area (/crms/admin or /crms/employee), so an
+ * admin and an employee can be signed in on one browser without replacing or signing out each other.
  */
-export const SESSION_COOKIE = "c360_crms";
+const COOKIE: Record<Role, string> = { admin: "c360_crms_admin", employee: "c360_crms_employee" };
+const LEGACY_COOKIE = "c360_crms";
+const area = (role: Role) => `/crms/${role}`;
 const MAX_AGE_S = 12 * 60 * 60;
 const WINDOW_MS = 15 * 60 * 1000;
 
@@ -32,18 +37,20 @@ export function setupMissing(): string[] {
 }
 
 export const home = (role: Role) => (role === "admin" ? "/crms/admin/dashboard" : "/crms/employee/dashboard");
-export const loginPath = (role?: Role) => (role === "admin" ? "/crms/admin/login" : role === "employee" ? "/crms/employee/login" : "/crms");
+export const loginPath = (role: Role) => `${area(role)}/login`;
+export const passwordPath = (role: Role) => `${area(role)}/password`;
 
-export async function currentUser(): Promise<UserDoc | null> {
+/** The signed-in user of this role, from that role's own cookie. */
+export async function currentUser(role: Role): Promise<UserDoc | null> {
   const s = secret();
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(COOKIE[role])?.value;
   if (!s || !token || !crmsConfigured()) return null;
   try {
     const { payload } = await jwtDecrypt(token, key(s), { audience: "crms" });
     if (typeof payload.sub !== "string" || !ObjectId.isValid(payload.sub)) return null;
     const { users } = await crmsDb();
     const u = await users.findOne({ _id: new ObjectId(payload.sub) });
-    return u && u.active && u.sessionVersion === payload.v ? u : null;
+    return u && u.active && u.role === role && u.sessionVersion === payload.v ? u : null;
   } catch {
     return null;
   }
@@ -53,19 +60,21 @@ export async function currentUser(): Promise<UserDoc | null> {
  * For every private page and action: the signed-in user of this role, or back to sign-in. A user
  * who still has a temporary password is sent to change it first.
  */
-export async function requireUser(role?: Role, opts: { allowTemporary?: boolean } = {}): Promise<UserDoc> {
-  const u = await currentUser();
+export async function requireUser(role: Role, opts: { allowTemporary?: boolean } = {}): Promise<UserDoc> {
+  const u = await currentUser(role);
   if (!u) redirect(loginPath(role));
-  if (role && u.role !== role) redirect(home(u.role));
-  if (u.mustChangePassword && !opts.allowTemporary) redirect("/crms/password");
+  if (u.mustChangePassword && !opts.allowTemporary) redirect(passwordPath(role));
   return u;
 }
 
-async function issue(u: Pick<UserDoc, "_id" | "sessionVersion">) {
+async function issue(u: Pick<UserDoc, "_id" | "role" | "sessionVersion">) {
   const s = secret();
   if (!s) throw new Error("CRMS_SESSION_SECRET is not set");
   const token = await new EncryptJWT({ v: u.sessionVersion }).setProtectedHeader({ alg: "dir", enc: "A256GCM" }).setSubject(u._id.toHexString()).setIssuedAt().setExpirationTime(`${MAX_AGE_S}s`).setAudience("crms").encrypt(key(s));
-  (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/crms", maxAge: MAX_AGE_S });
+  const jar = await cookies();
+  jar.set(COOKIE[u.role], token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: area(u.role), maxAge: MAX_AGE_S });
+  // the earlier shared cookie (one session for both roles) is no longer read
+  if (jar.get(LEGACY_COOKIE)) jar.delete({ name: LEGACY_COOKIE, path: "/crms" });
 }
 
 async function clientIp() {
@@ -96,8 +105,9 @@ export async function signIn(role: Role, emailRaw: string, password: string): Pr
   return null;
 }
 
-export async function signOut() {
-  (await cookies()).delete({ name: SESSION_COOKIE, path: "/crms" });
+/** Ends this role's session only. */
+export async function signOut(role: Role) {
+  (await cookies()).delete({ name: COOKIE[role], path: area(role) });
 }
 
 /** Both roles. Ends the user's other sessions and keeps this one. */
