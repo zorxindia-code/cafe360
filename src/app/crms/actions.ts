@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { changePassword, home, loginPath, requireUser, signIn, signOut } from "@/lib/crms/auth";
+import { changePassword, clientIp, home, loginPath, requireUser, signIn, signOut } from "@/lib/crms/auth";
 import type { Role } from "@/lib/crms/db";
 import * as store from "@/lib/crms/store";
 
@@ -60,7 +60,8 @@ export async function changePasswordAction(roleRaw: Role, _prev: { error?: strin
 
 export async function punchAction(kind: "in" | "out", reading: unknown): Promise<store.PunchResult> {
   const u = await requireUser("employee");
-  return kind === "in" ? store.checkIn(u, reading) : store.checkOut(u, reading);
+  const ip = await clientIp();
+  return kind === "in" ? store.checkIn(u, reading, ip) : store.checkOut(u, reading, ip);
 }
 export async function requestLeaveAction(form: FormData) {
   const u = await requireUser("employee");

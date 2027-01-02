@@ -48,7 +48,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </section>
       {selected && (
         <>
-          <DayDetail d={selected} />
+          <DayDetail d={selected} admin />
           <section className="cr-card"><h2>Correct {shortDate(selected.date)}</h2><CorrectionForm back={here} id={id} date={selected.date} record={selected.record} /></section>
         </>
       )}

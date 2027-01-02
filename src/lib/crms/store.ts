@@ -130,7 +130,7 @@ export async function setActive(admin: UserDoc, id: string, active: boolean) {
 
 // ---------------------------------------------------------------- attendance
 
-const punch = (at: Date, c: { lat: number; lng: number; accuracy: number; distance: number }): Punch => ({ at, lat: c.lat, lng: c.lng, accuracy: c.accuracy, distance: c.distance });
+const punch = (at: Date, c: { lat: number; lng: number; accuracy: number; distance: number }, ip: string): Punch => ({ at, lat: c.lat, lng: c.lng, accuracy: c.accuracy, distance: c.distance, ip });
 export type PunchResult = { ok: boolean; message: string; distance?: number };
 
 async function approvedLeaveOn(userId: ObjectId, date: string) {
@@ -144,7 +144,7 @@ export async function openRecord(userId: ObjectId) {
 }
 
 /** The server's clock decides the time and the date; the browser only supplies the location. */
-export async function checkIn(u: UserDoc, reading: unknown): Promise<PunchResult> {
+export async function checkIn(u: UserDoc, reading: unknown, ip: string): Promise<PunchResult> {
   const c = checkReading(reading, await getOffice());
   if (!c.ok) return c.distance == null ? { ok: false, message: c.message } : { ok: false, message: c.message, distance: c.distance };
   const now = new Date(), date = dateKey(now);
@@ -154,7 +154,7 @@ export async function checkIn(u: UserDoc, reading: unknown): Promise<PunchResult
   if (date < u.joiningDate) return { ok: false, message: "Your joining date has not come yet.", distance: c.distance };
   if (await approvedLeaveOn(u._id, date)) return { ok: false, message: "You are on approved leave today.", distance: c.distance };
   try {
-    await attendance.insertOne({ _id: new ObjectId(), userId: u._id, date, checkIn: punch(now, c), checkOut: null, open: true, durationMin: null, corrections: [], createdAt: now });
+    await attendance.insertOne({ _id: new ObjectId(), userId: u._id, date, checkIn: punch(now, c, ip), checkOut: null, open: true, durationMin: null, corrections: [], createdAt: now });
   } catch (e) {
     if (dup(e)) return { ok: false, message: "You have already checked in today.", distance: c.distance };
     throw e;
@@ -162,7 +162,7 @@ export async function checkIn(u: UserDoc, reading: unknown): Promise<PunchResult
   return { ok: true, message: `Checked in at ${timeLabel(now)}.`, distance: c.distance };
 }
 
-export async function checkOut(u: UserDoc, reading: unknown): Promise<PunchResult> {
+export async function checkOut(u: UserDoc, reading: unknown, ip: string): Promise<PunchResult> {
   const c = checkReading(reading, await getOffice());
   if (!c.ok) return c.distance == null ? { ok: false, message: c.message } : { ok: false, message: c.message, distance: c.distance };
   const now = new Date();
@@ -174,7 +174,7 @@ export async function checkOut(u: UserDoc, reading: unknown): Promise<PunchResul
   }
   const durationMin = minutesBetween(open.checkIn.at, now);
   // Only the open record changes, once: a second tap finds nothing to close
-  const r = await attendance.updateOne({ _id: open._id, open: true }, { $set: { open: false, checkOut: punch(now, c), durationMin } });
+  const r = await attendance.updateOne({ _id: open._id, open: true }, { $set: { open: false, checkOut: punch(now, c, ip), durationMin } });
   if (!r.modifiedCount) return { ok: false, message: "You have already checked out.", distance: c.distance };
   return { ok: true, message: `Checked out at ${timeLabel(now)}.`, distance: c.distance };
 }
@@ -201,7 +201,7 @@ export async function correctAttendance(admin: UserDoc, userId: string, date: st
   if (inAt > now || (outAt && outAt > now)) fail("Times cannot be in the future.");
   if (date < u.joiningDate) fail("This date is before the joining date.");
   if (await approvedLeaveOn(u._id, date)) fail("The employee has approved leave on this date.");
-  const keep = (p?: Punch | null, at?: Date | null): Punch | null => (at ? { at, lat: p?.lat ?? null, lng: p?.lng ?? null, accuracy: p?.accuracy ?? null, distance: p?.distance ?? null } : null);
+  const keep = (p?: Punch | null, at?: Date | null): Punch | null => (at ? { at, lat: p?.lat ?? null, lng: p?.lng ?? null, accuracy: p?.accuracy ?? null, distance: p?.distance ?? null, ip: p?.ip ?? null } : null);
   const next = { checkIn: keep(existing?.checkIn, inAt)!, checkOut: keep(existing?.checkOut, outAt), open: !outAt, durationMin: outAt ? minutesBetween(inAt, outAt) : null };
   const entry = { at: now, by: admin.email, reason, before: describe(existing), after: describe(next) };
   try {

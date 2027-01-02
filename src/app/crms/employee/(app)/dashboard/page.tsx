@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
             <dt>Location</dt><dd>{last?.distance != null ? <span className="cr-tag cr-tag-ok">Verified at the office</span> : "Not checked yet today"}</dd>
           </dl>
           <Punch canIn={canIn} canOut={!!t.open} />
-          <p className="cr-muted">Shift {u.shiftStart}–{u.shiftEnd}.</p>
+          <p className="cr-muted">Shift {u.shiftStart}–{u.shiftEnd}. Your location and IP address will be collected for HR verification if needed.</p>
         </section>
         <section className="cr-card">
           <h2>This month</h2>

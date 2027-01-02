@@ -77,7 +77,7 @@ async function issue(u: Pick<UserDoc, "_id" | "role" | "sessionVersion">) {
   if (jar.get(LEGACY_COOKIE)) jar.delete({ name: LEGACY_COOKIE, path: "/crms" });
 }
 
-async function clientIp() {
+export async function clientIp() {
   const h = await headers();
   return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "").trim().slice(0, 64) || "unknown";
 }

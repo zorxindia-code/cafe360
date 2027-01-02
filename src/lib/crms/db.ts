@@ -31,7 +31,8 @@ export interface UserDoc {
 }
 
 /** Where a check in or out was made. Only taken at that moment; manual corrections have none. */
-export interface Punch { at: Date; lat: number | null; lng: number | null; accuracy: number | null; distance: number | null }
+/** Location and network address at the moment of a check-in or check-out only (shown to the admin for HR verification). */
+export interface Punch { at: Date; lat: number | null; lng: number | null; accuracy: number | null; distance: number | null; ip?: string | null }
 
 export interface AttendanceDoc {
   _id: ObjectId;

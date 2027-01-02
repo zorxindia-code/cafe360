@@ -20,10 +20,10 @@ export async function GET(req: Request) {
   let rows: unknown[][];
   if (type === "attendance") {
     const { rows: grid } = await monthGrid(month);
-    rows = [["Employee ID", "Name", "Date", "Status", "Check in", "Check out", "Check-out date", "Worked (minutes)", "Check-in distance (m)", "Check-out distance (m)", "Corrected"]];
+    rows = [["Employee ID", "Name", "Date", "Status", "Check in", "Check out", "Check-out date", "Worked (minutes)", "Check-in distance (m)", "Check-out distance (m)", "Check-in IP", "Check-out IP", "Corrected"]];
     for (const { u, days } of grid) for (const d of days) {
       const r = d.record;
-      rows.push([u.employeeId, u.name, d.date, STATUS_LABEL[d.status], r ? timeLabel(r.checkIn.at) : "", r?.checkOut ? timeLabel(r.checkOut.at) : "", r?.checkOut ? dateKey(r.checkOut.at) : "", r?.durationMin ?? "", r?.checkIn.distance ?? "", r?.checkOut?.distance ?? "", r?.corrections.length ? "yes" : ""]);
+      rows.push([u.employeeId, u.name, d.date, STATUS_LABEL[d.status], r ? timeLabel(r.checkIn.at) : "", r?.checkOut ? timeLabel(r.checkOut.at) : "", r?.checkOut ? dateKey(r.checkOut.at) : "", r?.durationMin ?? "", r?.checkIn.distance ?? "", r?.checkOut?.distance ?? "", r?.checkIn.ip ?? "", r?.checkOut?.ip ?? "", r?.corrections.length ? "yes" : ""]);
     }
   } else {
     const [people, list] = await Promise.all([employees(), leaveList({ month })]);
